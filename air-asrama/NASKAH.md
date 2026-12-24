@@ -1,6 +1,6 @@
 # Air Asrama Habis Lagi?! Ditolong Botol Bekas!
 
-Video 9:16 (1080×1920, 30 fps), 2 menit 57 detik, brand @santrifisika.
+Video 9:16 (1080×1920, 30 fps), 2 menit 59 detik, brand @santrifisika.
 Berkas: `hasil/air-asrama-santrifisika.mp4`, sampul `hasil/sampul.png`.
 
 ## Judul dan caption
@@ -21,29 +21,36 @@ Berkas: `hasil/air-asrama-santrifisika.mp4`, sampul `hasil/sampul.png`.
 |---|---|---|
 | 0:00 | Antre mandi | Kalau kamu mandi jam empat subuh di asrama, selamat! Kamu antrean nomor tiga puluh tujuh, tepat di depan ayam. Giliranmu tiba, kepala penuh busa... airnya HABIS! Padahal semalam, tandonnya luber sampai banjir. |
 | 0:13 | Inti masalah | Berarti airnya bukan kurang, tapi nggak diatur. Yuk, kita atur pakai fisika! |
-| 0:18 | Botol penjaga bak | Mulai dari bak mandi. Keran lupa ditutup, luber semalaman. Kasih penjaga yang nggak pernah tidur: botol bekas! Air naik, botol terdorong gaya apung Archimedes. Tercelup setengah, dorongannya tiga newton. Dikali tuas sepuluh banding satu, jadi tiga puluh newton! Cukup buat menjepit klep sampai rapat. Air dipakai, botol turun, keran terbuka lagi. Tanpa listrik! |
-| 0:37 | Pelampung jadi | Eh, besoknya botolnya hilang. Dipakai bekal minum! Ya sudah, pasang yang jadi: pelampung biru. Air naik, pelampung menutup lubang kecil, tekanan air menumpuk di atas karet. Tekanannya sama, tapi luas di atas lebih besar, jadi gaya ke bawah menang. Jadi, yang nutup keran... ya airnya sendiri! |
-| 0:55 | Keran wudu | Bak aman, pindah ke tempat wudu. Kerannya ngocor, orangnya ngobrol! Ganti keran sensor. LED inframerah menembakkan cahaya yang nggak kelihatan mata. Ada tangan, cahayanya memantul ke fotodioda, jadi sinyal listrik. Arduino membaca, relai menyambung, pompa nyala. Tangan pergi, air berhenti. Rasulullah saja berwudu cukup satu mud, nggak sampai satu liter! |
-| 1:16 | Saklar pelampung | Bawah sudah hemat, eh, malah hujan dari atap! Pompanya lupa dimatikan. Pasang saklar pelampung: dua pemberat di satu tali. Tandon kosong, dua-duanya menarik saklar, pompa nyala. Air naik, yang bawah mengapung, yang atas masih menarik: tetap nyala. Begitu yang atas ikut mengapung, tali kendur, pegas menang. KLIK! Pompa mati. Nyala lagi nanti, kalau air turun sampai pemberat bawah. Jadi pompanya nggak kedap-kedip kayak lampu disko! |
-| 1:40 | Lampu isi tandon | Tapi, tandonnya nggak tembus pandang. Tiap jam ada yang manjat cuma buat ngintip! Sini, kasih lampu. Air sumur mengandung ion, jadi bisa menghantarkan arus. Kabel positif di dasar, empat kabel lain beda ketinggian. Begitu air menyentuh kabel, arus mikroampere masuk ke basis transistor, lalu transistor membuka jalan buat arus ratusan kali lebih besar. LED-nya nyala! Merah, kuning, biru, hijau... penuh! |
-| 2:01 | Ultrasonik + ESP32 | Tapi kabel di dalam air lama-lama karatan. Ya sudah, ukur air tanpa nyentuh air! Sensor ultrasonik menembakkan bunyi, lalu menunggu gemanya. Jaraknya: cepat rambat bunyi kali waktu, dibagi dua, karena bunyinya pulang pergi. ESP tiga puluh dua menghitung isi tandon, menyalakan LED, dan mematikan pompa lewat relai. Ditambah sensor aliran, semuanya tampil di HP kamu. Hari ini enam ribu liter, buat seratus santri, jadi enam puluh liter per orang. Ketahuan deh, siapa yang mandinya sambil konser! |
-| 2:30 | Berhasil | Selamat! Kamu berhasil bikin asrama anti kehabisan air! Antre lancar, ayamnya pun wangi. |
-| 2:36 | Ayat | Tapi ingat, alat kita cuma mengatur. Yang mendatangkan air itu Allah. (terjemah QS. Al-Mulk [67]: 30) |
-| 2:49 | Penutup | Hemat air itu tanda syukur. Follow Santri Fisika, belajar fisika, makin dekat dengan Sang Pencipta! |
+| 0:17 | Botol penjaga bak | Mulai dari bak mandi. Luber semalaman. Kasih penjaga yang nggak pernah tidur: botol bekas! Tempel tutupnya ke gagang keran putar. Air surut, botol menggantung, keran terbuka. Air naik, botol terangkat gaya apung, sambil memutar gagangnya. Begitu botol rebah sejajar air, keran tertutup rapat! Tiga newton dikali lengan dua belas senti, itulah momen gaya. Air dipakai, botol turun, keran terbuka lagi. Tanpa listrik! |
+| 0:39 | Otovalv | Eh, besoknya botolnya hilang. Dipakai bekal minum! Ya sudah, pasang yang jadi: otovalv. Air masuk, karet terdorong turun, keran terbuka. Sedikit air merembes lewat lubang jarum, lalu keluar lewat lubang bawah. Begitu pelampung naik, lubang bawah tersumbat, air terjebak. Tekanannya sama, tapi luas di bawah lebih besar, jadi karet terdorong naik. Jadi, yang nutup keran... ya airnya sendiri! |
+| 1:01 | Keran wudu | Bak aman, pindah ke tempat wudu. Kerannya ngocor, orangnya ngobrol! Ganti keran sensor. LED inframerah menembakkan cahaya yang nggak kelihatan mata. Ada tangan, cahayanya memantul ke fotodioda, jadi sinyal listrik. Arduino membaca, relai menyambung, pompa nyala. Tangan pergi, air berhenti. Rasulullah saja berwudu cukup satu mud, nggak sampai satu liter! |
+| 1:21 | Saklar pelampung | Bawah sudah hemat, eh, malah hujan dari atap! Pompanya lupa dimatikan. Pasang saklar pelampung: dua pemberat di satu tali. Tandon kosong, dua-duanya menarik saklar, pompa nyala. Air naik, yang bawah mengapung, yang atas masih menarik: tetap nyala. Begitu yang atas ikut mengapung, tali kendur, pegas menang. KLIK! Pompa mati. Nyala lagi nanti, kalau air turun sampai pemberat bawah. Jadi pompanya nggak kedap-kedip kayak lampu disko! |
+| 1:44 | Lampu isi tandon | Tapi, tandonnya nggak tembus pandang. Tiap jam ada yang manjat cuma buat ngintip! Sini, kasih lampu. Air sumur mengandung ion, jadi bisa menghantarkan arus. Kabel positif di dasar, empat kabel lain beda ketinggian. Begitu air menyentuh kabel, arus mikroampere masuk ke basis transistor, lalu transistor membuka jalan buat arus ratusan kali lebih besar. LED-nya nyala! Merah, kuning, biru, hijau... penuh! |
+| 2:06 | Ultrasonik + ESP32 | Tapi kabel di dalam air lama-lama karatan. Ya sudah, ukur air tanpa nyentuh air! Sensor ultrasonik menembakkan bunyi, lalu menunggu gemanya. Jaraknya: cepat rambat bunyi kali waktu, dibagi dua, karena bunyinya pulang pergi. ESP tiga puluh dua menghitung isi tandon, menyalakan LED, dan mematikan pompa lewat relai. Ditambah sensor aliran, semuanya tampil di HP kamu. Hari ini enam ribu liter, buat seratus santri, jadi enam puluh liter per orang. Ketahuan deh, siapa yang mandinya sambil konser! |
+| 2:33 | Berhasil | Selamat! Kamu berhasil bikin asrama anti kehabisan air! Antre lancar, ayamnya pun wangi. |
+| 2:39 | Ayat | Tapi ingat, alat kita cuma mengatur. Yang mendatangkan air itu Allah. (terjemah QS. Al-Mulk [67]: 30) |
+| 2:52 | Penutup | Hemat air itu tanda syukur. Follow Santri Fisika, belajar fisika, makin dekat dengan Sang Pencipta! |
 
 ## Penjelasan fisika
 
 Semua angka di video adalah **contoh hitungan**, bukan hasil pengukuran.
 
 ### 1. Botol penutup keran
+- Tutup botol ditempel kuat pada gagang keran putar seperempat putaran. Botol dan gagang berputar bersama.
+- **Air surut:** botol menggantung, lubang di dalam keran searah pipa, air mengalir.
+- **Air naik:** gaya apung mengangkat botol, gagang ikut berputar. **Saat botol rebah sejajar air**, lubangnya melintang dan keran tertutup.
 - Botol 600 mL tercelup setengah memindahkan 0,3 L air: F = ρ·g·V = 1000 × 10 × 0,0003 = **3 N**.
-- Lengan botol 20 cm dan lengan klep 2 cm: 3 N × 20 cm = F × 2 cm, jadi F = **30 N**.
-- Dorongan air di lubang keran, misalnya tandon 2 m di atasnya: P = ρ·g·h = 20 kPa. Pada lubang 0,7 cm², F = P × A ≈ **1,4 N**. Karena 30 N jauh lebih besar, klep tertutup rapat.
+- Jarak poros gagang ke tengah botol 12 cm, jadi momen gaya τ = F × l = 3 N × 12 cm = **36 N·cm** (0,36 N·m). Nilainya terbesar tepat saat botol rebah, karena gaya tegak lurus dengan lengan.
+- Kalau keran agak seret, air naik sedikit lagi. Botol makin tercelup, gaya apungnya bisa mendekati 6 N.
+- Pilih keran yang ringan diputar dan pastikan arah putarnya benar: menggantung = terbuka, rebah = tertutup. Beri ruang supaya botol tidak menyentuh dinding bak.
 
-### 2. Pelampung jadi (membran karet)
-- Air masuk ke atas membran lewat lubang kecil. Selama lubang pilot terbuka, tekanannya bocor keluar dan membran terangkat.
-- Saat pelampung menutup lubang pilot, tekanan atas dan bawah sama, tetapi luasnya berbeda. Contoh 50 kPa: atas 8 cm² → **40 N**, bawah 3 cm² → **15 N**. Selisih 25 N menekan membran turun.
-- Bentuk di video adalah skema. Susunan di dalam tiap merek bisa berbeda.
+### 2. Otovalv (keran pelampung bermembran)
+- **Terbuka:** air masuk dari atas menekan karet (membran) turun, lalu mengalir ke lubang keluar. Sedikit air merembes lewat lubang jarum ke ruang bawah karet, tetapi langsung keluar lewat lubang bawah, jadi tekanan di bawah tetap rendah.
+- **Menutup:** air bak naik, pelampung mengangkat tuas, dan karet kecil di tuas menyumbat lubang bawah. Air terjebak di bawah karet sampai tekanannya sama dengan di atas.
+- Tekanan sama, luas berbeda. Contoh 50 kPa: atas 5 cm² → **25 N**, bawah 8 cm² → **40 N**. Bagian tengah atas tidak ikut ditekan karena berada tepat di lubang keluar. Selisih 15 N, dibantu pegas, mendorong karet naik menutup lubang keluar.
+- **Terbuka lagi:** air bak turun, pelampung turun, lubang bawah terbuka, tekanan di bawah karet hilang.
+- Lubang jarum harus lebih kecil daripada lubang bawah. Kalau tersumbat kotoran, keran tidak bisa menutup, jadi bersihkan saringannya secara berkala.
+- Gambar di video mengikuti gambar potongan yang dilampirkan. Ukuran dan luasnya hanya contoh.
 
 ### 3. Keran sensor
 - LED inframerah modul memancarkan cahaya sekitar 940 nm. Mata manusia hanya sampai sekitar 750 nm.
@@ -126,7 +133,7 @@ Tambahkan resistor 1 kΩ di tiap basis agar transistor aman kalau dua kabel bers
 ```bash
 cd template && npm install && cd ../air-asrama
 python3 prep_vo.py             # potong narasi, waktu tiap kata, gerak mulut
-node render.mjs all 4          # sekitar 2,5 menit dengan 4 proses
+node render.mjs all 4          # sekitar 3 menit dengan 4 proses
 python3 mix.py                 # narasi + musik + efek
 bash gabung.sh                 # hasil/air-asrama-santrifisika.mp4
 node render.mjs sampul hasil/sampul.png

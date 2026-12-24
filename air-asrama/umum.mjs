@@ -100,9 +100,9 @@ export function zzz(g, t, x, y, s = 1) { for (let i = 0; i < 3; i++) { const k =
 
 // ---------- subtitle ----------
 const GANTI = [ // [adegan, urutan kata, pengganti]
-  ['s0', 'tiga puluh tujuh,', '37,'], ['s2', 'tiga newton.', '3 newton.'], ['s2', 'sepuluh banding satu,', '10 : 1,'], ['s2', 'tiga puluh newton!', '30 newton!'],
+  ['s0', 'tiga puluh tujuh,', '37,'], ['s2', 'Tiga newton', '3 newton'], ['s2', 'dua belas senti,', '12 cm,'],
   ['s7', 'ESP tiga puluh dua', 'ESP32'], ['s7', 'enam ribu liter,', '6.000 liter,'], ['s7', 'seratus santri,', '100 santri,'], ['s7', 'enam puluh liter', '60 liter'], ['s0', 'jam empat', 'jam 4']];
-const KUNCI = new Set('selamat 37 ayam habis banjir diatur fisika botol bekas archimedes 3 10:1 30 listrik biru pelampung air lubang kecil karet sama luas besar sendiri sensor inframerah memantul fotodioda arduino relai pompa mud pemberat klik mati disko atap ion arus basis transistor merah kuning hijau penuh ultrasonik bunyi gemanya pulang esp32 hp 6000 100 60 konser allah wangi syukur follow santri dua'.split(' '));
+const KUNCI = new Set('putar gagangnya terbuka tertutup rapat sejajar momen gaya otovalv jarum tersumbat terjebak selamat 37 ayam habis banjir diatur fisika botol bekas archimedes 3 10:1 30 listrik biru pelampung air lubang kecil karet sama luas besar sendiri sensor inframerah memantul fotodioda arduino relai pompa mud pemberat klik mati disko atap ion arus basis transistor merah kuning hijau penuh ultrasonik bunyi gemanya pulang esp32 hp 6000 100 60 konser allah wangi syukur follow santri dua'.split(' '));
 const kn = (w) => w.toLowerCase().replace(/[^a-z0-9:]/g, '').replace(/:$/, '');
 const words = []; {
   for (let i = 0; i < TL.words.length;) {

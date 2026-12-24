@@ -46,6 +46,7 @@ t = np.arange(N) / SR; a0, a1 = SC["s9"]["start"], SC["s9"]["stop"]
 ay = np.clip((t - a0) / 1.0, 0, 1) * np.clip((a1 + .5 - t) / 1.0, 0, 1)
 g = db(-9.5 - 7.5*duck - 9*ay) * np.clip(t/.15, 0, 1) * np.clip((DUR - t)/2.2, 0, 1); out += mus * g[:, None]
 
+dasar = out.copy()  # narasi + musik; sesudah ini semua efek suara
 S = {k: load(f"{A}/sfx_{k}.mp3") for k in ("kokok", "ngocor", "byur", "pompa", "petok", "sorak")}
 S["petok"] = trim(S["petok"]); S["byur"] = trim(S["byur"], .05); S["sorak"] = trim(S["sorak"])
 def loop(k, t0, t1, gain):
@@ -58,19 +59,23 @@ place(ding(), c("s0", "selamat")); place(pop(), c("s0", "jam")); place(WH[2], c(
 tG, tH, tP = c("s0", "Giliranmu") - .1, c("s0", "HABIS"), c("s0", "Padahal") - .12
 place(WH[1], tG - .15); loop("ngocor", tG, tH, AIR + 2); place(buzzer(.13), tH + .02); place(thud(.5), tH); place(WH[0], tP - .15); loop("ngocor", tP, SC["s0"]["stop"], AIR + 3); place(S["byur"], c("s0", "luber") - .05, -5); loop("pompa", tP, SC["s0"]["stop"], PMP)
 # transisi air antar adegan
-for s in TL["scenes"][1:]: place(S["byur"][: int(1.0*SR)] * np.linspace(1, 0, int(1.0*SR))[:, None], s["start"] - .22, -13); place(WH[2], s["start"] - .3)
+# deburan selesai sebelum kata pertama supaya awal kalimat tidak tertutup
+for s in TL["scenes"][1:]: place(S["byur"][: int(.55*SR)] * np.linspace(1, 0, int(.55*SR))[:, None] ** 1.5, s["start"] - .32, -14); place(WH[2], s["start"] - .4)
 # S1
 place(pop(), c("s1", "Berarti")); place(buzzer(.09), c("s1", "bukan")); place(pop(.3, 1200), c("s1", "tapi")); place(ding(.12), c("s1", "diatur")); place(WH[0], c("s1", "Yuk") - .25); place(thud(.45), c("s1", "Yuk"))
-# S2
-tK, tA, tC, tD, tL = c("s2", "Kasih") - .1, c("s2", "Air", 0) - .1, c("s2", "Cukup") - .05, c("s2", "Air", 1) - .08, c("s2", "Tanpa")
-loop("ngocor", SC["s2"]["start"], tK, AIR + 2); place(WH[1], tK - .2); place(ding(.16), c("s2", "botol", 0)); place(pop(.3), c("s2", "bekas")); place(WH[0], tA - .2); loop("ngocor", tA, c("s2", "Tercelup"), AIR - 1); place(chirp(300, 760, .7), c("s2", "terdorong"))
-for w, n in (("setengah", 0), ("tiga", 0), ("sepuluh", 0)): place(pop(), c("s2", w, n))
-place(ding(.13), c("s2", "tiga", 0)); place(ding(.16), c("s2", "jadi")); place(WH[2], tC - .15); place(thud(.5), c("s2", "rapat")); place(S["byur"][: int(.9*SR)], c("s2", "dipakai"), -14); loop("ngocor", c("s2", "turun") + .3, SC["s2"]["stop"], AIR - 1); place(thud(.45), tL); place(ding(.15), tL + .3)
-# S3
-place(buzzer(.12), c("s3", "hilang")); tD3, tY, tA3, tN = c("s3", "Dipakai") - .08, c("s3", "Ya", 0) - .08, c("s3", "Air", 0) - .08, c("s3", "Jadi", 2) - .06
+# S2: keran putar + botol
+tK, tE, tB, tR, tD, tL = c("s2", "Kasih") - .1, c("s2", "Tempel") - .1, c("s2", "Air", 1), c("s2", "sejajar"), c("s2", "Air", 3) - .08, c("s2", "Tanpa")
+loop("ngocor", SC["s2"]["start"], tK, AIR + 2); place(WH[1], tK - .2); place(ding(.16), c("s2", "botol", 0)); place(pop(.3), c("s2", "bekas")); place(WH[0], tE - .2); place(klik(.6), c("s2", "gagang") + .12)
+loop("ngocor", tE, c("s2", "rebah"), AIR - 2); place(pop(), c("s2", "terbuka", 0)); place(chirp(300, 760, .8), c("s2", "terangkat"))
+for q in range(5): place(klik(.16), c("s2", "memutar") + q * .24)
+place(ding(.15), tR + .05); place(klik(.7), tR + .28); place(thud(.5), c("s2", "tertutup")); place(pop(), c("s2", "Tiga")); place(pop(), c("s2", "dua")); place(ding(.14), c("s2", "itulah"))
+place(S["byur"][: int(.9*SR)], c("s2", "dipakai"), -14); loop("ngocor", c("s2", "turun") + .2, SC["s2"]["stop"], AIR - 1); place(thud(.45), tL); place(ding(.15), tL + .3)
+# S3: otovalv
+place(buzzer(.12), c("s3", "hilang") + .1); tD3, tY, tA3, tN = c("s3", "Dipakai") - .08, c("s3", "Ya", 0) - .08, c("s3", "Air", 0) - .08, c("s3", "Jadi", 2) - .06
 place(WH[0], tD3 - .2)
 for k in range(4): place(chirp(260 + 40*k, 520 + 50*k, .12, .16), tD3 + .15 + k*.28)
-place(WH[1], tY - .2); place(ding(.15), c("s3", "pasang") + .1); place(WH[0], tA3 - .2); loop("ngocor", tA3, c("s3", "menang"), AIR - 2); place(klik(.45), c("s3", "menutup") + .3); place(chirp(180, 520, 1.1, .1), c("s3", "menumpuk")); place(pop(), c("s3", "sama")); place(pop(), c("s3", "luas")); place(ding(.12), c("s3", "besar")); place(thud(.55), c("s3", "menang") - .05); place(WH[2], tN - .2); loop("ngocor", tN, c("s3", "airnya") + .2, AIR + 2); place(chirp(900, 300, .4, .14), c("s3", "airnya") - .35); place(klik(.5), c("s3", "airnya") + .45); place(ding(.16), c("s3", "sendiri"))
+place(WH[1], tY - .2); place(ding(.15), c("s3", "otovalv")); place(WH[0], tA3 - .2); place(thud(.4), c("s3", "terdorong", 0)); loop("ngocor", c("s3", "turun"), c("s3", "terdorong", 1) + .2, AIR - 3); place(WH[1], c("s3", "Sedikit") - .15); place(pop(.2, 1300), c("s3", "jarum")); place(pop(.2, 1100), c("s3", "bawah", 0))
+place(chirp(300, 620, .5, .1), c("s3", "naik", 0) - .3); place(klik(.8), c("s3", "tersumbat")); place(chirp(180, 520, .8, .09), c("s3", "terjebak")); place(pop(), c("s3", "sama")); place(pop(), c("s3", "luas")); place(ding(.12), c("s3", "besar")); place(thud(.55), c("s3", "naik", 1)); place(WH[2], tN - .2); loop("ngocor", tN, c("s3", "airnya") + .2, AIR + 2); place(chirp(900, 300, .4, .14), c("s3", "airnya") - .35); place(klik(.5), c("s3", "airnya") + .45); place(ding(.16), c("s3", "sendiri"))
 # S4
 tG4, tL4, tR4 = c("s4", "Ganti") - .1, c("s4", "LED") - .1, c("s4", "Rasulullah") - .12
 loop("ngocor", SC["s4"]["start"], tG4, AIR + 3); place(pop(), c("s4", "orangnya") - .1); place(pop(.28, 1200), c("s4", "orangnya") + .25); place(WH[0], tG4 - .2); place(ding(.15), c("s4", "sensor")); place(WH[1], tL4 - .2)
@@ -97,9 +102,11 @@ place(beep(2100, .09, .16), c("s7", "menembakkan")); place(beep(2100, .09, .08),
 for i in range(5): place(pop(.18, 600 + 120*i), tE7 + .2 + i*.3)
 loop("pompa", tE7, c("s7", "relai") + .05, PMP); place(klik(.8), c("s7", "relai") + .05); place(ding(.1), c("s7", "aliran")); place(WH[1], tH7 - .2); place(beep(1319, .1, .11), tH7 + .4); place(ding(.14), c("s7", "enam", 0)); place(ding(.17), c("s7", "enam", 1)); place(WH[0], tK7 - .2); loop("ngocor", tK7, SC["s7"]["stop"], AIR + 2); place(beep(1319, .09, .13), c("s7", "siapa")); place(beep(1760, .14, .13), c("s7", "siapa") + .11)
 # S8
-place(S["sorak"], c("s8", "Selamat") - .05, -7); place(ding(.16), c("s8", "Selamat")); place(WH[1], c("s8", "Antre") - .25); place(S["petok"], c("s8", "ayamnya") - .3, 0); place(ding(.12), c("s8", "wangi"))
+place(S["sorak"], c("s8", "Kamu") - .12, -7); place(ding(.16), c("s8", "Selamat")); place(WH[1], c("s8", "Antre") - .25); place(S["petok"], c("s8", "ayamnya") - .3, 0); place(ding(.12), c("s8", "wangi"))
 # S9: tenang
 loop("ngocor", SC["s9"]["start"], SC["s9"]["stop"], AIR - 2); [place(pop(.13), c("s9", "alat") + i*.15) for i in range(3)]
 # S10
 tF = c("s10", "Follow") - .1; place(WH[2], tF - .2); place(thud(.4), tF + .05); place(pop(.3), tF + .3); place(klik(.6), tF + 2.45); place(ding(.17), tF + 2.5); place(S["petok"], tF + 2.85, 0); place(S["byur"][: int(1.2*SR)] * np.linspace(1, 0, int(1.2*SR))[:, None], DUR - 1.6, -14)
+# efek suara mengecil 5,5 dB saat narator bicara, dan puncaknya dilunakkan
+efek = (out - dasar) * db(-5.5 * duck)[:, None]; out = dasar + .6 * np.tanh(efek / .6)
 out.astype(np.float32).tofile(f"{B}/mix.f32"); print("mix", DUR, "puncak", round(float(np.abs(out).max()), 3))

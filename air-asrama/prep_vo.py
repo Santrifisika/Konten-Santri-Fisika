@@ -3,14 +3,18 @@ Keluaran: build/vo.f32 (48 kHz mono), build/timeline.json (kata + awal/akhir ade
 import json, subprocess, sys
 import numpy as np
 SR = 48000; HERE = sys.path[0]
-TEMPO = {"a": 1.14, "b": 1.16, "c": 1.14}
+TEMPO = {"a": 1.17, "d": 1.21, "b": 1.19, "c": 1.18}
 TEMPO_SCENE = {"s9": 1.02}
-MAXSIL_IN, MAXSIL_END = 0.19, 0.32        # jeda maksimum di dalam / akhir kalimat
-CUTS = {"a": [("s0", "Kalau"), ("s1", "Berarti"), ("s2", "Mulai"), ("s3", "Eh,")],
+MAXSIL_IN, MAXSIL_END = 0.16, 0.27        # jeda maksimum di dalam / akhir kalimat
+SRC = "adbc"                              # d = rekaman baru untuk s2 dan s3
+CUTS = {"a": [("s0", "Kalau"), ("s1", "Berarti"), ("x", "Mulai")],
+        "d": [("s2", "Mulai"), ("s3", "Eh,")],
         "b": [("s4", "Bak"), ("s5", "Bawah"), ("s6", "Tapi,")],
         "c": [("s7", "Tapi"), ("s8", "Selamat!"), ("s9", "Tapi"), ("s10", "Hemat")]}
-GAP = {"s0": 1.0, "s1": 0.35, "s2": 0.35, "s3": 0.45, "s4": 0.5, "s5": 0.5, "s6": 0.5, "s7": 0.5, "s8": 0.55, "s9": 0.7, "s10": 0.9}
-TAIL = 2.6
+BUANG = {"d": [(1.42, 2.92), (28.50, 29.36)]}   # detik rekaman yang dilewati: "Keran lupa ditutup," dan helaan napas
+PAKAI = {"a": ("s0", "s1"), "d": ("s2", "s3"), "b": ("s4", "s5", "s6"), "c": ("s7", "s8", "s9", "s10")}
+GAP = {"s0": 1.0, "s1": 0.35, "s2": 0.35, "s3": 0.45, "s4": 0.45, "s5": 0.45, "s6": 0.5, "s7": 0.45, "s8": 0.5, "s9": 0.65, "s10": 0.8}
+TAIL = 2.1
 
 def load(p, af=None):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", p] + (["-af", af] if af else []) + ["-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
@@ -21,23 +25,50 @@ def tempo(x, k):
     return np.frombuffer(r, np.float32).copy()
 
 raw = json.load(open(f"{HERE}/audio/words_raw.json"))
+HOP = 240                                   # 5 ms
+
+
+def hening(x, th=10 ** (-42 / 20)):
+    """Daftar (awal, akhir) detik bagian hening."""
+    n = len(x) // HOP; q = np.sqrt((x[:n * HOP].reshape(-1, HOP) ** 2).mean(1)) < th
+    d = np.flatnonzero(np.diff(np.concatenate([[0], q.astype(int), [0]])))
+    return [(a * HOP / SR, b * HOP / SR) for a, b in zip(d[::2], d[1::2])]
+
+
+def rapikan(ws, runs):
+    """Transkrip kadang menandai awal kata terlambat sampai 0,4 dtk. Geser batas kata ke jeda hening yang sebenarnya."""
+    ws = [list(w) for w in ws]
+    for s, f in runs:
+        if f - s < 0.16: continue
+        best = min(range(len(ws) - 1), key=lambda i: abs((ws[i][2] + ws[i + 1][1]) / 2 - (s + f) / 2))
+        a, b = ws[best], ws[best + 1]
+        if abs((a[2] + b[1]) / 2 - (s + f) / 2) > 0.45 or s <= a[1] + 0.04 or f >= b[2] - 0.02: continue
+        a[2], b[1] = s, f
+    return ws
+
+
 segs = []
-for key in "abc":
-    x = load(f"{HERE}/audio/vo_{key}.mp3"); ws = raw[key]
+for key in SRC:
+    x = load(f"{HERE}/audio/vo_{key}.mp3"); runs = hening(x); ws = [w for w in rapikan(raw[key], runs) if w[0][0] != "[" and not any(a <= w[1] and w[2] <= b for a, b in BUANG.get(key, []))]
     starts, j = [], 0
     for sid, first in CUTS[key]:
         while ws[j][0] != first: j += 1
         starts.append((sid, j)); j += 1
-    hop = 240; n = len(x) // hop
-    e = np.sqrt((x[:n * hop].reshape(-1, hop) ** 2).mean(1)); th = 10 ** (-42 / 20)
-    sil = e < th
+    # batas adegan = tengah jeda hening terpanjang di antara kata terakhir dan kata pertama berikutnya
+    batas = [(None, max(0.0, ws[starts[0][1]][1] - 0.08))]
+    for sid, a in starts[1:]:
+        kand = [(f - s, s, f) for s, f in runs if s > ws[a - 1][1] and f < ws[a][2]]
+        lebar, s, f = max(kand); assert lebar >= 0.12, (sid, "tidak ada jeda hening", kand)
+        batas.append((min(s + 0.22, (s + f) / 2), max(f - 0.08, (s + f) / 2)))
+    sil = np.zeros(len(x) // HOP, bool)
+    for s, f in runs: sil[round(s * SR / HOP):round(f * SR / HOP)] = True
+    n = len(sil); hop = HOP
     for q, (sid, a) in enumerate(starts):
+        if sid not in PAKAI[key]: continue
         b = starts[q + 1][1] if q + 1 < len(starts) else len(ws)
         W = ws[a:b]
-        t0 = W[0][1] - 0.08; t1 = min(W[-1][2] + 0.22, len(x) / SR)
-        if q + 1 < len(starts): t1 = min(t1, ws[b][1] - 0.06)
-        t0 = max(0, t0)
-        keep = np.ones(int(round(t1 * SR)) - int(round(t0 * SR)), bool); off = int(round(t0 * SR))
+        t0 = batas[q][1]; t1 = batas[q + 1][0] if q + 1 < len(starts) else min(W[-1][2] + 0.22, len(x) / SR)
+        off = int(t0 * SR); keep = np.ones(int((t1 - t0) * SR), bool)
         i = 0
         while i < n:
             if not sil[i]: i += 1; continue
@@ -52,6 +83,7 @@ for key in "abc":
                     c0, c1 = s + lim * 0.6, f - lim * 0.4
                     keep[max(0, int(c0 * SR) - off):max(0, int(c1 * SR) - off)] = False
             i = k
+        for a_, b_ in BUANG.get(key, []): keep[max(0, int(a_ * SR) - off):max(0, int(b_ * SR) - off)] = False
         y = x[off:off + len(keep)][: len(keep)]; keep = keep[: len(y)]
         cum = np.concatenate([[0], np.cumsum(keep)])
         # sambungan halus: crossfade mikro di titik potong
