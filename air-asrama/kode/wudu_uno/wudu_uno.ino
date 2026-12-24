@@ -1,4 +1,4 @@
-// Keran wudu otomatis - Santri Fisika
+// Keran wudu otomatis - Santri Fisika (pilihan lanjutan; di video sensor langsung ke relai tanpa Arduino)
 // Sensor inframerah OUT -> D2, relai IN -> D7, pompa mini 5 V lewat kontak COM-NO
 const int PIN_SENSOR = 2;
 const int PIN_RELAI  = 7;

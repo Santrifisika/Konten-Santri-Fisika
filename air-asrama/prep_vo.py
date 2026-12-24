@@ -11,7 +11,9 @@ CUTS = {"a": [("s0", "Kalau"), ("s1", "Berarti"), ("x", "Mulai")],
         "d": [("s2", "Mulai"), ("s3", "Eh,")],
         "b": [("s4", "Bak"), ("s5", "Bawah"), ("s6", "Tapi,")],
         "c": [("s7", "Tapi"), ("s8", "Selamat!"), ("s9", "Tapi"), ("s10", "Hemat")]}
-BUANG = {"d": [(1.42, 2.92), (28.50, 29.36)]}   # detik rekaman yang dilewati: "Keran lupa ditutup," dan helaan napas
+BUANG = {"d": [(1.42, 2.92), (28.50, 29.36)],    # detik rekaman yang dilewati: "Keran lupa ditutup," dan helaan napas
+         "b": [(14.47, 15.95)]}                  # "Arduino membaca,": sensor sekarang langsung ke relai
+JEDA = {"b": [(14.45, .55), (17.885, .50)]}      # jeda tambahan (detik hasil): sinyal berjalan ke relai, air mengucur
 PAKAI = {"a": ("s0", "s1"), "d": ("s2", "s3"), "b": ("s4", "s5", "s6"), "c": ("s7", "s8", "s9", "s10")}
 GAP = {"s0": 1.0, "s1": 0.35, "s2": 0.35, "s3": 0.45, "s4": 0.45, "s5": 0.45, "s6": 0.5, "s7": 0.45, "s8": 0.5, "s9": 0.65, "s10": 0.8}
 TAIL = 2.1
@@ -91,8 +93,12 @@ for key in SRC:
         for c in cuts:
             p = cum[c + 1]; w = 120
             if w < p < len(z) - w: z[p - w:p] *= np.linspace(1, 0, w); z[p:p + w] *= np.linspace(0, 1, w)
-        k = TEMPO_SCENE.get(sid, TEMPO[key]); z = tempo(z, k)
-        m = lambda t: cum[int(np.clip(round(t * SR) - off, 0, len(keep)))] / SR / k
+        k = TEMPO_SCENE.get(sid, TEMPO[key])
+        sisip = [(int(cum[int(p * SR) - off]), int(d * k * SR)) for p, d in JEDA.get(key, []) if t0 < p < t1]
+        for p, d in reversed(sisip): z = np.concatenate([z[:p], np.zeros(d, np.float32), z[p:]])
+        z = tempo(z, k)
+        def m(t):
+            q = int(cum[int(np.clip(round(t * SR) - off, 0, len(keep)))]); return (q + sum(d for p, d in sisip if q > p + 480)) / SR / k
         segs.append((sid, z, [[w, m(s), m(f)] for w, s, f in W]))
 
 t = 0.0; scenes = []; words = []; parts = []

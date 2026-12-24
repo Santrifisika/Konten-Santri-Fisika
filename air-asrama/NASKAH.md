@@ -23,12 +23,12 @@ Berkas: `hasil/air-asrama-santrifisika.mp4`, sampul `hasil/sampul.png`.
 | 0:13 | Inti masalah | Berarti airnya bukan kurang, tapi nggak diatur. Yuk, kita atur pakai fisika! |
 | 0:17 | Botol penjaga bak | Mulai dari bak mandi. Luber semalaman. Kasih penjaga yang nggak pernah tidur: botol bekas! Tempel tutupnya ke gagang keran putar. Air surut, botol menggantung, keran terbuka. Air naik, botol terangkat gaya apung, sambil memutar gagangnya. Begitu botol rebah sejajar air, keran tertutup rapat! Tiga newton dikali lengan dua belas senti, itulah momen gaya. Air dipakai, botol turun, keran terbuka lagi. Tanpa listrik! |
 | 0:39 | Otovalv | Eh, besoknya botolnya hilang. Dipakai bekal minum! Ya sudah, pasang yang jadi: otovalv. Air masuk, karet terdorong turun, keran terbuka. Sedikit air merembes lewat lubang jarum, lalu keluar lewat lubang bawah. Begitu pelampung naik, lubang bawah tersumbat, air terjebak. Tekanannya sama, tapi luas di bawah lebih besar, jadi karet terdorong naik. Jadi, yang nutup keran... ya airnya sendiri! |
-| 1:01 | Keran wudu | Bak aman, pindah ke tempat wudu. Kerannya ngocor, orangnya ngobrol! Ganti keran sensor. LED inframerah menembakkan cahaya yang nggak kelihatan mata. Ada tangan, cahayanya memantul ke fotodioda, jadi sinyal listrik. Arduino membaca, relai menyambung, pompa nyala. Tangan pergi, air berhenti. Rasulullah saja berwudu cukup satu mud, nggak sampai satu liter! |
+| 1:01 | Keran wudu | Bak aman, pindah ke tempat wudu. Kerannya ngocor, orangnya ngobrol! Ganti keran sensor. LED inframerah menembakkan cahaya yang nggak kelihatan mata. Ada tangan, cahayanya memantul ke fotodioda, jadi sinyal listrik. Relai menyambung, pompa nyala. Tangan pergi, air berhenti. Rasulullah saja berwudu cukup satu mud, nggak sampai satu liter! |
 | 1:21 | Saklar pelampung | Bawah sudah hemat, eh, malah hujan dari atap! Pompanya lupa dimatikan. Pasang saklar pelampung: dua pemberat di satu tali. Tandon kosong, dua-duanya menarik saklar, pompa nyala. Air naik, yang bawah mengapung, yang atas masih menarik: tetap nyala. Begitu yang atas ikut mengapung, tali kendur, pegas menang. KLIK! Pompa mati. Nyala lagi nanti, kalau air turun sampai pemberat bawah. Jadi pompanya nggak kedap-kedip kayak lampu disko! |
 | 1:44 | Lampu isi tandon | Tapi, tandonnya nggak tembus pandang. Tiap jam ada yang manjat cuma buat ngintip! Sini, kasih lampu. Air sumur mengandung ion, jadi bisa menghantarkan arus. Kabel positif di dasar, empat kabel lain beda ketinggian. Begitu air menyentuh kabel, arus mikroampere masuk ke basis transistor, lalu transistor membuka jalan buat arus ratusan kali lebih besar. LED-nya nyala! Merah, kuning, biru, hijau... penuh! |
-| 2:06 | Ultrasonik + ESP32 | Tapi kabel di dalam air lama-lama karatan. Ya sudah, ukur air tanpa nyentuh air! Sensor ultrasonik menembakkan bunyi, lalu menunggu gemanya. Jaraknya: cepat rambat bunyi kali waktu, dibagi dua, karena bunyinya pulang pergi. ESP tiga puluh dua menghitung isi tandon, menyalakan LED, dan mematikan pompa lewat relai. Ditambah sensor aliran, semuanya tampil di HP kamu. Hari ini enam ribu liter, buat seratus santri, jadi enam puluh liter per orang. Ketahuan deh, siapa yang mandinya sambil konser! |
+| 2:05 | Ultrasonik + ESP32 | Tapi kabel di dalam air lama-lama karatan. Ya sudah, ukur air tanpa nyentuh air! Sensor ultrasonik menembakkan bunyi, lalu menunggu gemanya. Jaraknya: cepat rambat bunyi kali waktu, dibagi dua, karena bunyinya pulang pergi. ESP tiga puluh dua menghitung isi tandon, menyalakan LED, dan mematikan pompa lewat relai. Ditambah sensor aliran, semuanya tampil di HP kamu. Hari ini enam ribu liter, buat seratus santri, jadi enam puluh liter per orang. Ketahuan deh, siapa yang mandinya sambil konser! |
 | 2:33 | Berhasil | Selamat! Kamu berhasil bikin asrama anti kehabisan air! Antre lancar, ayamnya pun wangi. |
-| 2:39 | Ayat | Tapi ingat, alat kita cuma mengatur. Yang mendatangkan air itu Allah. (terjemah QS. Al-Mulk [67]: 30) |
+| 2:38 | Ayat | Tapi ingat, alat kita cuma mengatur. Yang mendatangkan air itu Allah. (terjemah QS. Al-Mulk [67]: 30) |
 | 2:52 | Penutup | Hemat air itu tanda syukur. Follow Santri Fisika, belajar fisika, makin dekat dengan Sang Pencipta! |
 
 ## Penjelasan fisika
@@ -54,7 +54,9 @@ Semua angka di video adalah **contoh hitungan**, bukan hasil pengukuran.
 
 ### 3. Keran sensor
 - LED inframerah modul memancarkan cahaya sekitar 940 nm. Mata manusia hanya sampai sekitar 750 nm.
-- Pantulan dari tangan mengenai fotodioda. Komparator LM393 mengubahnya menjadi sinyal LOW, lalu Arduino menyalakan relai.
+- Pantulan dari tangan mengenai fotodioda. Komparator LM393 di modul sensor mengubahnya menjadi sinyal LOW di pin OUT.
+- OUT langsung masuk ke pin IN relai. Kumparan menarik kontak, COM tersambung ke NO, dan pompa menyala. Tidak perlu Arduino atau program.
+- Tangan pergi, OUT kembali HIGH, kontak lepas, dan air berhenti.
 
 ### 4. Saklar pelampung tandon
 - Tarikan tali: T = W − F_A untuk tiap pemberat.
@@ -75,17 +77,20 @@ Semua angka di video adalah **contoh hitungan**, bukan hasil pengukuran.
 
 ## Rangkaian
 
-### Keran sensor wudu (Arduino Uno, `kode/wudu_uno/`)
+### Keran sensor wudu (tanpa mikrokontroler)
+Bahan: 1 modul sensor inframerah LM393, 1 modul relai 5 V **low level trigger**, 1 pompa air mini 5 V, selang, dan adaptor 5 V minimal 2 A.
 
 | Dari | Ke |
 |---|---|
-| Sensor IR VCC / GND | 5 V / GND |
-| Sensor IR OUT | D2 |
-| Relai VCC / GND | 5 V / GND |
-| Relai IN | D7 |
-| Adaptor +5 V | COM relai |
-| NO relai | + pompa mini 5 V |
-| − pompa | GND adaptor |
+| Adaptor +5 V | VCC sensor, VCC relai, dan COM relai |
+| Adaptor − (GND) | GND sensor, GND relai, dan − pompa |
+| OUT sensor | IN relai |
+| NO relai | + pompa |
+
+- **Pilih relai low level trigger.** Sensor memberi sinyal LOW saat ada tangan. Dengan relai high level trigger, pompa justru menyala saat tidak ada tangan.
+- Putar trimpot di sensor sampai lampunya menyala pada jarak tangan sekitar 5–10 cm.
+- Lindungi sensor dan relai dari cipratan air, dan jauhkan sensor dari sinar matahari langsung karena mengandung inframerah.
+- `kode/wudu_uno/` hanya pilihan lanjutan dengan Arduino, misalnya untuk membatasi lama air menyala. Tidak dipakai di video.
 
 ### LED penunjuk isi (tanpa mikrokontroler)
 Bahan: 4 transistor BC547, 4 resistor 300 Ω, 4 LED, kabel, baterai atau adaptor USB 5 V.

@@ -4,6 +4,7 @@ import * as L from '../../template/lib/latar.mjs';
 import * as A from '../../template/lib/air.mjs';
 import * as E from '../../template/lib/elektronik.mjs';
 const { W, H, INK, clamp, lerp, ramp, smooth, easeOut, easeOutBack, easeInOut, easeOutElastic, ellipse, rrect, poly, ink, font, strokeText, chip, arrow, burst, cue, santri, ayam, balon, kamera, campur, kurva, bidik, goyang, rumus, kartu, tunjuk, label, besar, PAL, SC, vis, rng } = U;
+import { sensorBawah, relaiKiri, pompaTegak, telapak } from './keran.mjs';
 const { KABEL, wire, node } = E; const PI = Math.PI;
 
 export function intip(g, t, x, y, o = {}) { santri(g, t, { x, y: y + 415 * 1.15 - 138, s: 1.15, talk: true, expr: 'happy', pose: 'idle', ...o }); }
@@ -33,40 +34,40 @@ export function s4(g, t) {
     bidik(g, t, tG, () => { besar(g, t, 'KERAN SENSOR', 540, 270, 132, { t0: c('keran') - 0.05, fill: '#FFF27A', rot: -0.03 }); const k = easeOutBack(ramp(t, tG, tG + 0.35)); g.save(); g.translate(600, 760); g.scale(k, k); burst(g, 0, 0, 380, { fill: '#D9F6FF', inner: 0.85, points: 20, rot: t * 0.25, lw: 8 }); A.faucet(g, -200, -90, 2.4, { knob: '#33363F' }); rrect(g, -30, 44, 60, 40, 8); ink(g, '#33363F', 6); ellipse(g, 0, 64, 10, 10); g.fillStyle = '#F2383F'; g.fill(); E.waves(g, 0, 100, 0, 280, t, { color: '#FF4D8D', n: 4, r: 40 }); g.restore(); santri(g, t, { x: 210, y: 1320, s: 1.3, pose: 'point', expr: 'excited', talk: true }); });
   } else if (t < tR) {
     g.drawImage(L.bgPapan('s4', '#FFE0EC', '#D8ECFF'), 0, 0);
-    const hOn = c('Ada') + 0.05, hOff = c('Tangan', 1) + 0.15; const hx = t < hOff ? lerp(-260, 215, easeOutBack(ramp(t, hOn, hOn + 0.4), 1.1)) : lerp(215, -330, smooth(ramp(t, hOff, hOff + 0.45)));
-    const ada = t > c('memantul') - 0.05 && t < hOff + 0.1; const sig = t > tO && t < hOff + 0.15, ard = t > c('Arduino') && t < hOff + 0.3, rl = clamp(t < c('Tangan', 1) ? ramp(t, c('relai') + 0.05, c('relai') + 0.18) : 1 - ramp(t, hOff + 0.4, hOff + 0.5)), pump = (t > c('pompa') - 0.05 && t < hOff + 0.5), aq = pump ? smooth(ramp(t, c('pompa') + 0.05, c('pompa') + 0.3)) * (1 - smooth(ramp(t, hOff + 0.35, hOff + 0.5))) : 0;
-    const cam = campur(t, [[tL, 215, 440, 2.25], [tO - 0.1, 215, 440, 2.35], [tO + 0.6, 540, 760, 1]]);
+    const hOn = c('Ada') + 0.05, hOff = c('Tangan', 1) + 0.15, tS = tO + 0.55; // tS: sinyal mulai berjalan ke relai
+    const hx = t < hOff ? lerp(1300, 262, easeOut(ramp(t, hOn, hOn + 0.45))) : lerp(262, 1400, smooth(ramp(t, hOff, hOff + 0.5)));
+    const ada = t > c('memantul') - 0.05 && t < hOff + 0.12, sig = t > tS && t < hOff + 0.2, rl = clamp(t < hOff ? ramp(t, c('relai') + 0.05, c('relai') + 0.2) : 1 - ramp(t, hOff + 0.3, hOff + 0.42)), pump = t > c('menyambung') + 0.25 && t < hOff + 0.4, aq = pump ? smooth(ramp(t, c('menyambung') + 0.35, c('pompa') + 0.1)) * (1 - smooth(ramp(t, hOff + 0.25, hOff + 0.4))) : 0;
+    const cam = campur(t, [[tL, 650, 1000, 2.05], [tO - 0.05, 650, 1000, 2.15], [tO + 0.6, 540, 760, 1]]);
     bidik(g, t, tL, () => kamera(g, cam[0], cam[1], cam[2], () => {
-      intip(g, t, 800, 208, { look: -1 }); L.sheet(g, 46, 208, 988, 1086);
-      // rel daya
-      const f = (k) => ({ flow: k, t }); const RP = 1192, RG = 1244;
-      wire(g, [[84, RP], [980, RP]], KABEL.plus, { w: 13 }); wire(g, [[84, RG], [980, RG]], KABEL.gnd, { w: 13 });
-      const IR = { x: 200, y: 560 }, ir = E.irModule(g, IR.x, IR.y, 1, { on: ada });
-      // kabel
-      wire(g, [ir.VCC, [ir.VCC[0], 690], [84, 690], [84, RP]], KABEL.plus, f(true)); wire(g, [ir.GND, [ir.GND[0], 722], [116, 722], [116, RG]], KABEL.gnd);
-      const ar = E.arduino(g, 500, 900, 1, { t }); wire(g, [ar.V5, [ar.V5[0], RP]], KABEL.plus); wire(g, [ar.GND, [ar.GND[0], RG]], KABEL.gnd); node(g, ar.V5[0], RP); node(g, ar.GND[0], RG); node(g, 84, RP); node(g, 116, RG);
-      const us = E.usb5v(g, 230, 1060, 0.9); wire(g, [us.P, [us.P[0], RP]], KABEL.plus, f(true)); wire(g, [us.N, [us.N[0], RG]], KABEL.gnd); node(g, us.P[0], RP); node(g, us.N[0], RG);
-      const re = E.relay(g, 800, 560, 1, { k: rl, t }); wire(g, [[re.VCC[0], re.VCC[1]], [650, re.VCC[1]]], KABEL.plus); tag(g, 630, re.VCC[1], '+5V', '#F2383F'); wire(g, [re.GND, [650, re.GND[1]]], KABEL.gnd); tag(g, 630, re.GND[1], 'GND', '#3A3F4A');
-      const D7 = ar.D(7), D2 = ar.D(2);
-      wire(g, [D7, [D7[0], 742], [660, 742], [660, re.IN[1]], re.IN], KABEL.hijau, { ...f(ard), glow: ard }); wire(g, [ir.OUT, [ir.OUT[0], 772 - 0], [D2[0], 772], D2], KABEL.sig, { ...f(sig), glow: sig });
-      wire(g, [re.COM, [945, re.COM[1]], [945, 700], [740, 700], [740, RP]].reverse(), KABEL.plus, { ...f(pump), glow: pump }); node(g, 740, RP);
-      wire(g, [re.NO, [972, re.NO[1]], [972, 880], [764, 880], [764, 1062], [806, 1062]], KABEL.pink, { ...f(pump), glow: pump });
-      wire(g, [[806, 1098], [782, 1098], [782, RG]], KABEL.gnd, f(pump)); node(g, 782, RG);
-      A.pipe(g, [[923, 1020], [923, 944], [1010, 944], [1010, 262], [340, 262], [340, 306]], 20, '#EAF7FF', { flow: aq > 0, t }); E.miniPump(g, 866, 1080, 1, { on: pump, t });
-      rrect(g, 318, 292, 44, 26, 6); ink(g, '#2FC6A0', 6);
-      // baskom & air
-      A.stream(g, 340, 320, 618, 26, t, { k: aq }); g.beginPath(); g.moveTo(282, 606); g.lineTo(404, 606); g.quadraticCurveTo(396, 662, 343, 664); g.quadraticCurveTo(290, 662, 282, 606); g.closePath(); ink(g, '#FFFFFF', 6);
-      // cahaya inframerah
-      const [tx, rx] = [ir.tx, ir.rx]; const lit = t > c('menembakkan') - 0.1; if (lit) { if (!ada) E.waves(g, tx[0], tx[1] - 6, tx[0], 226, t, { color: '#FF4D8D', n: 5, r: 20, w: 5 }); else { E.waves(g, tx[0], tx[1] - 6, tx[0] + 26, 356, t, { color: '#FF4D8D', n: 2, r: 15, w: 5 }); E.waves(g, tx[0] + 32, 352, rx[0], rx[1] - 4, t + 0.3, { color: '#FF9F1C', n: 2, r: 15, w: 5 }); E.glow(g, rx[0], rx[1] + 10, 40, '#FFD23F', 0.9); } }
-      tangan(g, hx, 322, 0.92);
-      // label tahap zoom
-      const z1 = tO + 0.1; tunjuk(g, t, 'LED inframerah', 116, 500, tx[0], tx[1] + 18, { t0: tL + 0.2, t1: z1, size: 19, bg: '#FFE0EC' }); tunjuk(g, t, 'fotodioda', 330, 460, rx[0], rx[1] + 18, { t0: c('fotodioda') - 0.1, t1: z1, size: 20, bg: '#FFF27A' });
-      label(g, t, '940 nm: mata hanya\nsanggup ±750 nm', 340, 372, { t0: c('nggak') - 0.05, t1: hOn + 0.1, size: 18, bg: '#fff', padX: 10, padY: 6, lw: 3 });
-      label(g, t, 'MEMANTUL!', 356, 398, { t0: c('memantul'), t1: z1, size: 24, bg: '#FF9F1C', fg: '#fff', textStroke: INK, padX: 10, lw: 3, rot: -0.06 });
-      // langkah
-      langkah(g, t, 1, 64, 470, tO + 0.5); langkah(g, t, 2, 340, 800, c('Arduino')); langkah(g, t, 3, 690, 470, c('relai')); langkah(g, t, 4, 975, 1090, c('pompa'));
-      tunjuk(g, t, 'OUT → D2', 400, 716, 420, 770, { t0: c('Arduino') - 0.1, t1: tR, size: 28, bg: '#FFF27A' }); tunjuk(g, t, 'D7 → IN', 566, 660, 600, 740, { t0: c('relai') - 0.1, t1: tR, size: 28, bg: '#D7FFE3' }); label(g, t, 'COM', 895, 666, { t0: c('relai') + 0.1, size: 22, bg: '#fff', padX: 8, padY: 3, lw: 3 }); label(g, t, 'NO', 905, 476, { t0: c('relai') + 0.1, size: 22, bg: '#fff', padX: 8, padY: 3, lw: 3 });
-      label(g, t, t > hOff + 0.45 ? 'MATI' : 'NYALA!', 880, 1000 - 14, { t0: c('nyala') - 0.05, size: 40, bg: t > hOff + 0.45 ? '#CBD6E2' : '#4CD97B', fg: t > hOff + 0.45 ? INK : '#fff', textStroke: t > hOff + 0.45 ? null : INK });
+      intip(g, t, 560, 208, { look: t > c('pompa') ? -1 : 1 }); L.sheet(g, 46, 208, 988, 1086);
+      g.save(); rrect(g, 52, 214, 976, 1074, 26); g.clip();
+      const f = (k) => ({ flow: k, t }), ph = 1140; // tinggi telapak
+      const us = E.usb5v(g, 880, 340, 1.1), re = { NO: [278, 405], COM: [278, 470], IN: [560, 420], GND: [560, 470], VCC: [560, 520] }, SX = 650, SY = 880, PX = 215, PY = 780;
+      const x1 = SX - 50, x2 = SX, x3 = SX + 50, YP = 640, YG = 694, ys = SY - 86;
+      // tiga kabel lurus sensor-relai, ditambah jalur daya
+      wire(g, [[PX + 35, PY - 14], [PX + 35, YG], [us.N[0], YG], us.N], KABEL.gnd, f(pump)); wire(g, [[x2, ys], [x2, re.GND[1]], re.GND], KABEL.gnd);
+      wire(g, [us.P, [us.P[0], YP], [212, YP], [212, re.COM[1]], re.COM], KABEL.plus, { ...f(pump), glow: pump }); wire(g, [[x1, ys], [x1, re.VCC[1]], re.VCC], KABEL.plus);
+      if (!pump) wire(g, [us.P, [us.P[0], YP], [x1, YP], [x1, ys]], KABEL.plus, f(true));
+      if (pump) wire(g, [[x1, YP], [x1, ys]], KABEL.plus, f(true));
+      wire(g, [[x3, ys], [x3, re.IN[1]], re.IN], KABEL.hijau, { ...f(sig), glow: sig, dot: '#fff' });
+      wire(g, [re.NO, [PX - 35, re.NO[1]], [PX - 35, PY - 14]], KABEL.pink, { ...f(pump), glow: pump });
+      node(g, x1, YP); node(g, x2, YG);
+      relaiKiri(g, 410, 470, { k: rl, t }); const ir = sensorBawah(g, SX, SY, { on: ada });
+      A.pipe(g, [[20, PY + 126], [PX - 72, PY + 126]], 26, '#EAF7FF', { flow: aq > 0, t }); const po = pompaTegak(g, PX, PY, { on: pump, t });
+      // cahaya inframerah dan pantulannya
+      if (t > c('menembakkan') - 0.1) { const [tx, rx] = [ir.tx, ir.rx], kena = ph - 34; if (!ada) E.waves(g, tx[0], tx[1] + 6, tx[0], hx < 480 ? kena : 1290, t, { color: '#FF4D8D', n: hx < 480 ? 2 : 5, r: 22, w: 6 }); else { E.waves(g, tx[0], tx[1] + 4, tx[0] - 30, kena, t, { color: '#FF4D8D', n: 2, r: 18, w: 6 }); E.waves(g, tx[0] - 44, kena, rx[0], rx[1] + 4, t + 0.3, { color: '#FF9F1C', n: 2, r: 18, w: 6 }); E.glow(g, rx[0], rx[1] - 18, 48, '#FFD23F', 0.9); } }
+      A.stream(g, PX, po.keluar[1], hx < 300 ? ph + 4 : 1262, 26, t, { k: aq }); telapak(g, hx, ph);
+      if (aq > 0.2 && hx < 300) for (let i = 0; i < 7; i++) { const q = (t * 1.7 + (i * 0.37) % 1) % 1, dx = -130 + i * 34; ellipse(g, PX + dx * 0.8, ph + 40 + q * 110, 6, 9); ink(g, A.AIR.mid, 3); }
+      g.restore();
+      // label saat didekatkan
+      const z1 = tO + 0.1; tunjuk(g, t, 'LED inframerah', 802, 1010, ir.tx[0] + 8, ir.tx[1] - 26, { t0: tL + 0.2, t1: z1, size: 20, bg: '#FFE0EC' }); tunjuk(g, t, 'fotodioda', 488, 1010, ir.rx[0] - 8, ir.rx[1] - 26, { t0: c('fotodioda') - 0.1, t1: z1, size: 23, bg: '#FFF27A' });
+      label(g, t, '940 nm: mata hanya\nsanggup ±750 nm', 510, 1130, { t0: c('nggak') - 0.05, t1: hOn + 0.1, size: 20, bg: '#fff', padX: 10, padY: 6, lw: 3 });
+      label(g, t, 'MEMANTUL!', 806, 1078, { t0: c('memantul'), t1: z1, size: 27, bg: '#FF9F1C', fg: '#fff', textStroke: INK, padX: 10, lw: 3, rot: -0.06 });
+      // urutan kerja
+      langkah(g, t, 1, 768, 900, tO + 0.45); langkah(g, t, 2, 768, 540, tS + 0.05); langkah(g, t, 3, 410, 318, c('relai')); langkah(g, t, 4, 320, 830, c('pompa') - 0.05);
+      label(g, t, 'OUT → IN', 662, 374, { t0: tS, size: 32, bg: '#D7FFE3' }); label(g, t, 'modul low level trigger', 612, 318, { t0: c('relai') + 0.2, size: 26, bg: '#fff', padX: 10, padY: 4, lw: 3 });
+      label(g, t, 'tanpa program!', 874, 1012, { t0: tS + 0.2, size: 32, bg: '#FFF27A', rot: -0.03 });
+      const mati = t > hOff + 0.35; label(g, t, mati ? 'MATI' : 'NYALA!', 390, 930, { t0: c('nyala') - 0.05, size: 46, bg: mati ? '#CBD6E2' : '#4CD97B', fg: mati ? INK : '#fff', textStroke: mati ? null : INK });
     }));
   } else {
     L.sunburst(g, t, '#8FE8C8', '#BFF5DF', { cy: 700 });
