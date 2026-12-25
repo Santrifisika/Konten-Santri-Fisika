@@ -10,6 +10,9 @@ Mesin animasi 9:16 (1080×1920, 30 fps) untuk TikTok, Reels, dan Shorts. Gaya ka
 | `lib/latar.mjs` | Latar cerah: koridor, kamar mandi, halaman, tempat wudu, fajar, papan, sinar |
 | `lib/air.mjs` | Air, aliran, keran, pancuran, botol, tandon, pompa, bebek |
 | `lib/elektronik.mjs` | Kabel berarus, LED, resistor, transistor, Arduino, ESP32, relai, sensor, HP |
+| `lib/hewan.mjs` | Nyamuk, kecoak, cicak, tikus, kucing, ular (ekspresi, lari, terbang, properti) |
+| `lib/tegangan.mjs` | Raket listrik, petir, baterai, trafo, dioda, kapasitor, LDR, laser, solenoid, kandang |
+| `lib/kamar.mjs` | Kamar asrama, ranjang susun, lemari, jadwal piket, panorama untuk adegan kejar-kejaran |
 | `lib/overlays.mjs` | Subtitle per kata |
 | `lib/apparatus.mjs`, `lib/background.mjs` | Alat dan latar dari video lama |
 
