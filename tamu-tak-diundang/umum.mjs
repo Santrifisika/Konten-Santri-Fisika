@@ -5,7 +5,6 @@ import { drawMascot } from '../template/lib/mascot.mjs';
 import { drawChicken, chickenBubble } from '../template/lib/chicken.mjs';
 import { buildChunks, drawSubtitles } from '../template/lib/overlays.mjs';
 import * as Z from '../template/lib/hewan.mjs';
-import { raket } from '../template/lib/tegangan.mjs';
 const { W, H, INK, clamp, lerp, ramp, smooth, easeOut, easeOutBack, easeInOut, ellipse, rrect, ink, font, textW, strokeText } = K;
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const TL = JSON.parse(fs.readFileSync(path.join(here, 'build', 'timeline.json')));
@@ -92,14 +91,14 @@ export function zzz(g, t, x, y, s = 1) { for (let i = 0; i < 3; i++) { const k =
 
 // ---------- subtitle ----------
 const GANTI = [ // [adegan, urutan kata, pengganti]
-  ['s1', 'tiga koma tujuh volt,', '3,7 volt,'], ['s1', 'dua ribu volt.', '2.000 volt.'], ['s5', 'nol koma tujuh volt,', '0,7 volt,'], ['s5', 'nol koma dua detik.', '0,2 detik.'], ['s5', 'Cuma lima volt,', 'Cuma 5 volt,'], ['s7', 'dua ribu volt.', '2.000 volt.']];
-const KUNCI = new Set('rapi doa mimpi tamu diundang plak kabur kena raket nyetrum transistornya nyala-mati medan induksi lilitan melonjak dioda kapasitor terionisasi cetar kecoak sandal terbang bubar jempol kapasitornya muatan cicak ekornya tikus kasur lemari pecimu perangkap pelat menyambung kucing bahaya pensiunkan laser ldr hambatannya hambatan basis tidur bangun terputus relai solenoid pengunci ceklek aman ular damkar gorengan allah nyamuk kebersihan jangan follow santri'.split(' '));
+  ['s1', 'tiga koma tujuh volt,', '3,7 volt,'], ['s1', 'dua ribu volt.', '2.000 volt.'], ['s4', 'satu kilo berbelok', '1 kΩ berbelok'], ['s7', 'dua ribu volt.', '2.000 volt.']];
+const KUNCI = new Set('rapi doa mimpi tamu diundang plak kabur kena rakit baterai trafo transistor transistornya resistor dioda kapasitor papan nyala-mati medan induksi lilitan melonjak menggandakannya hinggap terionisasi cetar kecoak sandal terbang cicak ekornya laba-laba lipan berbisa wadah karton ular damkar sarungmu tikus kasur lemari pecimu alat laser ldr basis tidur terputus hambatan bangun relai magnet menutup kisi kucing lubang sakelar muatan pln gorengan allah nyamuk kebersihan didampingi follow santri'.split(' '));
 const kn = (w) => w.toLowerCase().replace(/[^a-z0-9-]/g, '');
 const words = []; {
   for (let i = 0; i < TL.words.length;) {
     let hit = null; for (const [sc, seq, rep] of GANTI) { const S = seq.split(' '); if (TL.words[i].sc === sc && S.every((x, j) => TL.words[i + j]?.w === x)) { hit = [S.length, rep]; break; } }
     if (hit) { const R = hit[1].split(' '), a = TL.words[i], b = TL.words[i + hit[0] - 1], d = (b.e - a.s) / R.length; R.forEach((w, j) => words.push({ sc: a.sc, w, s: a.s + d * j, e: a.s + d * (j + 1), k: KUNCI.has(kn(w)) || /^\d/.test(w) })); i += hit[0]; }
-    else { const w = TL.words[i]; words.push({ ...w, k: KUNCI.has(kn(w.w)) && !(w.sc === 's5' && ['tikus', 'relai'].includes(kn(w.w)) && i % 2) && !(w.sc === 's8' && kn(w.w) === 'jangan') }); i++; }
+    else { const w = TL.words[i]; words.push({ ...w, k: KUNCI.has(kn(w.w)) }); i++; }
   }
 }
 const chunks = buildChunks(words, { maxWords: 3, maxWidth: 880, size: 74 });

@@ -1,4 +1,4 @@
-// Hewan asrama bergaya komik: nyamuk, kecoak, cicak, tikus, kucing oyen, ular. Semua menghadap kanan; flip = hadap kiri.
+// Hewan asrama bergaya komik: nyamuk, kecoak, cicak, tikus, kucing oyen, ular, laba-laba, lipan, kalajengking. Semua menghadap kanan; flip = hadap kiri.
 import { INK, rrect, ellipse, poly, ink, clamp, lerp } from './core.mjs';
 const PI = Math.PI, sin = Math.sin, cos = Math.cos;
 
@@ -130,4 +130,29 @@ export function gorengan(g, x, y, s = 1, { t = 0, jamur = 1, eye = 'closed' } = 
   if (jamur) for (const [a, b, r, col] of [[-74, -30, 22, '#8FD3A8'], [-52, -48, 16, '#BDE8CB'], [70, -28, 20, '#8FD3A8'], [84, 10, 14, '#BDE8CB'], [-84, 6, 13, '#BDE8CB']]) { ellipse(g, a, b, r * jamur, r * 0.85 * jamur); ink(g, col, 5); }
   mata(g, -22, -4, 14, eye, 0); mata(g, 24, -4, 14, eye, 0); g.beginPath(); g.arc(1, 24, 9, PI + 0.4, -0.4); g.strokeStyle = INK; g.lineWidth = 5; g.stroke(); g.restore();
   for (let i = 0; i < 4; i++) { const k = (t * 0.55 + i / 4) % 1; g.save(); g.globalAlpha *= sin(k * PI) * 0.9; const x0 = x + (i - 1.5) * 52 * s, y0 = y - 80 * s - k * 90 * s; g.beginPath(); g.moveTo(x0, y0); g.bezierCurveTo(x0 + 24 * s, y0 - 20 * s, x0 - 24 * s, y0 - 44 * s, x0 + 6 * s, y0 - 66 * s); g.strokeStyle = '#6CC659'; g.lineWidth = 9 * s; g.lineCap = 'round'; g.stroke(); g.restore(); }
+}
+
+/** Laba-laba. (x,y)=tengah badan. gantung = panjang benang ke atas (0 = tanpa benang). Lebar ±300 */
+export function labalaba(g, x, y, s = 1, { t = 0, flip, rot = 0, eye = 'angry', gantung = 0, lari = 0, warna = '#7A4BB8' } = {}) {
+  if (gantung) { g.beginPath(); g.moveTo(x, y - gantung); g.lineTo(x, y - 40 * s); g.strokeStyle = INK; g.lineWidth = 7 * s; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 3.5 * s; g.stroke(); }
+  mulai(g, x, y, s, { flip, rot }); const g2 = '#5B3591';
+  for (const d of [-1, 1]) [[-34, -96, -132, -74], [-14, -118, -160, -6], [8, -112, -156, 62], [26, -84, -122, 112]].forEach(([y0, xm, xe, ye], i) => { const a = sin(t * (lari ? 26 : 5) + i * 1.7 + d) * (lari ? 14 : 5); g.beginPath(); g.moveTo(d * 30, y0 * 0.6); g.lineTo(-d * xm, y0 * 1.3 - 40 + a); g.lineTo(-d * xe, ye + a); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = 19; g.stroke(); g.strokeStyle = warna; g.lineWidth = 11; g.stroke(); g.beginPath(); g.moveTo(lerp(-d * xm, -d * xe, 0.35), lerp(y0 * 1.3 - 40, ye, 0.35) + a); g.lineTo(lerp(-d * xm, -d * xe, 0.6), lerp(y0 * 1.3 - 40, ye, 0.6) + a); g.strokeStyle = '#FFD23F'; g.lineWidth = 11; g.lineCap = 'butt'; g.stroke(); });
+  ellipse(g, 0, -34, 62, 56); ink(g, warna, 7); g.save(); ellipse(g, 0, -34, 58, 52); g.clip(); g.fillStyle = '#FFD23F'; poly(g, [[0, -80], [15, -58], [0, -36], [-15, -58]]); g.fill(); poly(g, [[0, -40], [11, -24], [0, -8], [-11, -24]]); g.fill(); g.fillStyle = 'rgba(255,255,255,0.3)'; ellipse(g, -28, -58, 14, 9, -0.6); g.fill(); g.restore();
+  ellipse(g, 0, 26, 46, 38); ink(g, g2, 7); mata(g, -19, 18, 16, eye, 0.1); g.save(); g.scale(-1, 1); mata(g, -19, 18, 16, eye, -0.1); g.restore(); for (const a of [-40, 40]) { ellipse(g, a * 0.9, 2, 7, 7); ink(g, '#fff', 4); } for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * 16, 46); g.quadraticCurveTo(d * 22, 66, d * 7, 74); g.lineTo(d * 5, 50); g.closePath(); ink(g, '#fff', 5); } g.restore();
+}
+/** Lipan/kelabang merayap; kepala di kanan. Panjang ±430. y = tengah badan */
+export function lipan(g, x, y, s = 1, { t = 0, flip, rot = 0, eye = 'angry', lari = 1, n = 11 } = {}) {
+  mulai(g, x, y, s, { flip, rot }); const P = []; for (let i = 0; i < n; i++) { const k = i / (n - 1); P.push([-190 + k * 330, sin(k * 7 - t * 9 * lari) * 24 * (1 - k * 0.45), 20 + 9 * Math.min(1, k * 3)]); }
+  for (let i = 0; i < n; i++) for (const d of [-1, 1]) { const a = sin(t * 26 * lari + i * 1.1 + (d > 0 ? PI : 0)) * 12, [px, py, r] = P[i]; const pts = [[px, py + d * r * 0.6], [px - 10 + a * 0.6, py + d * (r + 22)], [px - 26 + a, py + d * (r + 42)]]; g.beginPath(); pts.forEach((q, j) => j ? g.lineTo(...q) : g.moveTo(...q)); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 14; g.stroke(); g.strokeStyle = '#FFC93C'; g.lineWidth = 7; g.stroke(); }
+  for (const d of [-1, 1]) garis(g, [[-200, P[0][1]], [-240, P[0][1] + d * 18], [-272, P[0][1] + d * 44]], 7, '#E2403F', 6);
+  for (let i = 0; i < n; i++) { const [px, py, r] = P[i]; ellipse(g, px, py, 25, r); ink(g, i % 2 ? '#E2403F' : '#B92B33', 6); ellipse(g, px - 4, py - r * 0.4, 9, 4.5); g.fillStyle = 'rgba(255,255,255,0.45)'; g.fill(); }
+  const hy = P[n - 1][1]; for (const d of [-1, 1]) { const w = sin(t * 11 + d) * 10; garis(g, [[196, hy + d * 14], [236, hy + d * 60 + w], [288, hy + d * 74 + w]], 6, '#FFC93C', 6); g.beginPath(); g.moveTo(206, hy + d * 24); g.quadraticCurveTo(250, hy + d * 34, 246, hy + d * 5); g.quadraticCurveTo(232, hy + d * 16, 210, hy + d * 8); g.closePath(); ink(g, '#5A1A1F', 5); }
+  ellipse(g, 180, hy, 42, 38); ink(g, '#FF7A3C', 7); mata(g, 184, hy - 17, 15, eye, 0.3); mata(g, 190, hy + 15, 15, eye === 'angry' ? 'open' : eye, 0.3); g.restore();
+}
+/** Kalajengking samping; kepala & capit di kanan. Lebar ±330. y = lantai */
+export function kalajengking(g, x, y, s = 1, { t = 0, flip, eye = 'angry', lari = 0 } = {}) {
+  mulai(g, x, y, s, { flip }); const c = '#C98A2E', c2 = '#8A5A12'; for (let i = 0; i < 4; i++) { const a = sin(t * 24 + i * 2) * 10 * lari; garis(g, [[-60 + i * 34, -30], [-76 + i * 40 + a, -34 + 0], [-88 + i * 44 + a, 0]], 9, c, 7); }
+  let px = -86, py = -44; const T = []; for (let i = 0; i < 7; i++) { const a = PI + 0.45 + i * 0.45 + sin(t * 3) * 0.04; px += cos(a) * 29; py += sin(a) * 29; T.push([px, py, 20 - i * 1.4]); } for (const [a, b, r] of T) { ellipse(g, a, b, r, r); ink(g, c, 6); } const [ux, uy] = T[6]; g.beginPath(); g.moveTo(ux + 2, uy - 14); g.quadraticCurveTo(ux + 48, uy - 14, ux + 46, uy + 32); g.quadraticCurveTo(ux + 26, uy + 8, ux, uy + 14); g.closePath(); ink(g, '#E2403F', 6);
+  ellipse(g, -14, -44, 84, 30); ink(g, c, 7); g.strokeStyle = c2; g.lineWidth = 6; for (const a of [-52, -26, 0]) { g.beginPath(); g.moveTo(a, -68); g.quadraticCurveTo(a + 9, -44, a, -20); g.stroke(); } for (const [a, b] of [[50, -22], [66, -62]]) { const w = sin(t * 6 + a) * 6; garis(g, [[a, b], [a + 40, b - 4 + w], [a + 56, b - 22 + w]], 10, c, 7); g.save(); g.translate(a + 74, b - 30 + w + (a < 60 ? 22 : -16)); g.rotate(a < 60 ? -0.05 : -0.5); ellipse(g, 0, 0, 27, 19); ink(g, c, 6); poly(g, [[8, -3], [44, -16], [30, 0], [44, 14]]); ink(g, '#fff', 4); g.restore(); }
+  mata(g, 34, -66, 14, eye, 0.3); mata(g, 58, -64, 14, eye, 0.3); g.restore();
 }

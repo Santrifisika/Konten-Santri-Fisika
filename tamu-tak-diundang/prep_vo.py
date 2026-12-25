@@ -3,21 +3,18 @@ Keluaran: build/vo.f32 (48 kHz mono), build/timeline.json (kata + awal/akhir ade
 import json, subprocess, sys
 import numpy as np
 SR = 48000; HERE = sys.path[0]
-TEMPO = {"e": 1.18, "a": 1.18, "b": 1.18, "c": 1.18, "d": 1.14}
-TEMPO_SCENE = {"s7": 1.06}
-MAXSIL_IN, MAXSIL_END = 0.15, 0.24        # jeda maksimum di dalam / akhir kalimat
-SRC = "eabcd"
-CUTS = {"e": [("s0", "Kamar")],
-        "a": [("s0", "Kalau"), ("s1", "Ya")],
-        "b": [("s2", "Eh,"), ("s3", "Belum"), ("s4", "Eh,")],
-        "c": [("s5", "Ganti"), ("s6", "Kalau")],
-        "d": [("s7", "Buat"), ("s8", "Jadi,")]}
-BUANG = {}
-JEDA = {}                                 # {rekaman: [(kata, urutan, detik)]}: jeda komedi sebelum kata itu
-JEDA_KATA = {"a": [("CETAR!", 0, .22)], "b": [("dapat", 0, .12)], "c": [("Cuma", 0, .35)]}
-PAKAI = {"e": ("s0",), "a": ("s1",), "b": ("s2", "s3", "s4"), "c": ("s5", "s6"), "d": ("s7", "s8")}
-GAP = {"s0": 0.95, "s1": 0.35, "s2": 0.75, "s3": 0.35, "s4": 0.45, "s5": 0.4, "s6": 0.55, "s7": 0.6, "s8": 0.7}
-TAIL = 1.9
+TEMPO = {k: 1.22 for k in "efhij"} | {"k": 1.18, "d": 1.14}
+TEMPO_SCENE = {"s7": 1.08}
+MAXSIL_IN, MAXSIL_END = 0.13, 0.22        # jeda maksimum di dalam / akhir kalimat
+SRC = "efhijdk"
+CUTS = {"e": [("s0", "Kamar")], "f": [("s1", "Tenang,")], "h": [("s2", "Eh,"), ("s3", "Belum")], "i": [("s4", "Rakit")],
+        "j": [("s5", "Tapi"), ("s6", "Terus,")], "d": [("s7", "Buat"), ("s8x", "Jadi,")], "k": [("s8", "Jadi,")]}
+PAKAI = {"e": ("s0",), "f": ("s1",), "h": ("s2", "s3"), "i": ("s4",), "j": ("s5", "s6"), "d": ("s7",), "k": ("s8",)}
+BUANG = {"h": [(12.17, 12.60), (25.90, 26.43)]}   # tawa yang memperlambat irama
+JEDA = {}                                 # diisi dari JEDA_KATA
+JEDA_KATA = {"f": [("CETAR!", 0, .15)], "i": [("CETAR!", 0, .15)]}   # {rekaman: [(kata, urutan, detik)]}: jeda komedi sebelum kata itu
+GAP = {"s0": 0.95, "s1": 0.35, "s2": 0.7, "s3": 0.3, "s4": 0.4, "s5": 0.75, "s6": 0.4, "s7": 0.55, "s8": 0.6}
+TAIL = 1.55
 
 def load(p, af=None):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", p] + (["-af", af] if af else []) + ["-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
@@ -51,7 +48,7 @@ def rapikan(ws, runs):
 
 
 # batas kata yang salah menempel ke jeda sebelahnya, dicocokkan dengan gelombang suaranya: {rekaman: {kata: (awal, akhir)}}
-PAS = {"a": {"per": (16.79, 16.98), "detik,": (17.0, 17.18), "ribu": (27.70, 27.84), "volt.": (27.88, 28.10)}}
+PAS = {}
 
 segs = []
 for key in SRC:

@@ -8,7 +8,7 @@ export const T_END = U.T_END;
 export async function init() { await loadBrand(); }
 const TANPA_PAWAI = new Set(['s0', 's7']);
 // Alas lembut di belakang teks bawah saat rangkaian tampil, supaya kabel dan label tidak bertabrakan dengan narasi.
-const RANGKAIAN = [['s1', 'Transistornya', 's1', 'Begitu'], ['s5', 'Selama', 's5', 'Begitu'], ['s5', 'Hambatan', 's5', 'pintu']].map(([a, b, c, d]) => [U.cue(a, b) - 0.1, U.cue(c, d) - 0.12]);
+const RANGKAIAN = [['s1', 'Baterai', 's1', 'udaranya'], ['s4', 'Rakit', 's4', 'CETAR']].map(([a, b, c, d]) => [U.cue(a, b) - 0.1, U.cue(c, d) - 0.12]);
 function alas(g, t) {
   for (const [a, b] of RANGKAIAN) { const k = Math.min(1, Math.max(0, (t - a) / 0.15)) * (t < b ? 1 : 0); if (k <= 0) continue; const q = g.createLinearGradient(0, 1310, 0, 1570); q.addColorStop(0, 'rgba(255,254,248,0)'); q.addColorStop(0.25, `rgba(255,254,248,${0.88 * k})`); q.addColorStop(0.75, `rgba(255,254,248,${0.88 * k})`); q.addColorStop(1, 'rgba(255,254,248,0)'); g.fillStyle = q; g.fillRect(0, 1310, U.W, 260); }
 }
