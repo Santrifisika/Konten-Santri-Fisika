@@ -91,8 +91,9 @@ export function zzz(g, t, x, y, s = 1) { for (let i = 0; i < 3; i++) { const k =
 
 // ---------- subtitle ----------
 const GANTI = [ // [adegan, urutan kata, pengganti]
-  ['s1', 'tiga koma tujuh volt,', '3,7 volt,'], ['s1', 'dua ribu volt.', '2.000 volt.'], ['s4', 'satu kilo berbelok', '1 kΩ berbelok'], ['s7', 'dua ribu volt.', '2.000 volt.']];
-const KUNCI = new Set('rapi doa mimpi tamu diundang plak kabur kena rakit baterai trafo transistor transistornya resistor dioda kapasitor papan nyala-mati medan induksi lilitan melonjak menggandakannya hinggap terionisasi cetar kecoak sandal terbang cicak ekornya laba-laba lipan berbisa wadah karton ular damkar sarungmu tikus kasur lemari pecimu alat laser ldr basis tidur terputus hambatan bangun relai magnet menutup kisi kucing lubang sakelar muatan pln gorengan allah nyamuk kebersihan didampingi follow santri'.split(' '));
+  ['s1', 'tiga koma tujuh volt,', '3,7 volt,'], ['s1', 'dua ratus tujuh puluh kali', '270 kali'], ['s1', 'seribu volt!', '1.000 volt!'], ['s1', 'dua ribu volt!', '2.000 volt!'], ['s1', 'satu milimeter.', '1 mm.'],
+  ['s4', 'Dua ribu voltnya', '2.000 voltnya'], ['s4', 'seratus ohm.', '100 ohm.'], ['s4', 'satu juta ohm,', '1 juta ohm,'], ['s4', 'Dua ribu volt', '2.000 volt'], ['s7', 'dua ribu volt.', '2.000 volt.']];
+const KUNCI = new Set('rapi doa mimpi tamu diundang plak kabur kena rakit baterai trafo transistor transistornya resistor dioda kapasitor raindrop sensor hujan giliran sakelar nyala-mati medan induksi lilitan melonjak searah menampung ditumpuk melompati hinggap menyempit terionisasi cetar kecoak sandal terbang cicak ekornya laba-laba lipan berbisa wadah karton ular damkar sarungmu tikus kasur lemari pecimu alat laser ldr basis tidur terputus hambatan bangun relai magnet menutup kucing antre pilih-pilih air ion menghantarkan diputus relai. kumparan lubang muatan pln gorengan allah nyamuk kebersihan didampingi follow santri'.split(' '));
 const kn = (w) => w.toLowerCase().replace(/[^a-z0-9-]/g, '');
 const words = []; {
   for (let i = 0; i < TL.words.length;) {
@@ -101,10 +102,10 @@ const words = []; {
     else { const w = TL.words[i]; words.push({ ...w, k: KUNCI.has(kn(w.w)) }); i++; }
   }
 }
-const chunks = buildChunks(words, { maxWords: 3, maxWidth: 880, size: 74 });
-export const Y_SUB = 1440;
-export function subtitle(g, t) { drawSubtitles(g, chunks, t, { y: Y_SUB, size: 74 }); }
-export function handle(g, a = 1) { g.save(); g.globalAlpha *= a; strokeText(g, '@santrifisika', 540, 1352, { size: 32, lw: 8, shadow: false }); g.restore(); }
+const chunks = buildChunks(words, { maxWords: 3, maxWidth: 860, size: 70 });
+export const Y_SUB = 1372; // semua yang penting di atas y 1600: 320 px terbawah tertutup keterangan & tombol saat diposting
+export function subtitle(g, t) { drawSubtitles(g, chunks, t, { y: Y_SUB, size: 70 }); }
+export function handle(g, a = 1) { g.save(); g.globalAlpha *= a; strokeText(g, '@santrifisika', 540, 1448, { size: 32, lw: 8, shadow: false }); g.restore(); }
 
 // ---------- tangan & lari ----------
 /** Gambar santri lalu panggil fn di titik tangan ('R'/'L') pada koordinat dunia. depan=false → benda di belakang tubuh */
@@ -120,10 +121,11 @@ export function skor(g, t, x, y, kiri, a, kanan, b, { t0 = 0, t1 = 1e9, s = 1, c
   const fit = (s0, w) => { let z = 48; while (textW(g, s0, z) > w && z > 24) z -= 2; return z; }; strokeText(g, kiri, -218, 4, { size: fit(kiri, 190), lw: 9, shadow: false }); strokeText(g, kanan, 218, 4, { size: fit(kanan, 190), lw: 9, shadow: false });
   rrect(g, -112, -72, 224, 144, 26); ink(g, '#FFFDF2', 9); g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; const z = (v) => String(v).length > 1 ? 66 : 84; g.font = font(z(a)); g.fillText(String(a), -60, 8); g.font = font(z(b)); g.fillText(String(b), 60, 8); g.font = font(44); g.fillText('–', 0, 2); if (hi) { rrect(g, hi < 0 ? -106 : 4, -66, 102, 132, 22); g.lineWidth = 8; g.strokeStyle = '#FFC400'; g.stroke(); } g.restore();
 }
-/** Pawai hewan di tepi bawah = bilah kemajuan video. p 0..1 */
+/** Pawai hewan = bilah kemajuan video. Letaknya dinaikkan (y 1480–1640) supaya tidak tertutup tombol & keterangan saat diposting. p 0..1 */
 export function pawai(g, t, p) {
-  const y = 1846; g.fillStyle = 'rgba(80,30,10,0.18)'; g.fillRect(0, 1700, W, 14); g.fillStyle = '#17B6A4'; g.fillRect(0, 1712, W, H); g.fillStyle = INK; g.fillRect(0, 1706, W, 8); g.fillStyle = '#FFD23F'; g.fillRect(0, 1716, W, 16); g.fillRect(0, 1888, W, 16); for (let i = 0; i < 20; i++) { const x = i * 60 - (t * 90) % 60; K.poly(g, [[x, 1810], [x + 22, 1786], [x + 44, 1810], [x + 22, 1834]]); g.fillStyle = i % 1 ? '#fff' : 'rgba(255,255,255,0.28)'; g.fill(); }
-  g.save(); g.beginPath(); g.rect(0, 1600, W, 330); g.clip(); const x = lerp(120, 1010, p); Z.nyamuk(g, x, y - 66 - Math.sin(t * 5) * 12, 0.42, { t }); Z.kecoak(g, x - 150, y, 0.52, { t, lari: 1 }); Z.tikus(g, x - 330, y, 0.5, { t, lari: 1, keju: p > 0.4 }); Z.kucing(g, x - 540, y, 0.52, { t, pose: 'jalan', lari: 1, mulut: 'buka' }); Z.debu(g, x - 620, y, t, { s: 0.6 }); g.restore();
+  const y0 = 1480, y = y0 + 122; g.fillStyle = 'rgba(60,20,0,0.16)'; g.fillRect(0, y0 + 160, W, 14); g.fillStyle = INK; g.fillRect(0, y0, W, 160); g.fillStyle = '#17B6A4'; g.fillRect(0, y0 + 7, W, 146); g.fillStyle = '#FFD23F'; g.fillRect(0, y0 + 7, W, 11); g.fillRect(0, y0 + 142, W, 11);
+  g.fillStyle = 'rgba(255,255,255,0.28)'; for (let i = 0; i < 20; i++) { const x = i * 60 - (t * 90) % 60; K.poly(g, [[x, y0 + 96], [x + 18, y0 + 77], [x + 36, y0 + 96], [x + 18, y0 + 115]]); g.fill(); }
+  g.save(); g.beginPath(); g.rect(0, y0 - 40, W, 193); g.clip(); const x = lerp(120, 1010, p), s = 0.8; Z.nyamuk(g, x, y - 48 - Math.sin(t * 5) * 9, 0.42 * s, { t }); Z.kecoak(g, x - 124, y, 0.52 * s, { t, lari: 1 }); Z.tikus(g, x - 270, y, 0.5 * s, { t, lari: 1, keju: p > 0.4 }); Z.kucing(g, x - 440, y, 0.5 * s, { t, pose: 'jalan', lari: 1, mulut: 'buka' }); Z.debu(g, x - 506, y, t, { s: 0.5 }); g.restore();
 }
 /** Teks yang otomatis mengecil agar muat lebar w */
 export function pas(g, txt, w, size) { while (textW(g, txt, size) + size * 0.2 > w && size > 20) size -= 2; return size; }

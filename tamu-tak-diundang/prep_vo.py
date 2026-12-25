@@ -3,18 +3,21 @@ Keluaran: build/vo.f32 (48 kHz mono), build/timeline.json (kata + awal/akhir ade
 import json, subprocess, sys
 import numpy as np
 SR = 48000; HERE = sys.path[0]
-TEMPO = {k: 1.22 for k in "efhij"} | {"k": 1.18, "d": 1.14}
+TEMPO = {"e": 1.2, "m": 1.13, "h": 1.2, "n": 1.13, "o": 1.13, "j": 1.18, "d": 1.14, "k": 1.18}   # rangkaian (m, n, o) sengaja pelan
 TEMPO_SCENE = {"s7": 1.08}
-MAXSIL_IN, MAXSIL_END = 0.13, 0.22        # jeda maksimum di dalam / akhir kalimat
-SRC = "efhijdk"
-CUTS = {"e": [("s0", "Kamar")], "f": [("s1", "Tenang,")], "h": [("s2", "Eh,"), ("s3", "Belum")], "i": [("s4", "Rakit")],
-        "j": [("s5", "Tapi"), ("s6", "Terus,")], "d": [("s7", "Buat"), ("s8x", "Jadi,")], "k": [("s8", "Jadi,")]}
-PAKAI = {"e": ("s0",), "f": ("s1",), "h": ("s2", "s3"), "i": ("s4",), "j": ("s5", "s6"), "d": ("s7",), "k": ("s8",)}
+MAXSIL = {"m": (0.18, 0.33), "n": (0.18, 0.33), "o": (0.18, 0.33)}   # jeda maksimum di dalam / akhir kalimat
+MAXSIL_UMUM = (0.14, 0.26)
+SRC = "emhnojdk"
+CUTS = {"e": [("s0", "Kamar")], "m": [("s1", "Tenang,")], "h": [("s2", "Eh,"), ("s3", "Belum")], "n": [("s4", "Sekarang")],
+        "o": [("s4b", "Bukan"), ("s5", "Tapi,")], "j": [("s5x", "Tapi"), ("s6", "Terus,")], "d": [("s7", "Buat"), ("s8x", "Jadi,")], "k": [("s8", "Jadi,")]}
+PAKAI = {"e": ("s0",), "m": ("s1",), "h": ("s2", "s3"), "n": ("s4",), "o": ("s4b", "s5"), "j": ("s6",), "d": ("s7",), "k": ("s8",)}
 BUANG = {"h": [(12.17, 12.60), (25.90, 26.43)]}   # tawa yang memperlambat irama
 JEDA = {}                                 # diisi dari JEDA_KATA
-JEDA_KATA = {"f": [("CETAR!", 0, .15)], "i": [("CETAR!", 0, .15)]}   # {rekaman: [(kata, urutan, detik)]}: jeda komedi sebelum kata itu
-GAP = {"s0": 0.95, "s1": 0.35, "s2": 0.7, "s3": 0.3, "s4": 0.4, "s5": 0.75, "s6": 0.4, "s7": 0.55, "s8": 0.6}
-TAIL = 1.55
+JEDA_KATA = {"m": [("CETAR!", 0, .15)], "n": [("CETAR!", 0, .15)]}   # {rekaman: [(kata, urutan, detik)]}: jeda komedi sebelum kata itu
+GAP = {"s0": 0.95, "s1": 0.4, "s2": 0.85, "s3": 0.35, "s4": 0.55, "s4b": 0.85, "s5": 0.55, "s6": 0.5, "s7": 0.6, "s8": 0.65}
+TAIL = 1.4
+# suara lebih jernih: buang dengung rendah, angkat frekuensi kejelasan, ratakan kata yang lemah
+JERNIH = "highpass=f=85,equalizer=f=280:t=q:w=1:g=-1.5,equalizer=f=3200:t=q:w=0.9:g=3,acompressor=threshold=0.06:ratio=2.6:attack=6:release=110:makeup=1.6"
 
 def load(p, af=None):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", p] + (["-af", af] if af else []) + ["-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
@@ -52,7 +55,7 @@ PAS = {}
 
 segs = []
 for key in SRC:
-    x = load(f"{HERE}/audio/vo_{key}.mp3"); runs = hening(x); ws = [w for w in rapikan(raw[key], runs) if w[0][0] != "[" and not any(a <= w[1] and w[2] <= b for a, b in BUANG.get(key, []))]
+    x = load(f"{HERE}/audio/vo_{key}.mp3"); runs = hening(x); xj = load(f"{HERE}/audio/vo_{key}.mp3", JERNIH); xj = np.pad(xj, (0, max(0, len(x) - len(xj))))[: len(x)] * (np.sqrt((x ** 2).mean()) / np.sqrt((xj ** 2).mean())); ws = [w for w in rapikan(raw[key], runs) if w[0][0] != "[" and not any(a <= w[1] and w[2] <= b for a, b in BUANG.get(key, []))]
     for w in ws: w[1:] = PAS.get(key, {}).get(w[0], w[1:])
     for kata, u, d in JEDA_KATA.get(key, []):
         w = [w for w in ws if w[0] == kata][u]; i = ws.index(w); JEDA.setdefault(key, []).append(((ws[i - 1][2] + w[1]) / 2, d))
@@ -83,14 +86,14 @@ for key in SRC:
             s, f = i * hop / SR, k * hop / SR
             if f > t0 and s < t1:
                 prev = [w for w in W if w[2] <= s + 0.15]
-                lim = MAXSIL_END if prev and prev[-1][0][-1] in ".!?" else MAXSIL_IN
+                lim = MAXSIL.get(key, MAXSIL_UMUM)[1 if prev and prev[-1][0][-1] in ".!?" else 0]
                 if sid == "s7": lim += 0.10
                 if f - s > lim:
                     c0, c1 = s + lim * 0.6, f - lim * 0.4
                     keep[max(0, int(c0 * SR) - off):max(0, int(c1 * SR) - off)] = False
             i = k
         for a_, b_ in BUANG.get(key, []): keep[max(0, int(a_ * SR) - off):max(0, int(b_ * SR) - off)] = False
-        y = x[off:off + len(keep)][: len(keep)]; keep = keep[: len(y)]
+        y = xj[off:off + len(keep)][: len(keep)]; keep = keep[: len(y)]
         cum = np.concatenate([[0], np.cumsum(keep)])
         # sambungan halus: crossfade mikro di titik potong
         z = y[keep].copy(); cuts = np.flatnonzero(np.diff(keep.astype(int)) == -1)
