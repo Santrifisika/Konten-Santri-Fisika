@@ -3,17 +3,18 @@ Keluaran: build/vo.f32 (48 kHz mono), build/timeline.json (kata + awal/akhir ade
 import json, subprocess, sys
 import numpy as np
 SR = 48000; HERE = sys.path[0]
-TEMPO = {"a": 1.18, "c": 1.05, "f": 1.12, "g": 1.09, "h": 1.10, "i": 1.06}
-TEMPO_SCENE = {"s1": 1.12, "s2": 1.06, "s3": 1.05}                  # inti penjelasan: nyaris kecepatan asli
-MAXSIL_IN, MAXSIL_END = 0.17, 0.26        # jeda maksimum di dalam / akhir kalimat
-SRC = "aghicf"
+TEMPO = {"a": 1.18, "c": 1.03, "e": 1.12, "f": 1.10, "g": 1.09, "h": 1.10}
+TEMPO_SCENE = {"s1": 1.12, "s2": 1.06, "s3": 1.05, "s7": 1.08, "s10": 1.08}                  # inti penjelasan: nyaris kecepatan asli
+MAXSIL_IN, MAXSIL_END = 0.17, 0.26        # jeda maksimum di dalam / akhir kalimat (s0-s6)
+MAXSIL_IN2, MAXSIL_END2 = 0.22, 0.44      # idem untuk s7 dan seterusnya
+SRC = "aghefc"
 CUTS = {"a": [("s0", "Kalau"), ("x1", "Kenapa?"), ("x2", "Challenge!")],
         "g": [("s1", "Kok"), ("s2", "Kok"), ("s3", "Sekarang,")],
-        "h": [("s4", "Sekarang,"), ("s5", "Kenapa"), ("s6", "Kalau"), ("s8", "Eh,")],
-        "i": [("s7", "Saking")],
-        "f": [("x3", "Eh,"), ("x4", "Selamat!"), ("s10", "Coba")],
-        "c": [("x6", "Eh,"), ("x7", "Selamat!"), ("s9", "Air"), ("x9", "Follow")]}
-BUANG = {"g": [(75.60, 78.40)]}                           # detik rekaman yang dilewati (pengulangan siklus)
+        "h": [("s4", "Sekarang,"), ("s5", "Kenapa"), ("s6", "Kalau"), ("x5", "Eh,")],
+        "e": [("x8", "Sekarang,"), ("s7", "Secepat"), ("s8", "Ketagihan,"), ("s9", "Nozel")],
+        "f": [("s10", "Eh,"), ("s11", "Selamat!"), ("s13", "Coba")],
+        "c": [("x6", "Eh,"), ("x7", "Selamat!"), ("s12", "Air"), ("x9", "Follow")]}
+BUANG = {"g": [(75.60, 78.40)], "e": [(59.06, 60.10)]}    # detik rekaman yang dilewati (pengulangan siklus; "pakai kuncinya")
 # jeda cerna setelah kata tertentu (adegan, kata, urutan ke-, detik hasil): memberi waktu untuk gambar dan untuk berpikir
 JEDA_KATA = [("s0", "glug.", 0, .20),
              ("s1", "udara!", 0, .15), ("s1", "balik.", 0, .30), ("s1", "jatuh!", 0, .25),
@@ -21,11 +22,14 @@ JEDA_KATA = [("s0", "glug.", 0, .20),
              ("s3", "arah.", 0, .15), ("s3", "seratus.", 0, .25), ("s3", "juga.", 0, .20), ("s3", "dua.", 0, .30), ("s3", "seratus.", 1, .35), ("s3", "keluar!", 0, .45), ("s3", "luas.", 0, .20), ("s3", "delapan.", 0, .30), ("s3", "seratus.", 2, .20), ("s3", "berhenti.", 0, .45), ("s3", "lagi.", 0, .15),
              ("s4", "mulai!", 0, 1.10), ("s4", "kosong?", 0, .20),
              ("s6", "air.", 0, .25), ("s6", "seratus.", 0, .20), ("s6", "seratus.", 1, .25),
-             ("s7", "luber!", 0, .40), ("s7", "sendiri?", 0, .35), ("s7", "ujungnya.", 0, .35), ("s7", "udara.", 0, .40), ("s7", "lubangnya,", 0, .25), ("s7", "masuk.", 0, .40), ("s7", "turun.", 0, .35), ("s7", "kuat,", 0, .20), ("s7", "dalamnya.", 0, .35), ("s7", "KLIK!", 0, .60), ("s7", "berhenti.", 0, .35),
-             ("s8", "beracun!", 0, .15), ("s8", "keluar.", 0, .25), ("s8", "tujuh.", 0, .25), ("s8", "kuat!", 0, .30), ("s8", "botol.", 0, .30)]
-PAKAI = {"a": ("s0",), "g": ("s1", "s2", "s3"), "h": ("s4", "s5", "s6", "s8"), "i": ("s7",), "c": ("s9",), "f": ("s10",)}
-GAP = {"s0": 0.90, "s1": 0.45, "s2": 0.50, "s3": 0.55, "s4": 0.60, "s5": 0.50, "s6": 0.50, "s7": 0.50, "s8": 0.60, "s9": 0.65, "s10": 0.70}
-TAIL = 1.6
+             ("s7", "air.", 0, .45), ("s7", "detik.", 0, .45),
+             ("s8", "luber!", 0, .30), ("s8", "Tenang,", 0, .20), ("s8", "tangki.", 0, .30), ("s8", "masuk.", 0, .35), ("s8", "sendiri!", 0, .30),
+             ("s9", "udara.", 0, .30), ("s9", "bensin,", 0, .30), ("s9", "tertarik...", 0, .90), ("s9", "KLIK!", 0, .55),
+             ("s10", "beracun!", 0, .30), ("s10", "bernapas.", 0, .30), ("s10", "napas.", 0, .35), ("s10", "napas.", 1, .35), ("s10", "melemah.", 0, .25), ("s10", "menang?", 0, .45), ("s10", "sedotan.", 0, .50), ("s10", "didorong.", 0, .50), ("s10", "udara.", 0, .30),
+             ("s11", "sedotan.", 0, .25), ("s11", "udara.", 0, .25)]
+PAKAI = {"a": ("s0",), "g": ("s1", "s2", "s3"), "h": ("s4", "s5", "s6"), "e": ("s7", "s8", "s9"), "f": ("s10", "s11", "s13"), "c": ("s12",)}
+GAP = {"s0": 0.90, "s1": 0.45, "s2": 0.50, "s3": 0.55, "s4": 0.60, "s5": 0.50, "s6": 0.50, "s7": 0.55, "s8": 0.65, "s9": 0.60, "s10": 0.65, "s11": 0.65, "s12": 0.80, "s13": 0.95}
+TAIL = 2.0
 
 def load(p, af=None):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", p] + (["-af", af] if af else []) + ["-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
@@ -88,8 +92,8 @@ for key in SRC:
             s, f = i * hop / SR, k * hop / SR
             if f > t0 and s < t1:
                 prev = [w for w in W if w[2] <= s + 0.15]
-                lim = MAXSIL_END if prev and prev[-1][0][-1] in ".!?" else MAXSIL_IN
-                if sid == "s9": lim += 0.20
+                akhir = prev and prev[-1][0][-1] in ".!?"; lim = (MAXSIL_END if akhir else MAXSIL_IN) if int(sid[1:]) < 7 else (MAXSIL_END2 if akhir else MAXSIL_IN2)
+                if sid == "s12": lim += 0.10
                 if f - s > lim:
                     c0, c1 = s + lim * 0.6, f - lim * 0.4
                     keep[max(0, int(c0 * SR) - off):max(0, int(c1 * SR) - off)] = False

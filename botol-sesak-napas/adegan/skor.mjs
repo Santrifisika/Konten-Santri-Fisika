@@ -20,10 +20,10 @@ export function skor(g, x, y, { k = 1, s = 1, t = 0, udara = 100, cair = 2, luar
   const baris = (yy, judul, arah, kk, segs, total, warna, menang) => { if (kk <= 0.02) return; g.save(); g.globalAlpha *= clamp(kk * 1.5); T.teks(g, judul, X0 + (panah ? 44 : 0), yy - 47, 36, { align: 'left', fill: warna }); if (panah) arrow(g, X0 + 18, yy - 47 - arah * 20, X0 + 18, yy - 47 + arah * 20, { color: warna, width: 13, head: 28, lw: 5 });
     let xx = X0; for (const [v, lebar, col, tx, kz] of segs) { if (kz <= 0.02) continue; const ww = lebar * easeInOut(clamp(kz)); g.beginPath(); rrect(g, xx, yy - 24, ww, 56, 8); ink(g, col, 6); if (ww > 24) T.teks(g, tx, xx + ww / 2 + (xx === X0 ? 12 : 0), yy + 5, ww < 40 ? 21 : ww < 60 ? 29 : ww < 200 ? 28 : 31); xx += ww; }
     if (xx > X0) { g.beginPath(); for (let i = 0; i < 5; i++) { const a = X0 + 14 + (i % 2) * 10, b = yy - 30 + i * 17; i ? g.lineTo(a, b) : g.moveTo(a, b); } g.lineWidth = 9; g.strokeStyle = '#FFFDF2'; g.stroke(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); }
-    const z = 1 + (menang ? 0.07 * sin(t * 9) : 0); g.save(); g.translate(160, yy + 4); g.scale(z, z); T.teks(g, total, 0, -8, total.length > 4 ? 46 : 64, { fill: warna }); T.teks(g, 'kPa', 0, 35, 32, { fill: warna }); g.restore(); g.restore(); };
+    const z = 1 + (menang ? 0.07 * sin(t * 9) : 0); g.save(); g.translate(160, yy + 4); g.scale(z, z); T.teks(g, total, 0, -8, total.length > 3 ? 52 : 64, { fill: warna }); T.teks(g, 'kPa', 0, 35, 32, { fill: warna }); g.restore(); g.restore(); };
   baris(-90, atas, 1, Math.max(kU, kC, jA), [[udara, px(udara), B.UDARA, 'udara ' + angka(udara), kU], [cair, cair / 14 * 300, colors.top, '+' + angka(cair), kC]], kU > 0.3 ? angka(tot) : '?', DALAM, beda > 0.12);
   baris(36, bawah, -1, Math.max(kL, jB), [[luar, px(luar), '#FFB074', 'udara ' + angka(luar), kL]], kL > 0.3 ? angka(luar) : '?', '#D9641A', beda < -0.12);
-  if (kH > 0.02) { const tx = hasil ?? (seri ? 'SAMA KUAT!' : beda > 0 ? 'KE BAWAH LEBIH KUAT!' : 'UDARA LUAR LEBIH KUAT!'), bg = seri ? '#FFE23F' : beda > 0 ? DALAM : LUAR; g.save(); g.translate(0, 146); g.scale(kH, kH); rrect(g, -210, -38, 420, 78, 20); ink(g, bg, 7); T.teks(g, tx, 0, 4, tx.length > 14 ? (tx.length > 20 ? 34 : 38) : 50, { fill: seri ? INK : '#fff' }); g.restore(); }
+  if (kH > 0.02) { const tanya = hasil === 'tanya', tx = tanya ? 'SIAPA LEBIH KUAT?' : hasil ?? (seri ? 'SAMA KUAT!' : beda > 0 ? 'KE BAWAH LEBIH KUAT!' : 'UDARA LUAR LEBIH KUAT!'), bg = tanya ? '#fff' : seri ? '#FFE23F' : beda > 0 ? DALAM : LUAR; g.save(); g.translate(0, 146); g.scale(kH, kH); rrect(g, -210, -38, 420, 78, 20); ink(g, bg, 7); T.teks(g, tx, 0, 4, tx.length > 14 ? (tx.length > 20 ? 34 : 38) : 50, { fill: seri || tanya ? INK : '#fff' }); g.restore(); }
   g.restore();
 }
 /** Panah dorongan berangka: makin besar nilai, makin tebal. */
@@ -81,3 +81,10 @@ export function timbangan(g, x, y, t, teks, { goyang = 0 } = {}) {
 }
 /** Mobil mungil untuk pembanding berat. */
 export function mobil(g, x, y, s, col) { g.save(); g.translate(x, y); g.scale(s, s); g.beginPath(); g.moveTo(-46, -44); g.lineTo(-26, -78); g.lineTo(30, -78); g.lineTo(52, -44); g.closePath(); ink(g, '#D8F4FF', 6); rrect(g, -82, -48, 164, 40, 14); ink(g, col, 7); for (const q of [-46, 46]) { ellipse(g, q, -8, 17, 17); ink(g, '#3A3F4A', 6); ellipse(g, q, -8, 6, 6); g.fillStyle = '#fff'; g.fill(); } g.restore(); }
+/** Kunci berwajah: lambang "yang dorongannya lebih kuat, menang". */
+export function kunci(g, x, y, s, { rot = 0, t = 0, wajah = true } = {}) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); g.fillStyle = '#FFC400'; g.strokeStyle = INK; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(80, -24); g.lineTo(330, -24); g.lineTo(330, 74); g.lineTo(286, 74); g.lineTo(286, 40); g.lineTo(254, 40); g.lineTo(254, 62); g.lineTo(212, 62); g.lineTo(212, 24); g.lineTo(80, 24); g.closePath(); ink(g, '#FFC400', 11);
+  ellipse(g, 0, 0, 112, 112); ink(g, '#FFC400', 11); ellipse(g, 0, 0, 84, 84); ink(g, '#FFE98A', 7); g.beginPath(); g.moveTo(110, -10); g.lineTo(312, -10); g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 9; g.lineCap = 'round'; g.stroke(); if (wajah) { g.save(); g.rotate(-rot); B.wajah(g, 0, -8, 0.86, { expr: 'senang', t }); g.restore(); } g.restore();
+}
+export function kelereng(g, x, y, r, t = 0) { ellipse(g, x, y, r, r); ink(g, '#F2383F', r * 0.22); g.save(); ellipse(g, x, y, r * 0.86, r * 0.86); g.clip(); g.translate(x, y); g.rotate(t * 5); g.beginPath(); g.moveTo(-r, 0); g.bezierCurveTo(-r * 0.3, -r * 0.8, r * 0.3, r * 0.8, r, 0); g.strokeStyle = '#FFE23F'; g.lineWidth = r * 0.42; g.stroke(); g.restore(); ellipse(g, x - r * 0.34, y - r * 0.38, r * 0.2, r * 0.14, -0.5); g.fillStyle = '#fff'; g.fill(); }

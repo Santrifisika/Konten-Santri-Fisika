@@ -39,3 +39,8 @@ export function kartuBebas(g, t, x, y, w, h, { t0, t1 = 1e9, title = null, title
   if (title) { const tw = textW(g, title, 32) + 38; g.save(); g.translate(-w / 2 + tw / 2 + 16, -h / 2 - 4); g.rotate(-0.03); rrect(g, -tw / 2, -26, tw, 52, 14); ink(g, titleBg, 6); g.font = font(32); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(title, 0, 3); g.restore(); } g.restore();
 }
 export const teks = (g, s, x, y, size, { fill = INK, align = 'center', fam } = {}) => { g.font = font(size, fam); g.fillStyle = fill; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); };
+/** Kaleng susu kental dimiringkan ke kanan: lubang bawah menuang, lubang atas mengisap udara. */
+export function kaleng(g, x, y, s, t, { alir = 1, udara = 1 } = {}) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.save(); g.rotate(0.95); rrect(g, -120, -170, 240, 340, 26); ink(g, '#E9EEF4', 9); g.save(); rrect(g, -114, -164, 228, 328, 22); g.clip(); g.fillStyle = '#FFFDF4'; g.fillRect(-120, -170, 240, 340); g.rotate(-0.95); water(g, -260, -30, 520, 300, t, { amp: 5, bubbles: 3, colors: B.SUSU }); B.molekul(g, 9, [-220, -200, 200, -36], t, { r: 10, v: 0.7 }); g.restore(); rrect(g, -120, -60, 240, 150, 6); g.save(); g.globalAlpha *= 0.94; ink(g, '#38B6F1', 7); g.restore(); g.save(); g.rotate(0); B.wajah(g, 0, 4, 0.9, { expr: 'senang', t }); g.restore(); rrect(g, -128, -186, 256, 28, 10); ink(g, '#C3CDD8', 8); for (const q of [-78, 78]) { ellipse(g, q, -174, 17, 9); g.fillStyle = INK; g.fill(); } g.restore();
+  const pt = (a, b) => [a * cos(0.95) - b * sin(0.95), a * sin(0.95) + b * cos(0.95)]; const A = pt(-78, -190), Z = pt(78, -190); g.restore(); return { atas: [x + A[0] * s, y + A[1] * s], bawah: [x + Z[0] * s, y + Z[1] * s] };
+}
