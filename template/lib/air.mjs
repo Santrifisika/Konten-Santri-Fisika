@@ -33,7 +33,7 @@ export function water(g, x, y, w, yb, t, { amp = 6, alpha = 0.88, bubbles = 6, s
 }
 
 /** Aliran jatuh lurus dari (x,y1) ke y2, tebal w. k = kekuatan 0..1 */
-export function stream(g, x, y1, y2, w, t, { k = 1, splash = true, outline = true } = {}) {
+export function stream(g, x, y1, y2, w, t, { k = 1, splash = true, outline = true, colors = AIR } = {}) {
   if (k <= 0.02 || y2 <= y1) return;
   const ww = w * (0.35 + 0.65 * k);
   const edge = (yy, s) => x + s * (ww / 2 + sin(yy * 0.05 - t * 22 + s) * ww * 0.07);
@@ -44,21 +44,21 @@ export function stream(g, x, y1, y2, w, t, { k = 1, splash = true, outline = tru
   for (let yy = y2; yy >= y1; yy -= 14) g.lineTo(edge(yy, 1), yy);
   g.closePath();
   if (outline) { g.lineWidth = 9; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); }
-  const gr = g.createLinearGradient(x - ww / 2, 0, x + ww / 2, 0); gr.addColorStop(0, AIR.mid); gr.addColorStop(0.35, AIR.light); gr.addColorStop(1, AIR.deep);
+  const gr = g.createLinearGradient(x - ww / 2, 0, x + ww / 2, 0); gr.addColorStop(0, colors.mid); gr.addColorStop(0.35, colors.light); gr.addColorStop(1, colors.deep);
   g.fillStyle = gr; g.fill(); g.clip();
   g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = Math.max(2.5, ww * 0.1); g.lineCap = 'round';
   const L = y2 - y1;
   for (let i = 0; i < 5; i++) { const ph = ((t * 2.2 + i * 0.23) % 1); const yy = y1 + ph * L; const xx = x + (((i * 37) % 10) / 10 - 0.45) * ww * 0.8; g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx, yy + 34 + (i % 3) * 14); g.stroke(); }
   g.restore();
-  if (splash) splat(g, x, y2, ww * 1.1, t);
+  if (splash) splat(g, x, y2, ww * 1.1, t, 9, colors);
 }
 /** Cipratan di titik jatuh. */
-export function splat(g, x, y, w, t, n = 9) {
+export function splat(g, x, y, w, t, n = 9, colors = null) {
   const R = rng(11);
   for (let i = 0; i < n; i++) {
     const ph = (t * 2.1 + R()) % 1, a = -PI / 2 + (R() - 0.5) * 2.1, sp = w * (0.9 + R() * 1.3);
     const dx = cos(a) * sp * ph, dy = sin(a) * sp * ph + w * 1.6 * ph * ph, r = (4 + R() * 6) * (1 - ph * 0.6);
-    ellipse(g, x + dx, y + dy, r, r); ink(g, '#DDF7FF', 2.5);
+    ellipse(g, x + dx, y + dy, r, r); ink(g, colors && colors !== AIR ? colors.light : '#DDF7FF', 2.5);
   }
   for (let i = 0; i < 5; i++) { const xx = x + (i - 2) * w * 0.32; ellipse(g, xx, y + sin(t * 9 + i) * 3, w * 0.2, w * 0.13); g.fillStyle = '#fff'; g.fill(); }
 }
