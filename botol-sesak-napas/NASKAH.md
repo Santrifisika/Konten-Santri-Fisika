@@ -59,7 +59,8 @@ Waktu 15,3 / 8,4 / 4,6 detik dibaca dari stopwatch di video percobaan acuan (u_l
 
 ### 1. Dari mana angka 100
 - Bayangkan lantai 1 m². Udara di atasnya, sampai setinggi ±100 km, massanya sekitar 10 ton = 10.000 kg.
-- Beratnya: 10.000 kg × 10 m/s² = 100.000 N. Tekanan = gaya ÷ luas = 100.000 N ÷ 1 m² = 100.000 Pa = **100 kPa**. Di video cukup disebut "100".
+- Beratnya: 10.000 kg × 10 m/s² = 100.000 N. Tekanan = gaya ÷ luas = 100.000 N ÷ 1 m² = 100.000 Pa = **100 kPa**. Narator menyebutnya "100", dan satuannya (kPa) tertulis di layar pada setiap angka.
+- **Satuan:** kPa = kilopascal, satuan **tekanan**. 1 Pa = 1 N tiap 1 m², jadi 1 kPa = 1.000 N tiap 1 m². Di video "dorongan" dipakai sebagai bahasa sehari-hari untuk tekanan; gaya dorongnya sendiri bersatuan newton (N) = tekanan × luas.
 - Nilai standar di permukaan laut 101,3 kPa (udara ±10,3 ton tiap m²). Di pegunungan lebih kecil.
 - Batas 100 km adalah garis yang lazim dipakai sebagai tepi angkasa. Udara makin ke atas makin renggang; hampir seluruh massanya ada di 30 km terbawah.
 - "± 8 mobil" memakai mobil kecil sekitar 1,2 ton.
