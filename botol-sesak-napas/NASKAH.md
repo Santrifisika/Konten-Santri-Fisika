@@ -5,8 +5,8 @@ Berkas: `hasil/botol-sesak-napas-santrifisika.mp4`, sampul `hasil/sampul.png`.
 
 ## Judul dan caption
 
-**Judul:** Botol Sesak Napas?! Ditolong Sedotan! 🥤
-**Alternatif:** 15 Detik Jadi 4,6 Detik, Modalnya Satu Sedotan! / Motor Mogok, Sandal yang Kenyang 😭
+**Judul:** Udara 10 Ton?! Pantas Botol Sesak Napas! 😱🥤
+**Alternatif:** Botol Sesak Napas?! Ditolong Sedotan! / 15 Detik Jadi 4,6 Detik, Modalnya Satu Sedotan! / Motor Mogok, Sandal yang Kenyang 😭
 
 **Caption:**
 > Bensin sebotol, dibalik ke tangki… glug, glug, glug. Yang kenyang malah sandalnya! 😭
@@ -110,7 +110,7 @@ Dikeluarkan supaya durasinya di bawah 3 menit; versinya masih ada di riwayat git
 - Waktu percobaan tiga cara dan konsep botol pencet: dua video acuan yang dilampirkan (u_learn.academy, dan video beraksara Arab).
 
 ## Kredit produksi
-- Foto reaksi "KITA SEMUA" (0:31): foto viral kiriman pemilik konten, ditampilkan apa adanya dalam bingkai (`aset/reaksi.jpg`, pinggirnya dipotong karena memuat iklan judi). Hak cipta milik pembuat aslinya; pastikan boleh dipakai, terutama untuk konten berbayar atau promosi.
+- Foto reaksi di sampul dan di "KITA SEMUA" (0:31): foto viral kiriman pemilik konten, ditampilkan apa adanya dalam bingkai (`aset/reaksi.jpg`, pinggirnya dipotong karena memuat iklan judi). Hak cipta milik pembuat aslinya; pastikan boleh dipakai, terutama untuk konten berbayar atau promosi.
 - Gaya bercerita terinspirasi @bukan.guffro
 - Narasi, musik, dan efek suara: ElevenLabs
 - Animasi: template Santri Fisika (`template/`)

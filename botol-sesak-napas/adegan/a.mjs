@@ -12,15 +12,13 @@ const { INK, W, H, clamp, lerp, ramp, smooth, vis, easeIn, easeOut, easeOutBack,
 
 export function sampul(g, t, { still = false } = {}) {
   const q = still ? 0.4 : t; L.sunburst(g, q, '#FF7DB8', '#FF9CCB', { cy: 1080 }); g.fillStyle = '#FFD23F'; g.fillRect(0, 1560, W, H); g.fillStyle = INK; g.fillRect(0, 1556, W, 9); g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(0, 1566, W, 14);
-  const im = getLogo(); ellipse(g, 330, 244, 44, 44); ink(g, '#fff', 6); if (im) g.drawImage(im, 290, 204, 80, 80); strokeText(g, '@santrifisika', 390, 246, { size: 48, lw: 11, align: 'left' });
-  g.save(); g.translate(540, 402); g.rotate(-0.03); strokeText(g, 'BOTOL', 0, 0, { size: 176, lw: 36 }); g.restore(); g.save(); g.translate(540, 576); g.rotate(-0.03); strokeText(g, 'SESAK NAPAS?!', 0, 0, { size: 140, lw: 32, fill: '#FFE23F' }); g.restore();
-  chip(g, 'DITOLONG SEDOTAN!', 540, 712, { size: 64, bg: '#F2383F', fg: '#fff', rot: -0.03, padX: 34, lw: 7 });
-  burst(g, 610, 1130, 400, { points: 18, fill: '#FFF6C8', rot: q * 0.2, lw: 8 });
-  stream(g, 610, 1420, 1640, 42, q * 1.3, { k: B.kGlug(q), colors: AIR }); const gy = still ? 0 : sin(t * 46) * 5;
-  B.botolBesar(g, 610 + gy, 1420, 0.92, { isi: 0.62, t: q + 0.2, mode: 'glug', mol: 14, expr: 'sesak', lengan: true });
-  santri(g, q, { x: 205, y: 1640, s: 1.5, pose: 'shock', expr: 'surprised', mouth: 0.6 });
-  ayam(g, q, { x: 925, y: 1640, s: 1.4, flip: true, eye: 'wide' });
-  g.save(); g.translate(905, 930); g.rotate(0.07); chip(g, '15 detik', 0, -56, { size: 50, bg: '#fff' }); g.beginPath(); g.moveTo(-104, -40); g.lineTo(104, -74); g.strokeStyle = '#F2383F'; g.lineWidth = 11; g.lineCap = 'round'; g.stroke(); chip(g, 'jadi 4,6!', 0, 38, { size: 66, bg: '#2EB872', fg: '#fff', lw: 7 }); g.restore();
+  const im = getLogo(); ellipse(g, 330, 262, 44, 44); ink(g, '#fff', 6); if (im) g.drawImage(im, 290, 222, 80, 80); strokeText(g, '@santrifisika', 390, 264, { size: 48, lw: 11, align: 'left' });
+  g.save(); g.translate(540, 400); g.rotate(-0.03); strokeText(g, 'UDARA', 0, 0, { size: 170, lw: 36 }); g.restore(); g.save(); g.translate(540, 584); g.rotate(-0.03); strokeText(g, '10 TON?!', 0, 0, { size: 236, lw: 42, fill: '#FFE23F' }); g.restore();
+  // botol tersendat mengguyur kepala santri
+  const bx = 878, gy = still ? 0 : sin(t * 46) * 4; stream(g, bx, 1062, 1246, 24, q * 1.3, { k: B.kGlug(q), colors: AIR }); B.botolBesar(g, bx + gy, 1062, 0.56, { isi: 0.62, t: q + 0.2, mode: 'glug', mol: 8, expr: 'sesak' });
+  santri(g, q, { x: bx, y: 1638, s: 1.0, pose: 'shock', expr: 'surprised', mouth: 0.6 });
+  bingkaiFoto(g, 378, 1130, 596, 0.03 * -1); chip(g, 'KITA pas tahu:', 300, 748, { size: 58, bg: '#fff', rot: -0.05, padX: 26, lw: 7 });
+  chip(g, 'PANTAS BOTOL SESAK NAPAS!', 540, 1604, { size: 68, bg: '#F2383F', fg: '#fff', rot: -0.02, padX: 34, lw: 8 });
 }
 
 export function s0(g, t) {
@@ -65,11 +63,14 @@ export function s1(g, t) {
     santri(g, t, { x: 850, y: 1322, s: 1.02, pose: t > tJ ? 'cheer' : t > tR ? 'shock' : 'pointL', expr: t > tJ ? 'excited' : t > tR ? 'wince' : 'happy', talk: true }); });
 }
 
-/** Foto reaksi (kiriman pemilik konten): ditampilkan utuh dalam bingkai, tidak diubah. */
+/** Foto reaksi (kiriman pemilik konten): ditampilkan apa adanya dalam bingkai. (x, y) = tengah, w = lebar foto. */
 let foto = null; export const muatFoto = async () => { foto = await loadImage(fileURLToPath(new URL('../aset/reaksi.jpg', import.meta.url))); };
+function bingkaiFoto(g, x, y, w, rot = 0, z = 1) {
+  const h = w * foto.height / foto.width; g.save(); g.translate(x, y); g.rotate(rot); g.scale(z, z); g.fillStyle = 'rgba(60,20,40,0.3)'; rrect(g, -w / 2 - 18, -h / 2 - 12, w + 60, h + 60, 30); g.fill(); rrect(g, -w / 2 - 28, -h / 2 - 28, w + 56, h + 56, 30); ink(g, '#fff', 10);
+  g.save(); rrect(g, -w / 2, -h / 2, w, h, 16); g.clip(); g.drawImage(foto, -w / 2, -h / 2, w, h); g.restore(); rrect(g, -w / 2, -h / 2, w, h, 16); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); g.restore();
+}
 function reaksi(g, t, t0) {
-  L.sunburst(g, t, '#FF8FC4', '#FFB3D8', { cy: 800 }); const k = easeOutBack(ramp(t, t0, t0 + 0.22), 1.6), z = k * (1 + 0.07 * ramp(t, t0 + 0.2, t0 + 1.6)), w = 610, h = 762; g.save(); g.translate(540, 810); g.rotate(-0.035); g.scale(z + 0.001, z + 0.001);
-  g.fillStyle = 'rgba(60,20,40,0.3)'; rrect(g, -w / 2 - 18, -h / 2 - 12, w + 60, h + 60, 30); g.fill(); rrect(g, -w / 2 - 28, -h / 2 - 28, w + 56, h + 56, 30); ink(g, '#fff', 10); g.save(); rrect(g, -w / 2, -h / 2, w, h, 16); g.clip(); g.drawImage(foto, -w / 2, -h / 2, w, h); g.restore(); rrect(g, -w / 2, -h / 2, w, h, 16); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); g.restore();
+  L.sunburst(g, t, '#FF8FC4', '#FFB3D8', { cy: 800 }); bingkaiFoto(g, 540, 810, 610, -0.035, easeOutBack(ramp(t, t0, t0 + 0.22), 1.6) * (1 + 0.07 * ramp(t, t0 + 0.2, t0 + 1.6)) + 0.001);
   besar(g, t, 'KITA SEMUA:', 540, 300, 150, { t0: t0 + 0.05, fill: '#FFE23F', rot: -0.03 }); label(g, t, '10 ton di atas 1 m²?!', 540, 1262, { t0: t0 + 0.25, size: 58, bg: '#fff', rot: 0.015 });
 }
 /** Langit setinggi 100 km dengan skala lurus (px per km), dilihat kamera yang naik sejauh cam piksel. */
