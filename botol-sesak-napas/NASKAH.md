@@ -1,6 +1,6 @@
 # Botol Sesak Napas?! Ditolong Sedotan!
 
-Video 9:16 (1080×1920, 30 fps), 4 menit 6 detik (246 detik), brand @santrifisika.
+Video 9:16 (1080×1920, 30 fps), tepat di bawah 3 menit (179,8 detik), brand @santrifisika.
 Berkas: `hasil/botol-sesak-napas-santrifisika.mp4`, sampul `hasil/sampul.png`.
 
 ## Judul dan caption
@@ -15,24 +15,22 @@ Berkas: `hasil/botol-sesak-napas-santrifisika.mp4`, sampul `hasil/sampul.png`.
 > Coba pakai air: siapa yang paling cepat mengosongkan botol? Tulis tebakanmu! 👇
 
 **Penanda bab (untuk YouTube):**
-> 0:00 Motor mogok
-> 0:12 Gelas dibalik, air nggak jatuh
-> 0:21 Dari mana angka 100?
-> 0:48 Kenapa glug-glug
-> 1:32 Challenge tiga botol
-> 1:59 Rahasia sedotan
-> 2:15 Secepat kelereng jatuh
-> 2:25 Luber, lalu berhenti sendiri
-> 2:42 Nozel pom bensin: KLIK!
-> 2:54 Bagi bensin tanpa disedot
-> 3:31 Dua motor hidup
-> 3:45 Jalan keluar
+> 0:00 Motor mogok, gelas terbalik
+> 0:16 Dari mana angka 100?
+> 0:37 Kenapa glug-glug
+> 1:10 Challenge tiga botol
+> 1:29 Rahasia sedotan
+> 1:40 Secepat kelereng, lalu berhenti sendiri
+> 1:58 Nozel pom bensin: KLIK!
+> 2:08 Bagi bensin tanpa disedot
+> 2:32 Dua motor hidup
+> 2:42 Jalan keluar
 
 **Hashtag:** #santrifisika #fisika #belajarfisika #tekananudara #pesantren
 
 ## Cara video ini menjelaskan
 
-Pertanyaannya selalu sama: **di mulut botol, dorongan dari atas atau dari bawah yang lebih kuat?** Angka 100 dijelaskan dulu asalnya (0:21), baru dipakai. Papan "ADU DORONG (kPa)" yang sama lalu muncul berulang, hanya angkanya yang berubah:
+Pertanyaannya selalu sama: **di mulut botol, dorongan dari atas atau dari bawah yang lebih kuat?** Angka 100 dijelaskan dulu asalnya (0:16), baru dipakai. Papan "ADU DORONG (kPa)" yang sama lalu muncul berulang, hanya angkanya yang berubah:
 
 | Keadaan | Dari atas (mendorong ke bawah) | Dari bawah (mendorong ke atas) | Akibatnya |
 |---|---|---|---|
@@ -48,19 +46,19 @@ Pada botol pencet yang diadu adalah udara di dalam botol (**97**) dan udara luar
 | Waktu | Adegan | Narasi |
 |---|---|---|
 | 0:00 | Motor mogok | Kalau motormu mogok pas mau berangkat ngaji, selamat! Kamu naik pangkat, jadi tukang dorong. Untung ada bensin sebotol. Tinggal dibalik! Glug... glug... glug. Lima belas detik, yang kenyang malah sandalmu! |
-| 0:12 | Percobaan gelas dan kartu | Kok bisa tersendat? Ada yang menahan: udara! Nggak percaya? Isi gelas sampai penuh, tutup pakai kartu, lalu balik. Airnya nggak jatuh! |
-| 0:21 | Dari mana angka 100: udara setinggi 100 km ditimbang | Kok udara sekuat itu? Bayangkan lantai satu meter persegi. Di atasnya ada udara, tingginya seratus kilometer! Kalau ditimbang, sepuluh ton! Tekanannya jadi seratus kilopascal. Kita sebut saja, seratus. Udara menekan ke segala arah, juga dari bawah kartu. Nah, air di gelas tingginya cuma sepuluh senti, tekanannya cuma satu. Satu lawan seratus, pantas nggak jatuh! |
-| 0:48 | Adu dorong di mulut botol (pelan-pelan) | Sekarang, botol yang dibalik. Di mulut botol, air didorong dari dua arah. Dari bawah, udara luar mendorong ke atas: seratus. Dari atas, udara di dalam botol mendorong ke bawah: seratus juga. Ditambah air setinggi dua puluh senti: dua. Jadi, seratus dua lawan seratus. Dorongan ke bawah lebih kuat, makanya air keluar! Tapi begitu air keluar, ruang udara di dalam botol makin luas. Udaranya merenggang, dorongannya turun jadi sembilan puluh delapan. Ditambah air dua, pas seratus. Sama kuat! Airnya berhenti. Sampai satu gelembung udara masuk, dorongannya pulih, air keluar lagi. Itulah bunyi glug, glug, glug! Botolmu sesak napas. |
-| 1:32 | Challenge: balapan tiga botol | Sekarang, challenge! Tiga botol: dibalik, diputar, dan pakai sedotan. Mana yang paling cepat kosong? Tiga... dua... satu... mulai! Sedotan juara! Empat koma enam detik. Diputar, delapan detik. Dibalik, lima belas detik. |
-| 1:48 | Kenapa diputar cepat: angkot menikung | Kenapa diputar lebih cepat? Airnya terlempar ke pinggir, kayak badanmu waktu angkot menikung. Tengahnya bolong, jadi jalan masuk udara. Sayangnya, airnya muncrat ke mana-mana! |
-| 1:59 | Kenapa sedotan juara | Kalau sedotan? Udara luar masuk lewat sedotan, langsung ke atas air. Jadi udara di dalam nggak sempat merenggang, dorongannya tetap seratus. Ditambah air dua, seratus dua lawan seratus. Dorongan ke bawah selalu lebih kuat, makanya air ngocor tanpa berhenti! |
-| 2:15 | Secepat apa airnya? Dibandingkan kelereng jatuh | Secepat apa? Jatuhkan kelereng dari permukaan air. Sampai di mulut botol, kecepatannya dua meter per detik. Air yang keluar, sama persis! |
-| 2:25 | Luber, lalu berhenti sendiri | Ketagihan, kamu tuang terus... tangkinya luber! Tenang, masukkan mulut botol ke dalam tangki. Begitu bensin merendam mulut botol dan ujung sedotan, udara nggak bisa masuk. Dorongan di dalam melemah, sampai seri. Berhenti sendiri! Persis tempat minum ayam. |
-| 2:42 | Nozel pom bensin | Nozel pom bensin juga begitu. Di ujungnya ada lubang kecil yang terus mengisap udara. Begitu lubangnya tertutup bensin, sekat di dalamnya tertarik... KLIK! Mati sendiri. |
-| 2:54 | Berbagi bensin: botol pencet = paru-paru | Eh, motor temanmu ikut mogok. Tangkimu penuh, bagi dong! Disedot pakai mulut? JANGAN, beracun! Pakai botol yang dipencet. Caranya persis orang bernapas. Pencet: botolnya buang napas. Lepas: botolnya tarik napas. Ruangnya mengembang, udaranya merenggang, dorongannya melemah. Sekarang, siapa yang menang? Udara luar! Bensin didorong naik lewat sedotan. Jadi, bensinnya bukan ditarik, tapi didorong. Pencet lagi, kok bensinnya nggak balik? Soalnya ujung sedotan ada di atas bensin, jadi yang keluar cuma udara. Masuk bisa, pulang nggak bisa! |
-| 3:31 | Berhasil + rekap satu kunci | Selamat! Dua motor hidup, modal satu sedotan. Pantas kaleng susu dilubangi dua: satu buat susu, satu buat udara. Dari glug-glug sampai nozel, kuncinya tetap satu: yang dorongannya lebih kuat, dia yang menang. |
-| 3:45 | Ayat | Air saja, begitu dikasih jalan, langsung lancar. Kalau hidupmu lagi sesak, ingat janji Allah: Barangsiapa bertakwa kepada Allah, niscaya Dia akan membukakan jalan keluar baginya. |
-| 3:56 | Ajakan mencoba + follow | Coba challenge-nya di rumah. Pakai air ya, jangan bensin! Follow Santri Fisika. Belajar fisika, makin dekat dengan Sang Pencipta! |
+| 0:09 | Percobaan gelas dan kartu | Kok bisa tersendat? Ada yang menahan: udara! Nggak percaya? Isi gelas sampai penuh, tutup pakai kartu, lalu balik. Airnya nggak jatuh! |
+| 0:16 | Dari mana angka 100: udara setinggi 100 km ditimbang | Kok udara sekuat itu? Bayangkan lantai satu meter persegi. Di atasnya ada udara, tingginya seratus kilometer! Kalau ditimbang, sepuluh ton! Tekanannya jadi seratus kilopascal. Kita sebut saja, seratus. Udara menekan ke segala arah, juga dari bawah kartu. Nah, air di gelas tingginya cuma sepuluh senti, tekanannya cuma satu. Satu lawan seratus, pantas nggak jatuh! |
+| 0:37 | Adu dorong di mulut botol (pelan-pelan) | Di mulut botol, air didorong dari dua arah. Dari bawah, udara luar mendorong ke atas: seratus. Dari atas, udara di dalam botol mendorong ke bawah: seratus juga. Ditambah air setinggi dua puluh senti: dua. Jadi, seratus dua lawan seratus. Dorongan ke bawah lebih kuat, makanya air keluar! Tapi begitu air keluar, ruang udara di dalam botol makin luas. Udaranya merenggang, dorongannya turun jadi sembilan puluh delapan. Ditambah air dua, pas seratus. Sama kuat! Airnya berhenti. Sampai satu gelembung udara masuk, dorongannya pulih, air keluar lagi. Itulah bunyi glug, glug, glug! Botolmu sesak napas. |
+| 1:10 | Challenge: balapan tiga botol | Sekarang, challenge! Tiga botol: dibalik, diputar, dan pakai sedotan. Mana yang paling cepat kosong? Tiga... dua... satu... mulai! Sedotan juara! Empat koma enam detik. Diputar, delapan detik. Dibalik, lima belas detik. |
+| 1:21 | Kenapa diputar cepat: angkot menikung | Kenapa diputar lebih cepat? Airnya terlempar ke pinggir, kayak badanmu waktu angkot menikung. Tengahnya bolong, jadi jalan masuk udara. Sayangnya, airnya muncrat ke mana-mana! |
+| 1:29 | Kenapa sedotan juara | Kalau sedotan? Udara luar masuk lewat sedotan, langsung ke atas air. Jadi udara di dalam nggak sempat merenggang, dorongannya tetap seratus. Dorongan ke bawah selalu lebih kuat, makanya air ngocor tanpa berhenti! |
+| 1:40 | Secepat apa airnya? Dibandingkan kelereng jatuh | Secepat apa? Jatuhkan kelereng dari permukaan air. Sampai di mulut botol, kecepatannya dua meter per detik. Air yang keluar, sama persis! |
+| 1:47 | Luber, lalu berhenti sendiri | Ketagihan, kamu tuang terus... tangkinya luber! Tenang, masukkan mulut botol ke dalam tangki. Begitu bensin merendam mulut botol dan ujung sedotan, udara nggak bisa masuk. Dorongan di dalam melemah, sampai seri. Berhenti sendiri! Persis tempat minum ayam. |
+| 1:59 | Nozel pom bensin | Nozel pom bensin juga begitu. Di ujungnya ada lubang kecil yang terus mengisap udara. Begitu lubangnya tertutup bensin, sekat di dalamnya tertarik... KLIK! Mati sendiri. |
+| 2:08 | Berbagi bensin: botol pencet = paru-paru | Eh, motor temanmu ikut mogok. Tangkimu penuh, bagi dong! Disedot pakai mulut? JANGAN, beracun! Pakai botol yang dipencet. Caranya persis orang bernapas. Pencet: botolnya buang napas. Lepas: botolnya tarik napas. Ruangnya mengembang, udaranya merenggang, dorongannya melemah. Sekarang, siapa yang menang? Udara luar! Bensin didorong naik lewat sedotan. Pencet lagi, kok bensinnya nggak balik? Soalnya ujung sedotan ada di atas bensin, jadi yang keluar cuma udara. Masuk bisa, pulang nggak bisa! |
+| 2:33 | Berhasil + rekap satu kunci | Selamat! Dua motor hidup, modal satu sedotan. Pantas kaleng susu dilubangi dua: satu buat susu, satu buat udara. Dari glug-glug sampai nozel, kuncinya tetap satu: yang dorongannya lebih kuat, dia yang menang. |
+| 2:42 | Ayat | Air saja, begitu dikasih jalan, langsung lancar. Kalau hidupmu lagi sesak, ingat janji Allah: Barangsiapa bertakwa kepada Allah, niscaya Dia akan membukakan jalan keluar baginya. |
+| 2:53 | Ajakan mencoba + follow | Coba challenge-nya di rumah. Pakai air ya, jangan bensin! Follow Santri Fisika. Belajar fisika, makin dekat dengan Sang Pencipta! |
 
 ## Penjelasan fisika
 
@@ -118,7 +116,8 @@ Waktu 15,3 / 8,4 / 4,6 detik dibaca dari stopwatch di video percobaan acuan (u_l
 - Kaleng susu dilubangi dua: satu untuk susu, satu untuk udara.
 
 ## Versi lain di riwayat git
-- 2 menit 59 detik, muat untuk YouTube Shorts (commit 39832bb).
+- 4 menit 6 detik, adegannya sama tetapi lebih santai, dengan tiga kalimat tambahan (commit e5a66d5).
+- 2 menit 59 detik, tanpa kelereng, luber, nozel, dan kaleng susu (commit 39832bb).
 - 3 menit 30 detik, dengan penjelasan nozel yang lebih panjang (commit e87653b).
 - 4 menit 10 detik, versi lama yang bagian akhirnya dipakai lagi di sini (commit 95565b9).
 
@@ -136,7 +135,7 @@ Waktu 15,3 / 8,4 / 4,6 detik dibaca dari stopwatch di video percobaan acuan (u_l
 - Nozel otomatis: paten US2138380, US3811486A, dan US2870800 di Google Patents.
 
 ## Kredit produksi
-- Foto reaksi di sampul dan di "KITA SEMUA" (0:31): foto viral kiriman pemilik konten, ditampilkan apa adanya dalam bingkai (`aset/reaksi.jpg`, pinggirnya dipotong karena memuat iklan judi). Hak cipta milik pembuat aslinya; pastikan boleh dipakai, terutama untuk konten berbayar atau promosi.
+- Foto reaksi di sampul dan di "KITA SEMUA" (0:23): foto viral kiriman pemilik konten, ditampilkan apa adanya dalam bingkai (`aset/reaksi.jpg`, pinggirnya dipotong karena memuat iklan judi). Hak cipta milik pembuat aslinya; pastikan boleh dipakai, terutama untuk konten berbayar atau promosi.
 - Gaya bercerita terinspirasi @bukan.guffro
 - Narasi, musik, dan efek suara: ElevenLabs
 - Animasi: template Santri Fisika (`template/`)
