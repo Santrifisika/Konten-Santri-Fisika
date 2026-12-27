@@ -39,7 +39,7 @@ if (mode === 'lembar') { // lembar kontak: node render.mjs lembar out.png kolom 
   const a = Math.floor(N_FRAMES * i / n), b = Math.floor(N_FRAMES * (i + 1) / n);
   const out = path.join(BUILD, `part_${i}.mp4`);
   const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(FPS), '-i', '-',
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-pix_fmt', 'yuv420p', '-threads', '1', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-c:v', 'libx264', '-preset', 'medium', '-tune', 'animation', '-crf', '24', '-pix_fmt', 'yuv420p', '-threads', '1', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const t0 = Date.now();
   for (let f = a; f < b; f++) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;

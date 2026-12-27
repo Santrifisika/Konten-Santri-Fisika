@@ -91,9 +91,9 @@ export function zzz(g, t, x, y, s = 1) { for (let i = 0; i < 3; i++) { const k =
 
 // ---------- subtitle ----------
 const GANTI = [ // [adegan, urutan kata, pengganti]
-  ['s0', 'Lima belas detik,', '15 detik,'], ['s2', 'lima belas detik.', '15 detik.'], ['s2', 'Delapan detik!', '8 detik!'], ['s1', 'dua persen saja,', '2% saja,'],
-  ['s3', 'akar dua ge ha:', '√2gh:'], ['s3', 'dua meter per detik!', '2 meter per detik!'], ['s3', 'Empat koma enam detik,', '4,6 detik,']];
-const KUNCI = new Set('mogok selamat pangkat dorong bensin dibalik glug sandalmu sesak napas merenggang turun menahan gelembung satu dua arah macet challenge botol diputar dinding bolong tol muncrat sedotan sendiri udara sama gravitasi juara luber merendam berhenti ayam nozel trik lubang mengisap tertutup klik jangan beracun pencet lepas mengembang mendorong naik masuk pulang motor modal kaleng jalan lancar allah follow santri fisika pencipta √2gh'.split(' '));
+  ['s0', 'Lima belas detik,', '15 detik,'], ['s1', 'mendorong satu.', 'mendorong 1.'], ['s1', 'mendorong seratus.', 'mendorong 100.'], ['s2', 'seratus.', '100.'], ['s2', 'seratus,', '100,'], ['s2', 'Seratus.', '100.'], ['s2', 'dua.', '2.'], ['s2', 'dua?', '2?'],
+  ['s2', 'sembilan puluh delapan.', '98.'], ['s4', 'Empat koma enam detik.', '4,6 detik.'], ['s4', 'delapan detik.', '8 detik.'], ['s4', 'Lima belas detik.', '15 detik.'], ['s6', 'seratus.', '100.'], ['s6', 'dua meter per detik.', '2 meter per detik.']];
+const KUNCI = new Set('mogok selamat pangkat dorong bensin dibalik glug sandalmu sesak napas udara jatuh kartu telak tekanan semen gepeng luar dalam berat menang keluar merenggang melemah seri berhenti gelembung pulih kunci kuncinya kuat challenge diputar sedotan tebak tiga dua satu mulai juara angkot menikung terlempar bolong muncrat pintu gravitasi ngocor kelereng persis luber merendam terendam ayam nozel lubang mengisap tertutup tertarik klik jangan beracun pencet lepas bernapas buang tarik mengembang didorong ditarik naik masuk pulang motor modal kaleng jalan lancar allah air follow santri fisika pencipta'.split(' '));
 const kn = (w) => w.toLowerCase().replace(/[^a-z0-9√]/g, '');
 const words = []; {
   for (let i = 0; i < TL.words.length;) {
