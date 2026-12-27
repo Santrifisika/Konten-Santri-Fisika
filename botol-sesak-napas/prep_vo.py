@@ -5,7 +5,7 @@ import numpy as np
 SR = 48000; HERE = sys.path[0]
 # kecepatan tiap adegan: inti penjelasan (s2, s3, s6, s10) dan ayat (s12) lebih pelan daripada bagian lucunya
 TEMPO = {"s0": 1.36, "s1": 1.33, "s2": 1.24, "s3": 1.20, "s4": 1.34, "s5": 1.31, "s6": 1.22, "s7": 1.19, "s8": 1.39, "s9": 1.19, "s10": 1.31, "s11": 1.30, "s12": 1.10, "s13": 1.28}
-MAXSIL_IN, MAXSIL_END = 0.08, 0.13        # jeda maksimum di dalam / akhir kalimat
+MAXSIL_IN, MAXSIL_END = 0.077, 0.126        # jeda maksimum di dalam / akhir kalimat
 SRC = "aghefc"
 CUTS = {"a": [("s0", "Kalau"), ("x1", "Kenapa?"), ("x2", "Challenge!")],
         "g": [("s1", "Kok"), ("s2", "Kok"), ("s3", "Di", 1)],
@@ -17,7 +17,7 @@ CUTS = {"a": [("s0", "Kalau"), ("x1", "Kenapa?"), ("x2", "Challenge!")],
 BUANG = {"g": [(36.80, 38.80), (75.60, 78.40)], "h": [(37.86, 41.10)], "e": [(59.06, 60.10)], "f": [(24.42, 27.70)]}
 # jeda cerna setelah kata tertentu (adegan, kata, urutan ke-, detik hasil): memberi waktu untuk gambar dan untuk berpikir
 JEDA_KATA = [("s0", "glug.", 0, .10), ("s1", "balik.", 0, .15), ("s1", "jatuh!", 0, .10),
-             ("s2", "ton!", 0, 1.10), ("s2", "kilopascal.", 0, .20), ("s2", "seratus.", 0, .10),
+             ("s2", "ton!", 0, 1.63), ("s2", "kilopascal.", 0, .20), ("s2", "seratus.", 0, .10),
              ("s3", "seratus.", 0, .10), ("s3", "juga.", 0, .10), ("s3", "dua.", 0, .15), ("s3", "seratus.", 1, .20), ("s3", "keluar!", 0, .25), ("s3", "delapan.", 0, .15), ("s3", "seratus.", 2, .10), ("s3", "berhenti.", 0, .25),
              ("s4", "mulai!", 0, .70), ("s6", "seratus.", 0, .25), ("s7", "air.", 0, .15), ("s7", "detik.", 0, .15),
              ("s8", "luber!", 0, .15), ("s8", "Tenang,", 0, .10), ("s8", "masuk.", 0, .15), ("s8", "sendiri!", 0, .10),

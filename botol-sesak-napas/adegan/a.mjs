@@ -8,6 +8,7 @@ import * as K from './skor.mjs';
 import { fileURLToPath } from 'url';
 import { getLogo, stamp, loadImage } from '../../template/lib/overlays.mjs';
 import { stream, drop, AIR, splat } from '../../template/lib/air.mjs';
+import { textW } from '../../template/lib/core.mjs';
 const { INK, W, H, clamp, lerp, ramp, smooth, vis, easeIn, easeOut, easeOutBack, easeInOut, ellipse, rrect, ink, chip, arrow, measure, burst, strokeText, cue, SC, santri, ayam, balon, bidik, besar, label, tunjuk, kartu, digital, koma, goyang, kamera, campur, kurva, stempelSilang, zzz, MOTOR } = U; const { sin, cos, PI, abs } = Math;
 
 export function sampul(g, t, { still = false } = {}) {
@@ -71,7 +72,13 @@ function bingkaiFoto(g, x, y, w, rot = 0, z = 1) {
 }
 function reaksi(g, t, t0) {
   L.sunburst(g, t, '#FF8FC4', '#FFB3D8', { cy: 800 }); bingkaiFoto(g, 540, 810, 610, -0.035, easeOutBack(ramp(t, t0, t0 + 0.22), 1.6) * (1 + 0.07 * ramp(t, t0 + 0.2, t0 + 1.6)) + 0.001);
-  besar(g, t, 'KITA SEMUA:', 540, 300, 150, { t0: t0 + 0.05, fill: '#FFE23F', rot: -0.03 }); label(g, t, 'udara 10 ton di atas 1 m²?!', 540, 1262, { t0: t0 + 0.25, size: 54, bg: '#fff', rot: 0.015 });
+  besar(g, t, 'KITA SEMUA:', 540, 300, 150, { t0: t0 + 0.05, fill: '#FFE23F', rot: -0.03 }); label(g, t, 'udara 10 ton di atas 1 m²?!', 540, 1290, { t0: t0 + 0.25, size: 50, bg: '#fff', rot: 0.015 }); prikitiew(g, t, t0 + 0.1);
+}
+/** Tulisan "PRIKITIEW!" muncul per suku kata mengikuti suaranya (audio/vo_prikitiew.mp3), lalu bergoyang. */
+function prikitiew(g, t, t0) {
+  U.musik(g, t, 130, 1010, 3); U.musik(g, t, 950, 1010, 3); const Z = 176, suku = [['PRI', 0.05, '#7FE3FF'], ['KI', 0.23, '#8DF5B6'], ['TIEW!', 0.55, '#FFE23F']];
+  const lebar = suku.map(q => textW(g, q[0], Z) + 14); let x = 540 - lebar.reduce((a, b) => a + b, 0) / 2;
+  suku.forEach(([teks, d, warna], i) => { const k = easeOutBack(ramp(t, t0 + d, t0 + d + 0.18), 2.6); if (k > 0.02) { g.save(); g.translate(x + lebar[i] / 2, 1130 + 10 * sin(t * 13 - i * 1.6)); g.rotate(-0.04 + 0.05 * sin(t * 11 + i * 2)); g.scale(k, k); strokeText(g, teks, 0, 0, { size: Z, fill: warna }); g.restore(); } x += lebar[i]; });
 }
 /** Langit setinggi 100 km dengan skala lurus (px per km), dilihat kamera yang naik sejauh cam piksel. */
 const KM = 46, TANAH = 1210;
@@ -95,7 +102,7 @@ export function s2(g, t) {
       U.digital(g, 850, 790, Math.round(tinggi / KM) + ' km', { size: 96, k: easeOutBack(ramp(t, tT, tT + 0.25)) }); }
     if (t > tH - 0.15) { const yp = Y(100) - w * 0.21, k = easeOutBack(ramp(t, tH - 0.1, tH + 0.25)); burst(g, 560, yp - 215, 40 + 215 * k, { points: 20, fill: '#FFF6C8', rot: t * 0.4, lw: 8 }); besar(g, t, '100 KM!', 560, yp - 212, 190, { t0: tH, fill: '#FFE23F', rot: -0.04 }); const ks = easeOutBack(ramp(t, tH, tH + 0.4)); if (ks > 0.02) santri(g, t, { x: 880 + sin(t * 1.7) * 14, y: 1300 + sin(t * 2.3) * 18, s: 0.86 * ks, tilt: 14 + sin(t * 1.9) * 9, pose: 'wave', expr: 'surprised', talk: true }); }
     return; }
-  const tFoto = c('ton') + 0.52; if (t > tFoto && t < tK) { reaksi(g, t, tFoto); return; }
+  const tFoto = c('ton') + 0.45; if (t > tFoto && t < tK) { reaksi(g, t, tFoto); return; }
   if (t < tU) { // ditimbang → dihitung
     const tJ = tTon, berat = 10000 * easeOut(ramp(t, tW + 0.35, tJ + 0.15)), geser = easeInOut(ramp(t, tK - 0.1, tK + 0.35)); L.sunburst(g, t, '#FFD76B', '#FFE59A', { cy: 900 }); g.fillStyle = '#FF9BD2'; g.fillRect(0, 1300, W, 700); g.fillStyle = INK; g.fillRect(0, 1296, W, 8);
     bidik(g, t, tW, () => { const jt = easeIn(ramp(t, tW - 0.05, tW + 0.3)), hit = vis(t, tW + 0.3, tW + 0.4, 0.03, 0.5), x = 320, yb = 1100 + hit * 8, ky = lerp(560, yb, jt); // kolom udara 100 km diringkas

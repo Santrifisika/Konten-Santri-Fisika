@@ -35,6 +35,8 @@ WH = [whoosh(.45, .13, True, 3), whoosh(.4, .12, False, 7), whoosh(.55, .14, Tru
 
 # narasi
 vo = np.fromfile(f"{B}/vo.f32", np.float32)[:N]; vo = np.pad(vo, (0, N - len(vo)))
+FOTO = cue("s2", "ton") + .45  # foto reaksi muncul; "Prikitiew!" menyusul 0,1 dtk kemudian, sekeras narasi lain
+pk_ = load(f"{A}/vo_prikitiew.mp3").mean(1); rms = lambda x: np.sqrt((x[np.abs(x) > .02] ** 2).mean()); i_ = int((FOTO + .1) * SR); vo[i_:i_+len(pk_)] += pk_ * rms(vo) / rms(pk_)
 act = np.convolve(np.abs(vo), np.ones(2400)/2400, "same") > .012
 vo *= db(-17.5) / np.sqrt((vo[np.abs(vo) > .02] ** 2).mean()) * 1.35
 # kompresi lembut supaya puncak narasi tidak dipotong keras oleh pembatas akhir
@@ -58,7 +60,7 @@ t = np.arange(N) / SR; a0, a1 = cue("s12", "Kalau") - .3, SC["s12"]["stop"]
 ay = np.clip((t - a0) / 1.0, 0, 1) * np.clip((a1 + .3 - t) / .7, 0, 1)
 tenang = sum(np.clip((t - x) / .8, 0, 1) * np.clip((y - t) / .8, 0, 1) for x, y in [(cue("s2", "Tekanannya"), cue("s2", "Satu", 2)), (SC["s3"]["start"], cue("s3", "Itulah")), (cue("s6", "Jadi"), cue("s6", "ngocor")), (cue("s8", "Dorongan"), cue("s8", "Berhenti")), (cue("s9", "sekat"), cue("s9", "KLIK")), (cue("s10", "Ruangnya"), cue("s10", "Udara"))])  # inti penjelasan: musik lebih pelan
 g = db(-1.0 - 7.0*duck - 8*ay - 3.5*tenang) * np.clip(t/.1, 0, 1) * np.clip((DUR - t)/1.8, 0, 1)
-f0, f1 = cue("s2", "ton") + .5, cue("s2", "Tekanannya") - .15; g *= db(-22 * np.clip((t - f0) / .06, 0, 1) * np.clip((f1 + .25 - t) / .25, 0, 1))  # foto reaksi: musik mendadak hening
+f0, f1 = FOTO - .02, cue("s2", "Tekanannya") - .15; g *= db(-22 * np.clip((t - f0) / .06, 0, 1) * np.clip((f1 + .25 - t) / .25, 0, 1))  # foto reaksi: musik mendadak hening
 out += mus * g[:, None]
 
 dasar = out.copy()  # narasi + musik; sesudah ini semua efek suara
@@ -94,7 +96,7 @@ place(WH[0], c("s2", "Kalau") - .3); place(thud(.3), c("s2", "Kalau") + .15); [p
 place(pop(), c("s2", "Tekanannya")); place(tik(), c("s2", "Tekanannya") + .35); place(tik(), c("s2", "seratus", 1)); place(ding(.13), c("s2", "kilopascal")); place(thud(.2), c("s2", "seratus", 2)); place(ding(.18), c("s2", "seratus", 2) + .72)
 place(WH[2], c("s2", "Udara", 2) - .35); [place(pop(.22, 700 + 60*i), c("s2", "Udara", 2) + .1 + i*.06) for i in range(8)]; place(boing(.14), c("s2", "bawah")); place(tik(), c("s2", "Nah")); place(pop(), c("s2", "sepuluh", 1)); place(tik(.14), c("s2", "satu", 1)); place(ding(.15), c("s2", "Satu", 2)); place(thud(.5), c("s2", "seratus", 3)); place(cut("sorak", 1.2, .5), c("s2", "pantas") - .1, -14)
 def krik(a=.09): t = tt(.42); return st(np.sin(2*np.pi*4300*t) * (np.sin(2*np.pi*14*t) > .1) * np.minimum(1, t/.02) * np.minimum(1, (.42-t)/.05) * a)
-place(thud(.45), c("s2", "ton") + .52); [place(krik(), c("s2", "ton") + .72 + i*.5) for i in range(2)]
+place(thud(.45), FOTO); place(boing(.1), FOTO + .64)
 # S3: gerak lambat, tenang; satu bunyi kecil untuk tiap angka
 place(pop(), c("s3", "mulut")); place(whoosh(.5, .08, True, 9), c("s3", "bawah", 0)); place(tik(), c("s3", "seratus", 0)); place(whoosh(.5, .08, False, 10), c("s3", "atas", 1)); place(tik(), c("s3", "seratus", 1)); place(tik(), c("s3", "dua", 2)); place(tik(), c("s3", "seratus", 2)); place(ding(.14), c("s3", "Dorongan", 0)); loop("ngocor", c("s3", "keluar", 0), c("s3", "Sama") - .15, AIR); place(chirp(300, 620, .7, .06), c("s3", "ruang")); place(chirp(760, 300, 1.0, .08), c("s3", "turun")); place(thud(.3), c("s3", "delapan")); place(tik(), c("s3", "Ditambah", 1)); place(tik(), c("s3", "seratus", 4)); place(peluit(.12), c("s3", "Sama")); place(thud(.4), c("s3", "berhenti"))
 place(WH[0], c("s3", "Sampai") - .3); place(chirp(320, 700, .3, .12), c("s3", "gelembung")); place(glug(.9, 130, 560), c("s3", "masuk")); place(ding(.1), c("s3", "pulih")); loop("ngocor", c("s3", "air", 5), SC["s3"]["stop"], AIR - 1); [place(glug(.85, 150 + 20*k, 420 + 40*k), c("s3", "glug", k)) for k in range(3)]; place(chirp(500, 260, .5, .13), c("s3", "sesak"))

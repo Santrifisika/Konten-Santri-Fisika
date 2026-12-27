@@ -1,6 +1,6 @@
 # Botol Sesak Napas?! Ditolong Sedotan!
 
-Video 9:16 (1080×1920, 30 fps), tepat di bawah 3 menit (179,8 detik), brand @santrifisika.
+Video 9:16 (1080×1920, 30 fps), tepat di bawah 3 menit (179,7 detik), brand @santrifisika.
 Berkas: `hasil/botol-sesak-napas-santrifisika.mp4`, sampul `hasil/sampul.png`.
 
 ## Judul dan caption
@@ -47,7 +47,7 @@ Pada botol pencet yang diadu adalah udara di dalam botol (**97**) dan udara luar
 |---|---|---|
 | 0:00 | Motor mogok | Kalau motormu mogok pas mau berangkat ngaji, selamat! Kamu naik pangkat, jadi tukang dorong. Untung ada bensin sebotol. Tinggal dibalik! Glug... glug... glug. Lima belas detik, yang kenyang malah sandalmu! |
 | 0:09 | Percobaan gelas dan kartu | Kok bisa tersendat? Ada yang menahan: udara! Nggak percaya? Isi gelas sampai penuh, tutup pakai kartu, lalu balik. Airnya nggak jatuh! |
-| 0:16 | Dari mana angka 100: udara setinggi 100 km ditimbang | Kok udara sekuat itu? Bayangkan lantai satu meter persegi. Di atasnya ada udara, tingginya seratus kilometer! Kalau ditimbang, sepuluh ton! Tekanannya jadi seratus kilopascal. Kita sebut saja, seratus. Udara menekan ke segala arah, juga dari bawah kartu. Nah, air di gelas tingginya cuma sepuluh senti, tekanannya cuma satu. Satu lawan seratus, pantas nggak jatuh! |
+| 0:16 | Dari mana angka 100: udara setinggi 100 km ditimbang | Kok udara sekuat itu? Bayangkan lantai satu meter persegi. Di atasnya ada udara, tingginya seratus kilometer! Kalau ditimbang, sepuluh ton! *(foto reaksi: "Prikitiew!")* Tekanannya jadi seratus kilopascal. Kita sebut saja, seratus. Udara menekan ke segala arah, juga dari bawah kartu. Nah, air di gelas tingginya cuma sepuluh senti, tekanannya cuma satu. Satu lawan seratus, pantas nggak jatuh! |
 | 0:37 | Adu dorong di mulut botol (pelan-pelan) | Di mulut botol, air didorong dari dua arah. Dari bawah, udara luar mendorong ke atas: seratus. Dari atas, udara di dalam botol mendorong ke bawah: seratus juga. Ditambah air setinggi dua puluh senti: dua. Jadi, seratus dua lawan seratus. Dorongan ke bawah lebih kuat, makanya air keluar! Tapi begitu air keluar, ruang udara di dalam botol makin luas. Udaranya merenggang, dorongannya turun jadi sembilan puluh delapan. Ditambah air dua, pas seratus. Sama kuat! Airnya berhenti. Sampai satu gelembung udara masuk, dorongannya pulih, air keluar lagi. Itulah bunyi glug, glug, glug! Botolmu sesak napas. |
 | 1:10 | Challenge: balapan tiga botol | Sekarang, challenge! Tiga botol: dibalik, diputar, dan pakai sedotan. Mana yang paling cepat kosong? Tiga... dua... satu... mulai! Sedotan juara! Empat koma enam detik. Diputar, delapan detik. Dibalik, lima belas detik. |
 | 1:21 | Kenapa diputar cepat: angkot menikung | Kenapa diputar lebih cepat? Airnya terlempar ke pinggir, kayak badanmu waktu angkot menikung. Tengahnya bolong, jadi jalan masuk udara. Sayangnya, airnya muncrat ke mana-mana! |
@@ -137,7 +137,7 @@ Waktu 15,3 / 8,4 / 4,6 detik dibaca dari stopwatch di video percobaan acuan (u_l
 ## Kredit produksi
 - Foto reaksi di sampul dan di "KITA SEMUA" (0:23): foto viral kiriman pemilik konten, ditampilkan apa adanya dalam bingkai (`aset/reaksi.jpg`, pinggirnya dipotong karena memuat iklan judi). Hak cipta milik pembuat aslinya; pastikan boleh dipakai, terutama untuk konten berbayar atau promosi.
 - Gaya bercerita terinspirasi @bukan.guffro
-- Narasi, musik, dan efek suara: ElevenLabs
+- Narasi, musik, dan efek suara: ElevenLabs. "Prikitiew!" diucapkan suara narator, bukan rekaman atau tiruan suara orang di foto.
 - Animasi: template Santri Fisika (`template/`)
 
 ## Membuat ulang video
