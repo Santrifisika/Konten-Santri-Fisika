@@ -1,4 +1,4 @@
-// s4 (balapan tiga botol), s5 (pusaran, dibandingkan dengan angkot menikung), s6 (kenapa sedotan ngocor).
+// s4 (balapan tiga botol), s5 (pusaran, dibandingkan dengan angkot menikung), s6 (kenapa sedotan ngocor), s7 (tangki luber → nozel pom bensin yang berhenti sendiri).
 import * as U from '../umum.mjs';
 import * as M from '../../template/lib/motor.mjs';
 import * as B from '../../template/lib/botol.mjs';
@@ -61,4 +61,38 @@ export function s6(g, t) {
     K.skor(g, 778, 480, { t, k: easeOutBack(ramp(t, tLw - 0.1, tLw + 0.3)), jA: 1, jB: ramp(t, tV - 0.4, tV - 0.15), kL: ramp(t, tV - 0.1, tV + 0.3), kU: ramp(t, tR, tR + 0.4), kC: ramp(t, t2, t2 + 0.4), kH: easeOutBack(ramp(t, tD, tD + 0.3)), hasil: t > c('selalu') - 0.05 ? 'SELALU LEBIH KUAT!' : 'KE BAWAH LEBIH KUAT!' });
     label(g, t, 'udara di dalam\nnggak sempat\nmerenggang', 778, 480, { t0: tQ - 0.3, t1: tLw - 0.2, size: 58, bg: '#FFF6C8', padY: 12 }); label(g, t, 'nggak turun ke 98,\ntetap 100 kPa', 772, 792, { t0: tLw, t1: tW, size: 46, bg: '#FFF6C8', padY: 12 }); label(g, t, '100 + 2 = 102 kPa', 778, 790, { t0: t2 + 0.15, t1: tD - 0.1, size: 52, bg: '#fff' }); label(g, t, '102 lawan 100 kPa', 778, 790, { t0: tD, t1: tN - 0.1, size: 52, bg: '#fff' }); besar(g, t, 'NGOCOR!', 772, 820, 116, { t0: tN, fill: '#7FE3FF', rot: -0.05 }); label(g, t, 'tanpa berhenti', 778, 932, { t0: c('tanpa') - 0.05, size: 54, bg: '#fff', rot: -0.03 });
     santri(g, t, { x: 880, y: 1328, s: 0.72, pose: t > tN ? 'cheer' : t > tU ? 'pointL' : 'presentL', expr: 'excited', talk: true }); });
+}
+
+export function s7(g, t) {
+  const c = (w, n) => cue('s7', w, n), tS = SC.s7.start, tP = c('Terus', 0) - 0.18, tR = c('Rahasianya') - 0.12, tB = c('Bensin', 1) - 0.12, tV = c('kencang') - 0.1, tI = c('mengisap') - 0.1, tN = c('Begitu') - 0.12, tH = c('menutup', 0) + 0.05, tX = c('nggak') - 0.1, tT = c('Tekanan') - 0.12, tD = c('turun') - 0.1, tU = c('Udara', 2) - 0.05, tM = c('mendorong') - 0.08, tK = c('KLIK') + 0.16, tKr = c('Kerannya') - 0.05, tZ = c('bensin', 3) - 0.2, tC = c('Tanpa') - 0.08;
+  if (t < tP) { // saking ngocornya, tangki luber
+    const tL = c('luber') - 0.1, hx = 454, hy = 892; M.jalanDesa(g, t, 1100); bidik(g, t, tS, () => { g.save(); if (t > tL) g.translate(...goyang(t, tL, 14, 0.5)); M.motor(g, 720, 1318, 1.4, { t, ...MOTOR.merah, expr: t > tL ? 'kaget' : 'senang', jok: 1, tangki: t > tL ? 1 : lerp(0.35, 1, ramp(t, tS, tL)), tutup: false });
+      B.botolBesar(g, hx, hy - 56, 0.62, { isi: lerp(0.8, 0.3, ramp(t, tS, tP)), t, colors: B.BENSIN, straw: B.jalurBengkok(570, 70, 24), strawO: { arus: 1, w: 24, titikR: 6 }, expr: t > tL ? 'kaget' : 'senang' }); stream(g, hx, hy - 56, hy + 6, 30, t, { splash: false, colors: B.BENSIN });
+      if (t > tL) { for (const q of [-1, 1]) stream(g, hx + q * 44, hy + 2, 1300, 26, t + q, { k: ramp(t, tL, tL + 0.3), colors: B.BENSIN }); for (let i = 0; i < 3; i++) B.ciprat(g, hx, hy - 10, t, tL + i * 0.3, { n: 20, v: 1250, colors: B.BENSIN, seed: 5 + i }); ellipse(g, hx + 10, 1322, 330 * ramp(t, tL, tL + 0.6), 34); ink(g, B.BENSIN.mid, 7); }
+      santri(g, t, { x: 165, y: 1325, s: 1.32, pose: t > tL ? 'shock' : 'fist', expr: t > tL ? 'panic' : 'excited', talk: true }); besar(g, t, 'LUBER!', 540, 300, 200, { t0: tL, fill: '#8DF5B6', rot: -0.05 }); g.restore(); }); return; }
+  // nozel tampak potong: jauh → lubang kecil → jauh (aliran) → lubang tertutup → sekat → KLIK → jauh
+  g.drawImage(M.bgSPBU(), 0, 0); const nx = 190, ny = 1100, s = 0.8, ty = 1000, th = 290, on = 1 - ramp(t, tK, tK + 0.07), isap = t < tH ? 1 : 0, tarik = t < tK ? 0.82 * smooth(ramp(t, tM, tK - 0.12)) : 1;
+  const lev = kurva(t, [[tP, 0.2], [tN, 0.5], [tH, 0.765], [tH + 0.4, 0.82], [tK, 0.88]]), L1 = [450, 1010, 1.5], L2 = [610, 712, 1.66], L0 = [540, 760, 1];
+  const z = campur(t, [[tR - 0.05, ...L0], [tR + 0.4, ...L1], [tB - 0.1, ...L1], [tB + 0.35, ...L0], [tN - 0.05, ...L0], [tN + 0.4, ...L1], [tT - 0.1, ...L1], [tT + 0.4, ...L2], [tZ - 0.1, ...L2], [tZ + 0.35, ...L0]]), dekat = t > tT + 0.15 && t < tZ + 0.1;
+  bidik(g, t, tP, () => { g.save(); if (t > tK) g.translate(...goyang(t, tK, 22, 0.4)); kamera(g, z[0], z[1], z[2], () => {
+      rrect(g, 836, 860, 226, 440, 22); ink(g, '#fff', 9); rrect(g, 836, 860, 226, 90, 22); ink(g, '#F2383F', 8); rrect(g, 862, 976, 174, 96, 10); ink(g, '#241814', 6); T.teks(g, koma(4.2 + (Math.min(t, tK) - tP) * 0.21, 2), 949, 1020, 50, { fill: '#8DF5B6' }); T.teks(g, 'liter', 949, 1053, 22, { fill: '#8DF5B6' }); B.wajah(g, 949, 1170, 0.95, { expr: t > tK && t < tC ? 'kaget' : 'senang', t });
+      const sy = M.tangkiPotong(g, 60, ty, 560, th, { level: lev, t, xm: nx + 6, lub: 210, warna: '#58A6FF', gelap: '#2F7BD0', leher: 40 }); if (on > 0.05) stream(g, nx, ny - 6, Math.max(sy, ny), 52, t, { k: on, colors: B.BENSIN, splash: sy > ny });
+      const P = M.nozel(g, nx, ny, s, t, { on, isap, tarik, tuas: 1 - ramp(t, tK, tK + 0.1) }); if (t > tN) { g.save(); rrect(g, 64, ty + 4, 552, th - 8, 27); g.clip(); g.globalAlpha *= 0.62; g.fillStyle = B.BENSIN.mid; g.fillRect(60, sy, 560, 400); g.restore(); }
+      if (t > tR + 0.3 && isap) for (let i = 0; i < 7; i++) { const k = (t * 1.1 + i / 7) % 1, a = -0.9 + (i % 4) * 0.55, r = lerp(150, 8, k); ellipse(g, P.lubang[0] + cos(a) * r, P.lubang[1] + sin(a) * r, 8, 8); ink(g, B.UDARA, 4); }
+      if (t > c('lubang', 0) - 0.05 && t < tB) { const q = 1 + 0.12 * sin(t * 9); ellipse(g, P.lubang[0], P.lubang[1], 36 * q, 36 * q); g.lineWidth = 7; g.strokeStyle = '#D7263D'; g.stroke(); }
+      tunjuk(g, t, 'lubang kecil', 452, 1010, P.lubang[0] + 30, P.lubang[1] - 8, { t0: c('lubang', 0) - 0.05, t1: tB, size: 40, bg: '#FFE23F' });
+      tunjuk(g, t, 'bagian sempit', 800, 600, P.venturi[0], P.venturi[1], { t0: tV, t1: tN - 0.05, size: 46, bg: '#fff' }); label(g, t, 'udara terisap', 440, 1052, { t0: tI, t1: tN - 0.05, size: 42, bg: '#FFE23F' });
+      tunjuk(g, t, 'lubang tertutup', 440, 1180, P.lubang[0] + 14, P.lubang[1] + 6, { t0: tH + 0.05, t1: tT, size: 40, bg: '#F2383F', fg: '#fff' }); if (t > tX && t < tT + 0.2) stempelSilang(g, P.lubang[0], P.lubang[1], 26, ramp(t, tX, tX + 0.25));
+      if (t > tU && t < tZ) { const p = ramp(t, tU, tU + 0.35); for (const q of [-58, 58]) K.dorong(g, P.bawah[0] + q, 672, P.bawah[0] + q, lerp(656, P.bawah[1] - 12, p) + 2 * sin(t * 12), { w: 20, prog: p }); }
+      if (!dekat) santri(g, t, { x: 738, y: 1328, s: 0.7, pose: t > tC ? 'cheer' : t > tN ? 'pointL' : t > tR ? 'pointL' : 'think', expr: t > tC ? 'excited' : t > tX && t < tT + 0.3 ? 'surprised' : 'happy', talk: true }); });
+    besar(g, t, 'KOK BISA', 540, 236, 124, { t0: tP + 0.1, t1: tR - 0.1, rot: -0.03 }); besar(g, t, 'STOP SENDIRI?', 540, 372, 124, { t0: c('berhenti', 0) - 0.1, t1: tR - 0.1, rot: -0.03, fill: '#FFE23F' });
+    label(g, t, 'mengalir kencang →\ntekanan di situ rendah', 540, 262, { t0: tV + 0.15, t1: tI - 0.05, size: 56, bg: '#BDF3FF', padY: 14 }); label(g, t, 'tekanan rendah →\nudara luar terisap masuk', 540, 262, { t0: tI, t1: tN - 0.05, size: 56, bg: '#BDF3FF', padY: 14 });
+    label(g, t, 'bensin makin naik…', 430, 1262, { t0: tN + 0.35, t1: tH - 0.05, size: 60, bg: '#fff' }); label(g, t, 'udara nggak bisa masuk!', 430, 1262, { t0: tX, t1: tT - 0.05, size: 58, bg: '#F2383F', fg: '#fff' });
+    if (dekat) { santri(g, t, { x: 940, y: 1328, s: 0.78, pose: t > tK ? 'shock' : 'pointL', expr: t > tK ? 'surprised' : 'happy', talk: true });
+      tunjuk(g, t, 'di atas sekat: tekanan turun', 640, 262, 440, 560, { t0: tD, t1: tK - 0.05, size: 48, bg: '#BDF3FF' }); label(g, t, 'kurang dari 100 kPa', 640, 346, { t0: tD + 0.25, t1: tK - 0.05, size: 42, bg: '#fff' });
+      tunjuk(g, t, 'udara luar: 100 kPa', 852, 672, 528, 690, { t0: tU, t1: tK - 0.05, size: 42, bg: K.LUAR, fg: '#fff' }); label(g, t, 'sekat terdorong\nke atas', 868, 540, { t0: tM, t1: tK - 0.05, size: 44, bg: '#FFE23F', padY: 12 });
+      tunjuk(g, t, 'keran menutup', 720, 1010, 640, 842, { t0: tKr, t1: tZ, size: 56, bg: '#FFE23F' }); }
+    if (t > tK && t < tC + 0.2) { const k = easeOutBack(ramp(t, tK, tK + 0.18), 2.6) * (1 - smooth(ramp(t, tC - 0.1, tC + 0.1))); if (k > 0.02) { g.save(); g.translate(800, 330); g.scale(k, k); g.rotate(0.06); burst(g, 0, 0, 222, { points: 18, fill: '#FFE23F', lw: 9, inner: 0.7 }); strokeText(g, 'KLIK!', 0, 8, { size: 156, lw: 32 }); g.restore(); } }
+    label(g, t, 'bensin berhenti', 310, 330, { t0: tZ + 0.3, t1: tC - 0.05, size: 54, bg: '#8DF5B6' }); besar(g, t, 'TANPA LISTRIK!', 540, 250, 124, { t0: tC, fill: '#FFE23F', rot: -0.03 }); label(g, t, 'cuma pakai udara', 540, 380, { t0: c('cuma') - 0.05, size: 62, bg: '#fff', rot: 0.015 });
+    label(g, t, 'gambar diperlambat', 200, 1346, { t0: tH + 0.2, t1: tT, size: 30, bg: '#fff' }); g.restore(); });
 }

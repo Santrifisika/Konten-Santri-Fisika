@@ -16,7 +16,7 @@ Mesin animasi 9:16 (1080×1920, 30 fps) untuk TikTok, Reels, dan Shorts. Gaya ka
 | `lib/apparatus.mjs`, `lib/background.mjs` | Alat dan latar dari video lama |
 
 ## Video baru
-1. Salin folder `air-asrama/` atau `botol-sesak-napas/` (keduanya ±3 menit) sebagai contoh, lalu ganti isi `audio/` dan daftar adegan di `prep_vo.py`.
+1. Salin folder `air-asrama/` atau `botol-sesak-napas/` (±3 dan ±3,5 menit) sebagai contoh, lalu ganti isi `audio/` dan daftar adegan di `prep_vo.py`.
 2. Tulis adegan di `adegan/`. Pakai `cue(adegan, kata, urutan)` supaya gambar muncul tepat saat kata diucapkan.
 3. Cek dengan `node render.mjs lembar cek.png 5 1 2 3 4 5` (lembar kontak) atau `still`.
 4. Ikuti langkah "Membuat ulang video" di `air-asrama/NASKAH.md`.

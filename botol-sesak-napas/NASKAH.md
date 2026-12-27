@@ -1,6 +1,6 @@
 # Botol Sesak Napas?! Ditolong Sedotan!
 
-Video 9:16 (1080×1920, 30 fps), 2 menit 59 detik (179,5 detik), brand @santrifisika.
+Video 9:16 (1080×1920, 30 fps), 3 menit 30 detik (210 detik), brand @santrifisika.
 Berkas: `hasil/botol-sesak-napas-santrifisika.mp4`, sampul `hasil/sampul.png`.
 
 ## Judul dan caption
@@ -21,8 +21,9 @@ Berkas: `hasil/botol-sesak-napas-santrifisika.mp4`, sampul `hasil/sampul.png`.
 > 0:48 Kenapa glug-glug
 > 1:32 Challenge tiga botol
 > 1:59 Rahasia sedotan
-> 2:15 Bagi bensin tanpa disedot
-> 2:39 Jalan keluar
+> 2:15 Kok nozel pom bensin bisa berhenti sendiri?
+> 2:45 Bagi bensin tanpa disedot
+> 3:09 Jalan keluar
 
 **Hashtag:** #santrifisika #fisika #belajarfisika #tekananudara #pesantren
 
@@ -49,9 +50,10 @@ Pada botol pencet yang diadu adalah udara di dalam botol (**97**) dan udara luar
 | 1:32 | Challenge: balapan tiga botol | Sekarang, challenge! Tiga botol: dibalik, diputar, dan pakai sedotan. Mana yang paling cepat kosong? Tiga... dua... satu... mulai! Sedotan juara! Empat koma enam detik. Diputar, delapan detik. Dibalik, lima belas detik. |
 | 1:48 | Kenapa diputar cepat: angkot menikung | Kenapa diputar lebih cepat? Airnya terlempar ke pinggir, kayak badanmu waktu angkot menikung. Tengahnya bolong, jadi jalan masuk udara. Sayangnya, airnya muncrat ke mana-mana! |
 | 1:59 | Kenapa sedotan juara | Kalau sedotan? Udara luar masuk lewat sedotan, langsung ke atas air. Jadi udara di dalam nggak sempat merenggang, dorongannya tetap seratus. Ditambah air dua, seratus dua lawan seratus. Dorongan ke bawah selalu lebih kuat, makanya air ngocor tanpa berhenti! |
-| 2:15 | Berbagi bensin: botol pencet | Eh, motor temanmu ikut mogok. Mau bagi bensin, disedot pakai mulut? JANGAN, beracun! Pakai botol yang dipencet. Pencet, udara di dalam botol keluar. Lepas, botolnya mengembang lagi. Udara di dalamnya merenggang, dorongannya tinggal sembilan puluh tujuh. Udara luar tetap seratus, lebih kuat! Jadi bensin terdorong naik lewat sedotan, masuk ke botol. Dua motor hidup, modal satu sedotan! |
-| 2:39 | Ayat | Air saja, begitu dikasih jalan, langsung lancar. Kalau hidupmu lagi sesak, ingat janji Allah: Barangsiapa bertakwa kepada Allah, niscaya Dia akan membukakan jalan keluar baginya. |
-| 2:50 | Ajakan mencoba + follow | Coba challenge-nya di rumah. Pakai air ya, jangan bensin! Follow Santri Fisika. Belajar fisika, makin dekat dengan Sang Pencipta! |
+| 2:15 | Tangki luber, lalu nozel pom bensin | Saking ngocornya, tangkimu luber! Terus, nozel pom bensin kok bisa berhenti sendiri? Rahasianya, lubang kecil di ujungnya. Bensin yang mengalir kencang membuat lubang ini terus mengisap udara. Begitu bensin di tangki naik, dan menutup lubangnya, udara nggak bisa masuk. Tekanan di dalam nozel turun. Udara luar jadi lebih kuat, lalu mendorong sekat di dalamnya. KLIK! Kerannya menutup, bensin berhenti. Tanpa listrik, cuma pakai udara! |
+| 2:45 | Berbagi bensin: botol pencet | Eh, motor temanmu ikut mogok. Mau bagi bensin, disedot pakai mulut? JANGAN, beracun! Pakai botol yang dipencet. Pencet, udara di dalam botol keluar. Lepas, botolnya mengembang lagi. Udara di dalamnya merenggang, dorongannya tinggal sembilan puluh tujuh. Udara luar tetap seratus, lebih kuat! Jadi bensin terdorong naik lewat sedotan, masuk ke botol. Dua motor hidup, modal satu sedotan! |
+| 3:09 | Ayat | Air saja, begitu dikasih jalan, langsung lancar. Kalau hidupmu lagi sesak, ingat janji Allah: Barangsiapa bertakwa kepada Allah, niscaya Dia akan membukakan jalan keluar baginya. |
+| 3:21 | Ajakan mencoba + follow | Coba challenge-nya di rumah. Pakai air ya, jangan bensin! Follow Santri Fisika. Belajar fisika, makin dekat dengan Sang Pencipta! |
 
 ## Penjelasan fisika
 
@@ -84,7 +86,15 @@ Waktu 15,3 / 8,4 / 4,6 detik dibaca dari stopwatch di video percobaan acuan (u_l
 - Air pun keluar lancar. Kecepatan idealnya v = √(2gh) = √(2 × 10 × 0,2) = 2 m/s (Torricelli); kenyataannya lebih kecil karena gesekan. Ini tidak dibahas di video.
 - Ujung sedotan di dalam harus berada **di atas permukaan cairan**.
 
-### 6. Botol pencet
+### 6. Nozel pom bensin
+- Di dalam nozel ada bagian sempit (venturi). Bensin yang lewat di situ mengalir lebih kencang, jadi tekanannya lebih rendah (asas Bernoulli). Akibatnya udara terisap dari lubang kecil di ujung nozel, lewat pipa kecil dan ruang di atas sekat (membran).
+- Begitu lubang itu terendam bensin, udara tidak bisa masuk lagi, padahal bagian sempit masih terus mengisap. Tekanan di atas sekat turun di bawah 100 kPa.
+- Udara luar (100 kPa) di bawah sekat jadi lebih kuat dan mendorong sekat ke atas. Pengunci tuas lepas, pegas menutup katup: KLIK!
+- "Tanpa listrik" maksudnya mekanisme berhenti otomatis di nozelnya. Pompa dan layar di mesinnya tetap memakai listrik.
+- Kemiripan dengan botol: sama-sama karena udara tidak bisa masuk sehingga tekanan di dalam turun. Bedanya, nozel berhenti karena katupnya menutup, bukan karena dorongannya sama kuat.
+- Gambar di video adalah skema dan sengaja diperlambat; bentuk bagian dalam tiap merek berbeda.
+
+### 7. Botol pencet
 - Dipencet: udara keluar lewat sedotan. Dilepas: botol kembali ke bentuknya, V naik, jadi P turun (P × V = tetap, pada suhu tetap). Paru-paru juga begitu: rongga dada membesar, tekanannya turun, udara masuk.
 - Bensin naik karena **didorong** udara luar yang menekan permukaan bensin di tangki. Naik 30 cm hanya butuh ρgh = 750 × 10 × 0,3 = 2.250 Pa, atau **±2,3 kPa**.
 - Tangkinya harus punya celah udara (lubang tangki terbuka), supaya udara luar bisa ikut mendorong.
@@ -92,23 +102,24 @@ Waktu 15,3 / 8,4 / 4,6 detik dibaca dari stopwatch di video percobaan acuan (u_l
 - Tutup botol harus rapat di sekeliling sedotan. Kalau bocor, tekanannya tidak turun.
 
 ## Bahan video lanjutan
-Dikeluarkan supaya durasinya di bawah 3 menit; versinya masih ada di riwayat git (commit 95565b9):
+Dikeluarkan supaya videonya ringkas; versinya masih ada di riwayat git (commit 95565b9):
 - Telapak tangan menahan dorongan setara dua sak semen, tapi tidak gepeng.
 - Kecepatan air keluar = kecepatan kelereng jatuh (Torricelli).
 - Botol yang berhenti sendiri saat mulutnya terendam, seperti tempat minum ayam.
-- Nozel pom bensin yang berbunyi klik (paten US2138380, US3811486A, US2870800 di Google Patents).
 - Kaleng susu dilubangi dua.
 
 ## Keselamatan
 - **Coba challenge ini pakai air, bukan bensin.** Percobaan gelas dan kartu lakukan di atas ember.
 - Bensin mudah terbakar. Mesin mati, jauh dari api, rokok, dan percikan listrik, dan lakukan di tempat terbuka.
 - **Jangan pernah menyedot bensin dengan mulut.** Kalau tertelan, jangan dimuntahkan paksa, segera cari pertolongan medis.
+- Jangan menambah bensin setelah nozel berbunyi klik.
 - Botol plastik biasa bukan wadah bensin. Pakai jeriken khusus bahan bakar. Adegan di video untuk menjelaskan fisikanya.
 
 ## Sumber
 - QS. At-Talaq [65]: 2 (bagian akhir ayat), terjemah Kemenag. Cocokkan lagi di https://quran.kemenag.go.id sebelum tayang.
 - Tanwin pada kata terakhir ditulis dengan kode U+08F0, sesuai font Amiri Quran.
 - Waktu percobaan tiga cara dan konsep botol pencet: dua video acuan yang dilampirkan (u_learn.academy, dan video beraksara Arab).
+- Nozel otomatis: paten US2138380, US3811486A, dan US2870800 di Google Patents.
 
 ## Kredit produksi
 - Foto reaksi di sampul dan di "KITA SEMUA" (0:31): foto viral kiriman pemilik konten, ditampilkan apa adanya dalam bingkai (`aset/reaksi.jpg`, pinggirnya dipotong karena memuat iklan judi). Hak cipta milik pembuat aslinya; pastikan boleh dipakai, terutama untuk konten berbayar atau promosi.

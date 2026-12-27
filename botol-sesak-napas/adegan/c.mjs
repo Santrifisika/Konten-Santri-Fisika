@@ -1,4 +1,4 @@
-// s7 (memindahkan bensin dengan botol pencet), s8 (ayat), s9 (ajakan mencoba + follow).
+// s8 (memindahkan bensin dengan botol pencet), s9 (ayat), s10 (ajakan mencoba + follow).
 import * as U from '../umum.mjs';
 import * as M from '../../template/lib/motor.mjs';
 import * as B from '../../template/lib/botol.mjs';
@@ -9,9 +9,9 @@ import { getLogo, stamp } from '../../template/lib/overlays.mjs';
 import { stream, AIR, water } from '../../template/lib/air.mjs';
 const { INK, W, H, clamp, lerp, ramp, smooth, vis, easeIn, easeOut, easeOutBack, easeOutElastic, easeInOut, ellipse, rrect, ink, chip, arrow, measure, burst, strokeText, font, cue, SC, santri, ayam, balon, bidik, besar, label, tunjuk, kartu, koma, goyang, kamera, campur, kurva, stempelSilang, PAL, MOTOR } = U; const { sin, cos, PI, abs } = Math;
 
-export function s7(g, t) {
-  const c = (w, n) => cue('s7', w, n), tC = c('disedot') - 0.12, tD = c('Pakai', 1) - 0.12, tH = c('Dua') - 0.12;
-  if (t < tC) { const tM = c('mogok') - 0.15, xx = kurva(t, [[SC.s7.start, 1150], [tM + 0.1, 800]]); M.jalanDesa(g, t, 300); bidik(g, t, SC.s7.start, () => { if (t > tM) M.asap(g, 985, 1200, t, { n: 6, arah: 1, s: 1.1 }); T.naik(g, t, { x: xx, y: 1290, s: 0.92, flip: true, pal: PAL.hijau, noGlasses: true, m: MOTOR.biru, mexpr: t > tM ? 'pusing' : 'senang', expr: t > tM ? 'sad' : 'happy', jalan: -(1150 - xx) * 3, getar: t < tM + 0.6 ? 1 : 0, extra: { ph: 1.3 } });
+export function s8(g, t) {
+  const c = (w, n) => cue('s8', w, n), tC = c('disedot') - 0.12, tD = c('Pakai', 1) - 0.12, tH = c('Dua') - 0.12;
+  if (t < tC) { const tM = c('mogok') - 0.15, xx = kurva(t, [[SC.s8.start, 1150], [tM + 0.1, 800]]); M.jalanDesa(g, t, 300); bidik(g, t, SC.s8.start, () => { if (t > tM) M.asap(g, 985, 1200, t, { n: 6, arah: 1, s: 1.1 }); T.naik(g, t, { x: xx, y: 1290, s: 0.92, flip: true, pal: PAL.hijau, noGlasses: true, m: MOTOR.biru, mexpr: t > tM ? 'pusing' : 'senang', expr: t > tM ? 'sad' : 'happy', jalan: -(1150 - xx) * 3, getar: t < tM + 0.6 ? 1 : 0, extra: { ph: 1.3 } });
       santri(g, t, { x: 300, y: 1210, s: 1.0, pose: t > c('Mau') ? 'shrug' : 'wave', expr: t > c('Mau') ? 'smug' : 'happy', talk: true }); M.motor(g, 290, 1318, 0.98, { t, ...MOTOR.merah, expr: t > c('Mau') ? 'sombong' : 'senang', tangki: 0.95 });
       besar(g, t, 'IKUT MOGOK!', 540, 330, 150, { t0: tM, fill: '#7FE3FF', rot: -0.04 }); balon(g, 800, 700, 'BAGI BENSIN DONG!', easeOutBack(ramp(t, c('bagi') - 0.06, c('bagi') + 0.2)), { size: 50 }); }); return; }
   if (t < tD) { const tJ = c('JANGAN') - 0.08, tR = c('beracun') - 0.06; L.sunburst(g, t, t > tJ ? '#FF8A8A' : '#FFE27A', t > tJ ? '#FFA5A5' : '#FFEDA8', { cy: 760 }); bidik(g, t, tC, () => { g.save(); if (t > tJ) g.translate(...goyang(t, tJ, 18, 0.4)); const lv = 0.7; M.tangkiPotong(g, 600, 1060, 330, 220, { level: lv, t, xm: 700, lub: 120 }); santri(g, t, { x: 360, y: 1330, s: 1.72, pose: 'shrug', expr: t > tJ ? 'panic' : 'puff', mouth: 0 }); B.sedotan(g, [[700, 1200], [700, 940], [672, 850], [560, 806], [385, 802]], t, { w: 26, cair: ramp(t, tC + 0.2, tJ) * 0.72 }); if (t > tJ) stempelSilang(g, 540, 850, 130, ramp(t, tJ, tJ + 0.28)); besar(g, t, 'JANGAN!', 540, 310, 210, { t0: tJ, t1: tR - 0.05, fill: '#FF5B5B', rot: -0.04 }); if (t > tR) { stamp(g, 'BERACUN!', 540, 330, easeOut(ramp(t, tR, tR + 0.16)), { size: 150, rot: -0.07 }); label(g, t, 'uapnya pun berbahaya bagi paru-paru', 540, 500, { t0: tR + 0.15, size: 42, bg: '#FFF6C8' }); } g.restore(); }); return; }
@@ -37,7 +37,7 @@ export function s7(g, t) {
       besar(g, t, 'BENSIN NAIK!', 540, 205, 124, { t0: tN, fill: '#8DF5B6', rot: -0.02 }); santri(g, t, { x: 905, y: 1332, s: 0.8, pose: t > tN ? 'cheer' : 'pointL', expr: t > tN ? 'excited' : 'happy', talk: true }); } });
 }
 
-// ---------- s8 ayat ----------
+// ---------- s9 ayat ----------
 // Font Amiri Quran memakai U+08F0 (\u08F0) untuk tanwin fathah berurutan; U+0657 dari sumber teks tampil sebagai dhammah terbalik.
 const AYAT = 'وَمَن يَتَّقِ ٱللَّهَ يَجۡعَل لَّهُۥ مَخۡرَج\u08F0ا';
 const ARTI = 'Barangsiapa bertakwa kepada Allah niscaya Dia akan membukakan jalan keluar baginya.'.split(' ');
@@ -48,9 +48,9 @@ function jalanTerang(g, t) { // jalan lurus menuju matahari terbit
   const y0 = 1190, tp = (y) => { const k = (y - y0) / (H - y0); return [540 + sin(k * 4.4) * 46 * k, lerp(20, 380, Math.pow(k, 1.15))]; }; g.beginPath(); for (let y = y0; y <= H; y += 20) { const [x, w] = tp(y); y === y0 ? g.moveTo(x - w, y) : g.lineTo(x - w, y); } for (let y = H; y >= y0; y -= 20) { const [x, w] = tp(y); g.lineTo(x + w, y); } g.closePath(); const gr = g.createLinearGradient(0, y0, 0, H); gr.addColorStop(0, '#FFFBE0'); gr.addColorStop(1, '#FFE3A3'); g.lineWidth = 8; g.strokeStyle = INK; g.stroke(); g.fillStyle = gr; g.fill(); g.save(); g.clip(); for (let i = 0; i < 8; i++) { const k = ((t * 0.12 + i / 8) % 1), q = k * k, y = lerp(H, y0, 1 - q), [x, w] = tp(y); ellipse(g, x, y, w * 0.09, 26 * q + 3); g.fillStyle = '#fff'; g.fill(); } g.restore();
   g.save(); g.globalAlpha *= 0.9; ellipse(g, 540, 1150, 74, 74); g.fillStyle = '#FFF6C0'; g.fill(); g.restore(); M.masjid(g, 540, 1196, 0.52);
 }
-export function s8(g, t) {
-  const c = (w, n) => cue('s8', w, n), tV = c('ingat') - 0.1, tT = c('Barangsiapa') - 0.1; jalanTerang(g, t);
-  const tS = c('Kalau') - 0.1; if (t < tV + 0.2) { g.save(); g.globalAlpha *= 1 - smooth(ramp(t, tV - 0.1, tV + 0.15)); const lancar = t > c('dikasih') - 0.05; stream(g, 716, 890, 1150, 34, t, { k: lancar ? 1 : B.kGlug(t) * 0.5 }); B.botolBesar(g, 706, 890, 0.86, { isi: lerp(0.7, 0.45, ramp(t, SC.s8.start, tV)), t, mode: lancar ? 'sedotan' : 'glug', mol: 10, straw: lancar ? B.jalurBengkok(585, 92, 32) : null, strawO: { arus: 1, w: 22, titikR: 6 }, expr: t > tS ? 'lega' : lancar ? 'senang' : 'sesak' }); g.restore(); }
+export function s9(g, t) {
+  const c = (w, n) => cue('s9', w, n), tV = c('ingat') - 0.1, tT = c('Barangsiapa') - 0.1; jalanTerang(g, t);
+  const tS = c('Kalau') - 0.1; if (t < tV + 0.2) { g.save(); g.globalAlpha *= 1 - smooth(ramp(t, tV - 0.1, tV + 0.15)); const lancar = t > c('dikasih') - 0.05; stream(g, 716, 890, 1150, 34, t, { k: lancar ? 1 : B.kGlug(t) * 0.5 }); B.botolBesar(g, 706, 890, 0.86, { isi: lerp(0.7, 0.45, ramp(t, SC.s9.start, tV)), t, mode: lancar ? 'sedotan' : 'glug', mol: 10, straw: lancar ? B.jalurBengkok(585, 92, 32) : null, strawO: { arus: 1, w: 22, titikR: 6 }, expr: t > tS ? 'lega' : lancar ? 'senang' : 'sesak' }); g.restore(); }
   { const k = smooth(ramp(t, tV - 0.1, tV + 0.5)); santri(g, t, { x: lerp(300, 150, k), y: lerp(1310, 1322, k), s: lerp(1.35, 0.72, k), pose: t > tV ? 'pray' : t > tS ? 'chest' : 'presentR', expr: t > tS && t < tV ? 'sad' : 'calm', mouth: 0 }); }
   const k = easeOut(ramp(t, tV, tV + 0.6)); if (k <= 0) return;
   g.save(); g.globalAlpha *= k; g.translate(0, (1 - k) * 40); const cx = 540, X = 60, Y = 200, CW = 960, CH = 610; g.fillStyle = 'rgba(120,80,10,0.25)'; rrect(g, X + 8, Y + 14, CW, CH, 46); g.fill(); rrect(g, X, Y, CW, CH, 46); ink(g, '#FFFBEC', 9, '#C98A12'); rrect(g, X + 20, Y + 20, CW - 40, CH - 40, 32); g.lineWidth = 4; g.strokeStyle = '#E9B949'; g.stroke();
@@ -59,17 +59,17 @@ export function s8(g, t) {
   g.fillStyle = '#0E5C46'; barisAyat.forEach((b, i) => g.fillText(b, cx, Y + 190 + i * 170)); g.direction = 'ltr';
   const y1 = Y + 190 + barisAyat.length * 170 + 10, kT = smooth(ramp(t, tT - 0.3, tT + 0.2)); g.fillStyle = '#E9B949'; g.fillRect(cx - 150, y1 - 80, 300, 4);
   if (kT > 0) { g.save(); g.globalAlpha *= kT; const sz = 52; g.font = font(sz, 'Baloo2Semi'); g.textAlign = 'left'; g.textBaseline = 'middle'; const sp = g.measureText(' ').width; const lines = [[]]; let wd = 0; for (const w of ARTI) { const ww = g.measureText(w).width; if (wd + ww > 810) { lines.push([]); wd = 0; } lines[lines.length - 1].push([w, ww]); wd += ww + sp; }
-    const V = U.TL.words.filter(w => w.sc === 's8' && w.s >= tT - 0.05); let vi = 0; const nm = (s) => s.toLowerCase().replace(/[^a-z]/g, ''); lines.forEach((ln, i) => { const tot = ln.reduce((a, b) => a + b[1], 0) + sp * (ln.length - 1); let x = cx - tot / 2; const y = y1 + i * 68; for (const [w, ww] of ln) { let st = 0; if (nm(w) === nm(V[vi]?.w || '')) { st = t >= V[vi].s - 0.05 ? (t < V[vi].e + 0.12 ? 2 : 1) : 0; vi++; } if (st === 2) { rrect(g, x - 8, y - 33, ww + 16, 64, 12); g.fillStyle = '#FFE28A'; g.fill(); } g.fillStyle = st ? '#241814' : '#8C7B66'; g.fillText(w, x, y + 3); x += ww + sp; } }); g.restore(); }
+    const V = U.TL.words.filter(w => w.sc === 's9' && w.s >= tT - 0.05); let vi = 0; const nm = (s) => s.toLowerCase().replace(/[^a-z]/g, ''); lines.forEach((ln, i) => { const tot = ln.reduce((a, b) => a + b[1], 0) + sp * (ln.length - 1); let x = cx - tot / 2; const y = y1 + i * 68; for (const [w, ww] of ln) { let st = 0; if (nm(w) === nm(V[vi]?.w || '')) { st = t >= V[vi].s - 0.05 ? (t < V[vi].e + 0.12 ? 2 : 1) : 0; vi++; } if (st === 2) { rrect(g, x - 8, y - 33, ww + 16, 64, 12); g.fillStyle = '#FFE28A'; g.fill(); } g.fillStyle = st ? '#241814' : '#8C7B66'; g.fillText(w, x, y + 3); x += ww + sp; } }); g.restore(); }
   chip(g, 'QS. At-Talaq [65]: 2', cx, Y + CH + 6, { size: 48, bg: '#0E8A68', fg: '#fff', padX: 34 }); g.restore();
 }
 
-// ---------- s9 ajakan mencoba + penutup ----------
-export function s9(g, t) {
-  const c = (w, n) => cue('s9', w, n), tF = c('Follow') - 0.15, tK = tF + 3.05;
+// ---------- s10 ajakan mencoba + penutup ----------
+export function s10(g, t) {
+  const c = (w, n) => cue('s10', w, n), tF = c('Follow') - 0.15, tK = tF + 3.05;
   if (t < tF) { const tA = c('Pakai') - 0.05, tJ = c('jangan') - 0.05; L.sunburst(g, t, '#8DF5B6', '#B9FCD3', { cy: 760 }); g.fillStyle = '#FFD23F'; g.fillRect(0, 1300, W, 700); g.fillStyle = INK; g.fillRect(0, 1296, W, 8);
-    bidik(g, t, SC.s9.start, () => { const ka = easeOutBack(ramp(t, SC.s9.start + 0.1, SC.s9.start + 0.5)), kb = easeOutBack(ramp(t, tJ, tJ + 0.3)); if (ka > 0.02) { stream(g, 306, 1010, 1190, 30, t, { k: ka }); T.ember(g, 300, 1310, 240, 180, 0.4 + 0.1 * (t - SC.s9.start), t, { warna: '#2EB872' }); B.botolBesar(g, 300, 1010, 0.86 * ka, { isi: 0.6, t, mode: 'sedotan', straw: B.jalurBengkok(588, 92, 32), strawO: { arus: 1, w: 24, titikR: 7 }, mol: 10, expr: 'senang' }); }
+    bidik(g, t, SC.s10.start, () => { const ka = easeOutBack(ramp(t, SC.s10.start + 0.1, SC.s10.start + 0.5)), kb = easeOutBack(ramp(t, tJ, tJ + 0.3)); if (ka > 0.02) { stream(g, 306, 1010, 1190, 30, t, { k: ka }); T.ember(g, 300, 1310, 240, 180, 0.4 + 0.1 * (t - SC.s10.start), t, { warna: '#2EB872' }); B.botolBesar(g, 300, 1010, 0.86 * ka, { isi: 0.6, t, mode: 'sedotan', straw: B.jalurBengkok(588, 92, 32), strawO: { arus: 1, w: 24, titikR: 7 }, mol: 10, expr: 'senang' }); }
       if (kb > 0.02) { g.save(); g.translate(...goyang(t, tJ, 14, 0.4)); B.botolBesar(g, 800, 1010, 0.86 * kb, { isi: 0.6, t, mol: 10, colors: B.BENSIN, tutup: '#F2383F', expr: 'kaget' }); stempelSilang(g, 800, 760, 130, ramp(t, tJ + 0.15, tJ + 0.4)); g.restore(); }
-      besar(g, t, 'COBA DI RUMAH!', 540, 280, 130, { t0: SC.s9.start + 0.1, fill: '#FFE23F', rot: -0.03 }); label(g, t, 'pakai AIR', 300, 1120, { t0: tA, size: 60, bg: '#7FE3FF' }); label(g, t, 'jangan BENSIN!', 838, 1120, { t0: tJ + 0.1, size: 46, bg: '#F2383F', fg: '#fff' }); santri(g, t, { x: 540, y: 1325, s: 0.84, pose: t > tJ ? 'shock' : 'pointL', expr: t > tJ ? 'wince' : 'excited', talk: true }); }); return; }
+      besar(g, t, 'COBA DI RUMAH!', 540, 280, 130, { t0: SC.s10.start + 0.1, fill: '#FFE23F', rot: -0.03 }); label(g, t, 'pakai AIR', 300, 1120, { t0: tA, size: 60, bg: '#7FE3FF' }); label(g, t, 'jangan BENSIN!', 838, 1120, { t0: tJ + 0.1, size: 46, bg: '#F2383F', fg: '#fff' }); santri(g, t, { x: 540, y: 1325, s: 0.84, pose: t > tJ ? 'shock' : 'pointL', expr: t > tJ ? 'wince' : 'excited', talk: true }); }); return; }
   L.sunburst(g, t, '#FFC93C', '#FFDD7A', { cy: 560 }); if (t > tK) L.confetti(g, t, tK, 120, { cy: 1200 });
   bidik(g, t, tF, () => { const im = getLogo(), kl = easeOutElastic(ramp(t, tF + 0.1, tF + 0.9)); g.save(); g.translate(400, 420); g.scale(kl, kl); g.rotate(sin(t * 1.6) * 0.03); ellipse(g, 8, 14, 212, 212); g.fillStyle = 'rgba(120,70,0,0.25)'; g.fill(); ellipse(g, 0, 0, 212, 212); ink(g, '#fff', 11); if (im) g.drawImage(im, -194, -194, 388, 388); g.restore();
     const done = t > tK, press = vis(t, tK - 0.15, tK + 0.15, 0.1, 0.1), kb = easeOutBack(ramp(t, tF, tF + 0.35)), f = smooth(ramp(t, tF + 0.5, tK - 0.1)); const by = 800;

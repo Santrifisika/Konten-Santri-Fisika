@@ -75,15 +75,18 @@ export function nozel(g, x, y, s, t, { on = 1, isap = 1, tarik = 0, tuas = 1 } =
   g.save(); g.translate(lerp(560, 606, on), -400); poly(g, [[-26, 0], [18, -44], [18, 44]]); ink(g, '#FFD23F', 7); g.beginPath(); g.moveTo(18, 0); g.lineTo(70, 0); g.strokeStyle = INK; g.lineWidth = 14; g.stroke(); g.restore(); g.fillStyle = '#F2383F'; for (const q of [-1, 1]) { rrect(g, 532, -400 + q * 32 - 9, 22, 18, 3); ink(g, '#F2383F', 5); }
   // kotak membran
   rrect(g, 330, -704, 250, 176, 30); ink(g, '#58A6FF', 9); rrect(g, 352, -682, 206, 132, 18); ink(g, '#F4FAFF', 6); const my = lerp(-592, -650, tarik); g.beginPath(); g.moveTo(352, -604); g.quadraticCurveTo(455, my * 2 + 604, 558, -604); g.lineWidth = 18; g.strokeStyle = INK; g.stroke(); g.lineWidth = 10; g.strokeStyle = '#FF8A34'; g.stroke();
+  // lubang udara luar di dasar kotak (di bawah sekat), dan pipa dari ruang atas sekat ke bagian sempit
+  g.fillStyle = '#F4FAFF'; g.fillRect(496, -556, 40, 34); g.fillStyle = INK; for (const q of [496, 536]) g.fillRect(q - 3, -553, 6, 30);
+  sedotan(g, [[538, -662], [604, -662], [616, -640], [616, -530], [590, -512], [446, -512], [424, -492], [420, -434]], t, { w: 16, warna: '#fff', garisW: '#fff', arus: isap > 0.3 ? 1 : 0, n: 7, laju: 0.7, titikR: 5 });
   // batang pengunci membran → tuas
   g.beginPath(); g.moveTo(455, my + 4); g.lineTo(455, my + 114); g.lineWidth = 18; g.strokeStyle = INK; g.stroke(); g.lineWidth = 9; g.strokeStyle = '#C3CDD8'; g.stroke(); ellipse(g, 455, my + 116, 15, 15); ink(g, '#FFD23F', 5);
-  // pipa udara kecil: lubang di ujung corong → venturi/membran
-  const PA = [[36, -44], [22, -64], [20, -170], [44, -290], [120, -370], [236, -412], [330, -430], [356, -520], [380, -560]]; sedotan(g, PA, t, { w: 18, warna: '#fff', garisW: '#fff', arus: isap > 0.3 ? 1 : 0, n: 11, laju: 0.55, titikR: 6 });
+  // pipa udara kecil: lubang di ujung corong → ruang di atas membran
+  const PA = [[36, -44], [22, -64], [20, -170], [44, -290], [120, -370], [226, -440], [292, -504], [300, -634], [322, -662], [376, -662]]; sedotan(g, PA, t, { w: 18, warna: '#fff', garisW: '#fff', arus: isap > 0.3 ? 1 : 0, n: 11, laju: 0.55, titikR: 6 });
   ellipse(g, 44, -40, 15, 15); ink(g, isap > 0.3 ? '#FFD23F' : BENSIN.deep, 6);
   // tuas
   g.save(); g.translate(470, -300); g.rotate(lerp(0.36, 0.04, tuas)); rrect(g, -12, -13, 262, 28, 13); ink(g, '#FFD23F', 7); g.restore(); ellipse(g, 470, -298, 14, 14); ink(g, '#C3CDD8', 6);
   g.restore();
-  return { lubang: [x + 44 * s, y - 40 * s], membran: [x + 520 * s, y + (my + 10) * s], katup: [x + 590 * s, y - 430 * s], venturi: [x + 420 * s, y - 360 * s], tuas: [x + 660 * s, y - 270 * s] };
+  return { lubang: [x + 44 * s, y - 40 * s], membran: [x + 520 * s, y + (my + 10) * s], katup: [x + 590 * s, y - 430 * s], venturi: [x + 420 * s, y - 372 * s], ruang: [x + 455 * s, y - 664 * s], bawah: [x + 455 * s, y + (my + 34) * s], tuas: [x + 660 * s, y - 270 * s] };
 }
 
 /** Penampung minum ayam: botol terbalik di atas mangkuk. */
