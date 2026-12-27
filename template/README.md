@@ -24,5 +24,6 @@ Mesin animasi 9:16 (1080×1920, 30 fps) untuk TikTok, Reels, dan Shorts. Gaya ka
 ## Patokan
 - Gambar penting: y 180–1300. Hindari x > 940 pada y 850–1500 (tombol TikTok). Subtitle: y 1440.
 - Sampul: isi di y 240–1680 supaya aman saat dipotong 3:4.
+- Video: gambar dan tulisan penting berhenti di y ±1660. Di bawahnya tertutup nama akun dan caption TikTok/Reels/Shorts, jadi cukup diisi latar (lihat `stripJalan`).
 - Suara akhir sekitar −14 LUFS, puncak di bawah −1 dBFS.
 - Ayat dengan font Amiri Quran: tulis tanwin berurutan dengan U+08F0/08F1/08F2. Kode U+0657/065E/0656 dari sebagian teks digital tampil sebagai tanda lain di font ini.

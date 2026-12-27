@@ -119,8 +119,10 @@ export function panggung(g, t, { c1 = '#FF9BD2', c2 = '#FFB5DE', lantai = '#FFD2
   g.beginPath(); g.moveTo(-10, -10); g.lineTo(W + 10, -10); g.lineTo(W + 10, 90); for (let i = 6; i > 0; i--) { const x1 = i * 180, x0 = x1 - 180; g.quadraticCurveTo((x0 + x1) / 2, 178, x0, 90); } g.closePath(); ink(g, '#A47BFF', 8);
   for (let i = 0; i < 13; i++) { const on = (Math.floor(t * 5) + i) % 2; ellipse(g, 30 + i * 85, 60 + (i % 2) * 10, 16, 16); ink(g, on ? '#FFF27A' : '#FFB400', 5); }
 }
-/** Strip jalan di bawah layar: penanda seberapa jauh perjalanan ke tempat ngaji. gambar(g, x, y) menggambar tokohnya. */
-export function stripJalan(g, t, prog, gambar, { y = 1712 } = {}) {
-  g.fillStyle = '#8FE388'; g.fillRect(0, y, W, H - y); g.fillStyle = INK; g.fillRect(0, y - 4, W, 7); g.fillStyle = '#A9BCE0'; g.fillRect(0, y + 58, W, 96); g.fillStyle = INK; g.fillRect(0, y + 55, W, 6); g.fillRect(0, y + 152, W, 6); g.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { rrect(g, i * 130 + 10, y + 102, 70, 10, 5); g.fill(); }
-  masjid(g, 966, y + 58, 0.42); for (const [x, s] of [[90, 0.34], [330, 0.28], [560, 0.34], [760, 0.28]]) pohon(g, x, y + 56, s); gambar(g, lerp(120, 800, clamp(prog)), y + 132);
+/** Strip jalan di bawah subtitle: penanda seberapa jauh perjalanan ke tempat ngaji. gambar(g, x, y, k) menggambar tokohnya. Isinya berhenti di y ±1660 dan x ±940 supaya tidak tertutup caption dan tombol aplikasi. */
+export function stripJalan(g, t, prog, gambar, { y = 1547, k = 0.82 } = {}) {
+  const y1 = y + 58 * k, y2 = y + 154 * k; g.fillStyle = '#8FE388'; g.fillRect(0, y, W, H - y); g.fillStyle = INK; g.fillRect(0, y - 4, W, 7); g.fillStyle = '#A9BCE0'; g.fillRect(0, y1, W, y2 - y1); g.fillStyle = INK; g.fillRect(0, y1 - 3, W, 6); g.fillRect(0, y2 - 2, W, 6); g.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { rrect(g, i * 130 + 10, y + 102 * k, 70, 9, 4.5); g.fill(); }
+  // rumput di bawah jalan: sengaja tenang, karena di aplikasi tertutup nama akun dan caption
+  for (const [dy, col, a, f] of [[70, '#7AD67A', 12, 0.011], [150, '#66C76C', 15, 0.008]]) { g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 20) g.lineTo(x, y2 + dy + Math.sin(x * f + dy) * a); g.lineTo(W, H); g.closePath(); g.fillStyle = col; g.fill(); }
+  masjid(g, 880, y1, 0.285); for (const [x, s] of [[90, 0.34], [330, 0.28], [560, 0.34], [740, 0.28], [1015, 0.34]]) pohon(g, x, y1 - 2, s * k); gambar(g, lerp(120, 690, clamp(prog)), y + 132 * k, k);
 }

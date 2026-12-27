@@ -5,7 +5,7 @@ import * as B from '../../template/lib/botol.mjs';
 import * as L from '../../template/lib/latar.mjs';
 import * as T from './tokoh.mjs';
 import * as K from './skor.mjs';
-import { sumber, PX, PY, PS } from './a.mjs';
+import { PX, PY, PS } from './a.mjs';
 import { sqrtFormula } from '../../template/lib/overlays.mjs';
 import { stream, AIR } from '../../template/lib/air.mjs';
 const { INK, W, H, clamp, lerp, ramp, smooth, vis, easeIn, easeOut, easeOutBack, easeOutElastic, easeInOut, ellipse, rrect, ink, chip, arrow, measure, burst, strokeText, cue, SC, santri, ayam, balon, bidik, besar, label, tunjuk, kartu, digital, koma, goyang, kamera, campur, kurva, stempelSilang, MOTOR } = U; const { sin, cos, PI, abs } = Math;
@@ -21,13 +21,13 @@ export function s4(g, t) {
       if (jalan) { if (mode === 'pusaran') B.semburPusar(g, x, my, 1220, t, { lebar: 92, k: 1, n: 12 }); else stream(g, x + (mode === 'sedotan' ? 6 : 0), my, 1190, mode === 'sedotan' ? 34 : 28, t, { k: mode === 'glug' ? B.kGlug(t, 0.36) : 1 }); }
       B.botolBesar(g, x + (jalan && mode === 'glug' ? sin(t * 44) * 3 : mode === 'pusaran' && jalan ? sin(t * 13) * 10 : 0), my - hop, s, { isi, t: t + i, mode: jalan ? mode : 'diam', per: 0.36, mol: 8, inti: st, tutup: t < tG - 0.05 ? '#F2383F' : null, straw: i === 2 ? B.jalurBengkok(590, 92, 32) : null, strawO: { arus: jalan ? 1 : 0, w: 24, titikR: 7 }, expr: t > tE ? (i === 2 ? 'senang' : i ? 'pusing' : 'tidur') : jalan ? ['sesak', 'pusing', 'senang'][i] : 'sombong' });
       if (i === 1 && t < tG) { g.save(); g.translate(x, 480); g.scale(0.62, 0.62); for (const z of [0, PI]) { const a1 = t * 6 + z; g.beginPath(); g.ellipse(0, 0, 150, 42, 0, a1 - 2.2, a1); g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = 32; g.stroke(); g.strokeStyle = '#FFD23F'; g.lineWidth = 18; g.stroke(); } g.restore(); }
-      g.restore(); chip(g, nama, x, 1254, { size: 44, bg: col, scale: k }); if (t > tG - 0.1) digital(g, x, 452 - hop, koma(Math.min(jam, akhir)), { size: 74, k: easeOutBack(ramp(t, tG, tG + 0.25)) * (1 + (t > tE ? 0.12 * vis(t, tE, tE + 0.5, 0.1, 0.3) : 0)), fg: t > tE ? col : '#fff' }); });
+      g.restore(); chip(g, nama, x, 1254, { size: 44, bg: col, scale: k }); if (t > tG - 0.1) digital(g, x, 464 - hop * 0.6, koma(Math.min(jam, akhir)), { size: 74, k: easeOutBack(ramp(t, tG, tG + 0.25)) * (1 + (t > tE ? 0.12 * vis(t, tE, tE + 0.5, 0.1, 0.3) : 0)), fg: t > tE ? col : '#fff' }); });
     besar(g, t, 'CHALLENGE!', 540, 300, 176, { t0: tC, t1: tM - 0.1, fill: '#FFE23F', rot: -0.03 }); besar(g, t, 'MANA PALING CEPAT?', 540, 262, 104, { t0: tM, t1: tG - 0.1, rot: -0.02 }); label(g, t, 'tulis tebakanmu di komentar!', 540, 372, { t0: tT, t1: tG - 0.1, size: 54, bg: '#FFE23F' });
     hit.forEach((q, i) => { const e = i < 2 ? hit[i + 1] : tG, k = easeOutBack(ramp(t, q, q + 0.2), 2.6) * (1 - ramp(t, e - 0.1, e)); if (k > 0.02) { burst(g, 540, 700, 250 * k, { points: 18, fill: ['#FF8FC4', '#7FE3FF', '#FFE23F'][i], rot: t }); strokeText(g, String(3 - i), 540, 712, { size: 380 * k, lw: 44 }); } });
     besar(g, t, 'MULAI!', 540, 270, 200, { t0: tG, t1: tS - 0.15, fill: '#8DF5B6', rot: -0.04 }); if (t > tS) L.confetti(g, t, tS, 120, { cx: 800, cy: 900 }); besar(g, t, 'SEDOTAN JUARA!', 540, 270, 130, { t0: tS, fill: '#FFE23F', rot: -0.03 });
     if (t > tS) { const k = easeOutBack(ramp(t, tS + 0.1, tS + 0.4)); burst(g, 965, 690, 62 * k + 1, { points: 14, inner: 0.82, fill: '#FFC400', lw: 6 }); T.teks(g, '1', 965, 694, 64 * k + 1); }
     if (t < tb[0] + 0.1) { const k = 1 - ramp(t, tb[0] - 0.1, tb[0] + 0.1); g.save(); g.globalAlpha *= k; santri(g, t, { x: 420, y: 1310, s: 1.7, pose: 'cheer', expr: 'excited', talk: true, hop: abs(sin(t * 7)) * 18 }); ayam(g, t, { x: 780, y: 1310, s: 2, flip: true, eye: 'happy', wings: 0.7, hop: abs(sin(t * 7 + 1)) * 22 }); g.restore(); }
-    if (t > tG) sumber(g, t); label(g, t, 'video dipercepat', 540, 1530, { t0: tG + 0.2, size: 32, bg: '#fff' }); g.restore(); });
+    label(g, t, 'waktu: u_learn.academy · dipercepat', 540, 357, { t0: tS + 0.15, size: 30, bg: '#fff' }); g.restore(); });
 }
 /** Interpolasi linear bertahap (untuk jam balapan). */
 const kurva2 = (t, keys) => { if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) return lerp(keys[i - 1][1], keys[i][1], ramp(t, keys[i - 1][0], keys[i][0])); return keys[keys.length - 1][1]; };

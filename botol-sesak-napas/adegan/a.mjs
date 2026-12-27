@@ -152,4 +152,3 @@ export function s3(g, t) {
     label(g, t, 'gambar dilebihkan biar kelihatan', 770, 930, { t0: tR + 0.2, t1: tA - 0.1, size: 30, bg: '#fff' });
     santri(g, t, { x: 880, y: 1328, s: 0.7, pose: glug ? 'shrug' : t > tS && t < tZ ? 'shock' : t > tK && t < tT ? 'cheer' : 'pointL', expr: t > tS && t < tZ ? 'surprised' : 'happy', talk: true }); });
 }
-export function sumber(g, t) { g.save(); g.globalAlpha *= 0.95; strokeText(g, 'waktu percobaan: u_learn.academy', 540, 1590, { size: 32, lw: 8, shadow: false }); g.restore(); }

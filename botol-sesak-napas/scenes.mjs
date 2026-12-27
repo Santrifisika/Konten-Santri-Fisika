@@ -13,7 +13,7 @@ export function drawFrame(g, t) {
   if (t < 0.85) S.sampul(g, t); else if (S[sc.id]) { g.save(); S[sc.id](g, t); g.restore(); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
   // strip bawah: santri kecil mendorong motornya menuju masjid, lalu naik motor setelah berhasil
-  if (t >= 0.85 && !TANPA_STRIP.has(sc.id)) stripJalan(g, t, t / U.SC.s12.start, (g2, x, y) => { if (t < U.cue('s0', 'mogok') || t > tHidup) T.naik(g2, t, { x, y, s: 0.33, jalan: t * 400, hop: Math.abs(Math.sin(t * 12)) * 3, expr: 'excited' }); else T.dorong(g2, t, { x: x + 40, y, s: 0.33, off: t * 120, ayam: true }); });
+  if (t >= 0.85 && !TANPA_STRIP.has(sc.id)) stripJalan(g, t, t / U.SC.s12.start, (g2, x, y, k) => { if (t < U.cue('s0', 'mogok') || t > tHidup) T.naik(g2, t, { x, y, s: 0.33 * k, jalan: t * 400, hop: Math.abs(Math.sin(t * 12)) * 3, expr: 'excited' }); else T.dorong(g2, t, { x: x + 40, y, s: 0.33 * k, off: t * 120, ayam: true }); });
   if (t >= 0.85 && sc.id !== 's13') U.handle(g, 0.95);
   if (!(sc.id === 's12' && t > U.cue('s12', 'Barangsiapa') - 0.2) && t > 0.9) U.subtitle(g, t);
   U.TL.scenes.slice(1).forEach((s, i) => U.letus(g, t, s.start, i));

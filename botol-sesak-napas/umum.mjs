@@ -104,9 +104,9 @@ const words = []; {
   }
 }
 const chunks = buildChunks(words, { maxWords: 3, maxWidth: 880, size: 74 });
-export const Y_SUB = 1440;
+export const Y_SUB = 1428;
 export function subtitle(g, t) { drawSubtitles(g, chunks, t, { y: Y_SUB, size: 74 }); }
-export function handle(g, a = 1) { g.save(); g.globalAlpha *= a; strokeText(g, '@santrifisika', 540, 1352, { size: 32, lw: 8, shadow: false }); g.restore(); }
+export function handle(g, a = 1) { g.save(); g.globalAlpha *= a; strokeText(g, '@santrifisika', 540, 1345, { size: 32, lw: 8, shadow: false }); g.restore(); }
 export * from '../template/lib/core.mjs';
 /** Panah: awal kemunculannya (kepala masih gepeng) dilewati. */
 export const arrow = (g, x1, y1, x2, y2, o = {}) => { if ((o.prog ?? 1) > 0.15) K.arrow(g, x1, y1, x2, y2, o); };
