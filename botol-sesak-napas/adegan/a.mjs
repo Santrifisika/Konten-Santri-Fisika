@@ -18,7 +18,7 @@ export function sampul(g, t, { still = false } = {}) {
   // botol tersendat mengguyur kepala santri
   const bx = 878, gy = still ? 0 : sin(t * 46) * 4; stream(g, bx, 1062, 1246, 24, q * 1.3, { k: B.kGlug(q), colors: AIR }); B.botolBesar(g, bx + gy, 1062, 0.56, { isi: 0.62, t: q + 0.2, mode: 'glug', mol: 8, expr: 'sesak' });
   santri(g, q, { x: bx, y: 1638, s: 1.0, pose: 'shock', expr: 'surprised', mouth: 0.6 });
-  bingkaiFoto(g, 378, 1130, 596, 0.03 * -1); chip(g, 'KITA pas tahu:', 300, 748, { size: 58, bg: '#fff', rot: -0.05, padX: 26, lw: 7 });
+  bingkaiFoto(g, 378, 1130, 596, 0.03 * -1); chip(g, 'KITA pas tahu:', 300, 748, { size: 58, bg: '#fff', rot: -0.05, padX: 26, lw: 7 }); prikitiew(g, q, -9, { x: 397, y: 1432, size: 132, not: false, diam: still });
   chip(g, 'PANTAS BOTOL SESAK NAPAS!', 540, 1604, { size: 68, bg: '#F2383F', fg: '#fff', rot: -0.02, padX: 34, lw: 8 });
 }
 
@@ -75,10 +75,10 @@ function reaksi(g, t, t0) {
   besar(g, t, 'KITA SEMUA:', 540, 300, 150, { t0: t0 + 0.05, fill: '#FFE23F', rot: -0.03 }); label(g, t, 'udara 10 ton di atas 1 m²?!', 540, 1290, { t0: t0 + 0.25, size: 50, bg: '#fff', rot: 0.015 }); prikitiew(g, t, t0 + 0.1);
 }
 /** Tulisan "PRIKITIEW!" muncul per suku kata mengikuti suaranya (audio/vo_prikitiew.mp3), lalu bergoyang. */
-function prikitiew(g, t, t0) {
-  U.musik(g, t, 130, 1010, 3); U.musik(g, t, 950, 1010, 3); const Z = 176, suku = [['PRI', 0.05, '#7FE3FF'], ['KI', 0.23, '#8DF5B6'], ['TIEW!', 0.55, '#FFE23F']];
-  const lebar = suku.map(q => textW(g, q[0], Z) + 14); let x = 540 - lebar.reduce((a, b) => a + b, 0) / 2;
-  suku.forEach(([teks, d, warna], i) => { const k = easeOutBack(ramp(t, t0 + d, t0 + d + 0.18), 2.6); if (k > 0.02) { g.save(); g.translate(x + lebar[i] / 2, 1130 + 10 * sin(t * 13 - i * 1.6)); g.rotate(-0.04 + 0.05 * sin(t * 11 + i * 2)); g.scale(k, k); strokeText(g, teks, 0, 0, { size: Z, fill: warna }); g.restore(); } x += lebar[i]; });
+function prikitiew(g, t, t0, { x = 540, y = 1130, size = 176, not = true, diam = false } = {}) {
+  if (not) { U.musik(g, t, x - 410, y - 120, 3); U.musik(g, t, x + 410, y - 120, 3); } const suku = [['PRI', 0.05, '#7FE3FF'], ['KI', 0.23, '#8DF5B6'], ['TIEW!', 0.55, '#FFE23F']], sela = size * 0.08;
+  const lebar = suku.map(q => textW(g, q[0], size) + sela); let kiri = x - lebar.reduce((a, b) => a + b, 0) / 2; const f = diam ? 0.4 : t;
+  suku.forEach(([teks, d, warna], i) => { const k = easeOutBack(ramp(t, t0 + d, t0 + d + 0.18), 2.6); if (k > 0.02) { g.save(); g.translate(kiri + lebar[i] / 2, y + size * 0.057 * sin(f * 13 - i * 1.6)); g.rotate(-0.04 + 0.05 * sin(f * 11 + i * 2)); g.scale(k, k); strokeText(g, teks, 0, 0, { size, fill: warna }); g.restore(); } kiri += lebar[i]; });
 }
 /** Langit setinggi 100 km dengan skala lurus (px per km), dilihat kamera yang naik sejauh cam piksel. */
 const KM = 46, TANAH = 1210;
