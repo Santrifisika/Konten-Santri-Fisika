@@ -1,5 +1,6 @@
 // Grafis layar: subtitle kata per kata, header langkah, kartu rumus, stempel, gelembung, watermark.
 import { loadImage } from '@napi-rs/canvas';
+export { loadImage };
 import path from 'path';
 import { INK, W, ASSETS, rrect, ellipse, ink, clamp, lerp, ramp, easeOutBack, easeOut, smooth, font, textW, strokeText, chip, burst } from './core.mjs';
 

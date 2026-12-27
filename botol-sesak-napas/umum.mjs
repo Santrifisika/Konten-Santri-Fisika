@@ -90,10 +90,11 @@ export function musik(g, t, x, y, n = 4, col = ['#F2545B', '#9B5DE5', '#2FC6A0']
 export function zzz(g, t, x, y, s = 1) { for (let i = 0; i < 3; i++) { const k = (t * 0.5 + i / 3) % 1; g.save(); g.globalAlpha *= Math.sin(k * Math.PI); strokeText(g, 'Z', x + k * 46 * s + Math.sin(k * 6) * 8, y - k * 90 * s, { size: (26 + k * 28) * s, fill: '#fff', lw: 9 * s }); g.restore(); } }
 
 // ---------- subtitle ----------
-const GANTI = [ // [adegan, urutan kata, pengganti]
-  ['s0', 'Lima belas detik,', '15 detik,'], ['s1', 'mendorong satu.', 'mendorong 1.'], ['s1', 'mendorong seratus.', 'mendorong 100.'], ['s2', 'seratus.', '100.'], ['s2', 'seratus,', '100,'], ['s2', 'Seratus.', '100.'], ['s2', 'dua.', '2.'], ['s2', 'dua?', '2?'],
-  ['s2', 'sembilan puluh delapan.', '98.'], ['s4', 'Empat koma enam detik.', '4,6 detik.'], ['s4', 'delapan detik.', '8 detik.'], ['s4', 'Lima belas detik.', '15 detik.'], ['s6', 'seratus.', '100.'], ['s6', 'dua meter per detik.', '2 meter per detik.']];
-const KUNCI = new Set('mogok selamat pangkat dorong bensin dibalik glug sandalmu sesak napas udara jatuh kartu telak tekanan semen gepeng luar dalam berat menang keluar merenggang melemah seri berhenti gelembung pulih kunci kuncinya kuat challenge diputar sedotan tebak tiga dua satu mulai juara angkot menikung terlempar bolong muncrat pintu gravitasi ngocor kelereng persis luber merendam terendam ayam nozel lubang mengisap tertutup tertarik klik jangan beracun pencet lepas bernapas buang tarik mengembang didorong ditarik naik masuk pulang motor modal kaleng jalan lancar allah air follow santri fisika pencipta'.split(' '));
+const GANTI = [ // [adegan, urutan kata, pengganti]; yang lebih panjang didahulukan
+  ['s0', 'Lima belas detik,', '15 detik,'], ['s2', 'satu meter persegi.', '1 meter persegi.'], ['s2', 'seratus kilometer!', '100 kilometer!'], ['s2', 'sepuluh ton!', '10 ton!'], ['s2', 'seratus kilopascal.', '100 kilopascal.'], ['s2', 'seratus.', '100.'], ['s2', 'sepuluh senti,', '10 senti,'], ['s2', 'satu.', '1.'], ['s2', 'Satu lawan seratus,', '1 lawan 100,'],
+  ['s3', 'seratus juga.', '100 juga.'], ['s3', 'dua puluh senti:', '20 senti:'], ['s3', 'seratus dua lawan seratus.', '102 lawan 100.'], ['s3', 'seratus.', '100.'], ['s3', 'dua.', '2.'], ['s3', 'dua,', '2,'], ['s3', 'sembilan puluh delapan.', '98.'],
+  ['s4', 'Empat koma enam detik.', '4,6 detik.'], ['s4', 'delapan detik.', '8 detik.'], ['s4', 'lima belas detik.', '15 detik.'], ['s6', 'seratus dua lawan seratus.', '102 lawan 100.'], ['s6', 'seratus.', '100.'], ['s6', 'dua,', '2,'], ['s7', 'sembilan puluh tujuh.', '97.'], ['s7', 'seratus,', '100,']];
+const KUNCI = new Set('mogok selamat pangkat dorong bensin dibalik glug sandalmu sesak napas udara jatuh kartu ton kilometer kilopascal segala bawah atas berat kuat keluar merenggang turun berhenti gelembung pulih challenge diputar sedotan tiga dua satu mulai juara angkot menikung terlempar bolong muncrat ngocor tetap jangan beracun dipencet pencet lepas mengembang terdorong naik modal jalan lancar allah air follow santri fisika pencipta'.split(' '));
 const kn = (w) => w.toLowerCase().replace(/[^a-z0-9√]/g, '');
 const words = []; {
   for (let i = 0; i < TL.words.length;) {
@@ -107,6 +108,8 @@ export const Y_SUB = 1440;
 export function subtitle(g, t) { drawSubtitles(g, chunks, t, { y: Y_SUB, size: 74 }); }
 export function handle(g, a = 1) { g.save(); g.globalAlpha *= a; strokeText(g, '@santrifisika', 540, 1352, { size: 32, lw: 8, shadow: false }); g.restore(); }
 export * from '../template/lib/core.mjs';
+/** Panah: awal kemunculannya (kepala masih gepeng) dilewati. */
+export const arrow = (g, x1, y1, x2, y2, o = {}) => { if ((o.prog ?? 1) > 0.15) K.arrow(g, x1, y1, x2, y2, o); };
 
 /** Palet motor. */
 export const MOTOR = { merah: { warna: '#FF5A5F', gelap: '#D13B45', terang: '#FF9A9A' }, biru: { warna: '#38B6F1', gelap: '#1B86DB', terang: '#A5ECFF' } };
