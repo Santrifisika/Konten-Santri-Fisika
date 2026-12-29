@@ -1,4 +1,4 @@
-// Render video: node render.mjs still <out.png> <t...> | lembar <out.png> <kolom> <t...> | sampul <out.png> | part <i> <n> | all [n] | waktu (tulis build/waktu.json untuk mix.py)
+// Render video: node render.mjs still <out.png> <t...> | lembar <out.png> <kolom> <t...> | sampul <out.png> | skema <folder> | part <i> <n> | all [n] | waktu (tulis build/waktu.json untuk mix.py)
 
 import { spawn, execFileSync } from 'child_process';
 import fs from 'fs';
@@ -6,6 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createCanvas, W, H, FPS } from '../template/lib/core.mjs';
 import { init, drawFrame, thumbnail, T_END } from './scenes.mjs';
+import { SAMPUL, merek } from './umum.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const BUILD = path.join(here, 'build');
@@ -16,13 +17,15 @@ const [, , mode, ...args] = process.argv;
 await init();
 const canvas = createCanvas(W, H);
 const g = canvas.getContext('2d');
-const frameT = (i) => i / FPS;
+const frameT = (i) => i / FPS - SAMPUL; // waktu cerita; nilai minus = sampul
 
-if (mode === 'waktu') { const { w } = await import('./gerakan.mjs'); fs.writeFileSync(path.join(BUILD, 'waktu.json'), JSON.stringify(w));
+if (mode === 'waktu') { const { w } = await import('./gerakan.mjs'); fs.writeFileSync(path.join(BUILD, 'waktu.json'), JSON.stringify({ ...w, sampul: SAMPUL }));
 } else if (mode === 'lembar') { // lembar kontak: node render.mjs lembar out.png kolom t1 t2 ...
   const [out, col, ...ts] = args; const n = +col, sw = 432, sh = 768; const cc = createCanvas(sw * n, sh * Math.ceil(ts.length / n)); const x = cc.getContext('2d');
   ts.forEach((v, i) => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; drawFrame(g, +v); x.drawImage(canvas, (i % n) * sw, Math.floor(i / n) * sh, sw, sh); x.fillStyle = '#000'; x.font = '26px sans-serif'; x.fillText(v, (i % n) * sw + 8, Math.floor(i / n) * sh + 28); });
   fs.writeFileSync(out, cc.encodeSync('png'));
+} else if (mode === 'skema') { // gambar skema utuh tanpa subtitle dan bilah durasi
+  const { w } = await import('./gerakan.mjs'); for (const [n, t] of [['inframerah', w.m1b - 0.5], ['arduino-nano', w.m2b - 0.5]]) { g.setTransform(1, 0, 0, 1, 0, 0); drawFrame(g, t, { bersih: true }); merek(g); fs.writeFileSync(path.join(args[0], `skema-${n}.png`), canvas.encodeSync('png')); }
 } else if (mode === 'sampul') { thumbnail(g); fs.writeFileSync(args[0], canvas.encodeSync('png'));
 } else if (mode === 'still') {
   const [out, ...ts] = args;

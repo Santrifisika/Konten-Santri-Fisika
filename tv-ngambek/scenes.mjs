@@ -2,8 +2,8 @@
 import { W, H, FPS, clamp, lerp, ramp, smooth, easeOut, easeInOut, easeOutBack, easeOutElastic, rrect, ellipse, font, textW, createCanvas, vis } from '../template/lib/core.mjs';
 import { loadBrand, getLogo } from '../template/lib/overlays.mjs'; import { gambarTokoh, kepala, tangan, KAK, UCUP, TINTA } from '../template/lib/tokoh.mjs'; import { gambarTV } from '../template/lib/televisi.mjs';
 import { kabel, pil, ukur, cincin, pendar, garis, WARNA } from '../template/lib/komponen.mjs'; import { irNyata, sonarNyata, nanoNyata } from '../template/lib/komponen_nyata.mjs'; import { rangkaian, mejaPraktik, NN } from './skema.mjs';
-import { siaran, bola } from './bola.mjs'; import * as M from './gerakan.mjs'; import { TOTAL, LANTAI, UBIN, latar, lantai, dekor, meja, bangku, bantal, foton, gema, asap, ledak, balon, subtitel, kawat, posKawat, merek, mulut, drawChicken, chickenBubble } from './umum.mjs';
-const { w, U, K, N, A1, A2, B1, TV, KL, UL, CAM } = M, PI = Math.PI, sin = Math.sin, cos = Math.cos; export const T_END = TOTAL;
+import { pegas } from '../template/lib/gerak.mjs'; import { siaran, bola } from './bola.mjs'; import * as M from './gerakan.mjs'; import { TOTAL, LANTAI, UBIN, latar, lantai, dekor, meja, bangku, bantal, foton, gema, asap, ledak, balon, subtitel, durasi, posDurasi, tvMini, SAMPUL, merek, mulut, drawChicken, chickenBubble } from './umum.mjs';
+const { w, U, K, N, A1, A2, B1, TV, KL, UL, CAM } = M, PI = Math.PI, sin = Math.sin, cos = Math.cos; export const T_END = TOTAL + SAMPUL;
 export async function init() { await loadBrand(); }
 const US = 1.3, KS = 1.12, pop = (t, a, d = 0.34) => easeOutBack(ramp(t, a, a + d), 2), ada = (t, a, b, m = 0.3, e = 0.18) => (t < a || t > b + e ? 0 : Math.max(0, easeOutBack(ramp(t, a, a + m), 1.9) * (1 - smooth(ramp(t, b, b + e))))), antara = (t, a, b) => t >= a && t < b;
 const SA = { kacamata: false, jenggot: false, saku: false, jam: false }, GA1 = { ...SA, baju: '#12B76A', bajuG: '#0A8A4E', bajuT: '#63E3A4', manset: '#CFFAE2', sarung: ['#2B4FA3', '#1D387A', '#6F97E8', '#CFE0FF'], peci: ['#F3F6FB', '#FFFFFF', '#FFD98F', '#FF9F1C'] }, GA2 = { ...SA, baju: '#FF8A3D', bajuG: '#D9621A', bajuT: '#FFB985', manset: '#FFE3CC', sarung: ['#1F6F5C', '#124B3E', '#5CC2A6', '#D9FFF2'], kulit: { dasar: '#E0A878', gelap: '#C2824F', terang: '#F0C49A', garis: '#8A4F2A' } }, GB1 = { baju: '#FF6F9C', bajuG: '#DB4477', bajuT: '#FFA9C6', celana: ['#7A5AF8', '#5A3CD0'], rambut: '#23202B', kulit: { dasar: '#E9B586', gelap: '#CB8E5C', terang: '#F6D0A8', garis: '#925630' } };
@@ -25,7 +25,7 @@ function gambarLayar(g, t) { return gambarTV(g, TV.di(t), { x: 262, y: 425, isiL
 
 // ---------- ayam ----------
 const J2 = w.ayam - 0.18; function ayamDunia(g, t, c) {
-  if (t < J2 || t > w.ucup - 0.05) return null; const [kx, ky] = posKawat(J2), awal = [(kx - W / 2) / c.z + c.x, (ky - H / 2) / c.z + c.y]; let x, y = LANTAI, o = { s: 0.92, t, flip: true, eye: 'open' };
+  if (t < J2 || t > w.ucup - 0.05) return null; const awal = [c.x + 30 / c.z, c.y - (H / 2 + 60) / c.z]; /* jatuh dari atas layar */ let x, y = LANTAI, o = { s: 0.92, t, flip: true, eye: 'open' };
   if (t < w.ayam + 0.3) { const p = ramp(t, J2, w.ayam + 0.28); x = lerp(awal[0], 705, p); y = lerp(awal[1], LANTAI, p * p) - sin(p * PI) * 60; o = { ...o, wings: 1, eye: 'wide', beakOpen: 1, feathers: 0.01 + p * 0.5, s: lerp(0.58, 0.92, p) }; }
   else if (t < w.sabar - 0.2) { const p = ramp(t, w.ayam + 0.3, w.klik2 - 0.02), j = p < 1; x = lerp(705, 545, p); o.hop = j ? Math.abs(sin(t * 16)) * 9 : 0; o.headTilt = j ? sin(t * 16) * 12 : t > w.klik2 + 0.5 ? 14 : 0; if (!j) { o.eye = t < w.klik2 + 1 ? 'wide' : 'open'; o.flip = t < w.klik2 + 0.55 || t > w.asrama + 0.2; o.squash = 1.2 * (1 - ramp(t, w.klik2, w.klik2 + 0.2)); } }
   else { const p = ramp(t, w.ayam2 - 0.2, w.lolos + 0.55); x = lerp(500, 985, p); o.flip = false; o.hop = Math.abs(sin(t * 14)) * 9; o.headTilt = sin(t * 14) * 12; if (p >= 1) return null; }
@@ -111,7 +111,6 @@ function dalamTV(g, t) {
   // bingkai TV dari dalam + kilap kaca
   g.save(); g.globalAlpha = 1 - kel; g.beginPath(); g.moveTo(170, 0); g.lineTo(380, 0); g.lineTo(-60, H); g.lineTo(-270, H); g.closePath(); g.fillStyle = 'rgba(255,255,255,0.16)'; g.fill(); g.beginPath(); g.rect(0, 0, W, H); const r = 90, a = 30; g.moveTo(a + r, a); g.lineTo(W - a - r, a); g.quadraticCurveTo(W - a, a, W - a, a + r); g.lineTo(W - a, H - a - r); g.quadraticCurveTo(W - a, H - a, W - a - r, H - a); g.lineTo(a + r, H - a); g.quadraticCurveTo(a, H - a, a, H - a - r); g.lineTo(a, a + r); g.quadraticCurveTo(a, a, a + r, a); g.closePath(); g.fillStyle = '#2A3150'; g.fill('evenodd'); g.restore();
 }
-function judul(g, t, a, b) { const k1 = easeOutBack(ramp(t, a, a + 0.32), 1.6) * (1 - smooth(ramp(t, b, b + 0.16))); if (k1 <= 0.01) return; pil(g, 'TV ini bisa…', 372, 268, { ukuran: 66, k: k1, rot: -0.05, bg: '#fff' }); const k2 = easeOutBack(ramp(t, a + 0.16, a + 0.5), 2.2) * (1 - smooth(ramp(t, b, b + 0.16))); if (k2 > 0.01) pil(g, 'NGAMBEK!', 560, 452, { ukuran: 138, k: k2 * (1 + 0.02 * sin(t * 12)), rot: -0.03 + 0.012 * sin(t * 15) }); }
 
 // ---------- kartu "5 detik kemudian" ----------
 function sinar(g, x, y, t, c1, c2, n = 14) { g.fillStyle = c1; g.fillRect(0, 0, W, H); g.fillStyle = c2; for (let i = 0; i < n; i++) { const a = i * 2 * PI / n + t * 0.35; g.beginPath(); g.moveTo(x, y); g.lineTo(x + cos(a) * 2600, y + sin(a) * 2600); g.lineTo(x + cos(a + PI / n) * 2600, y + sin(a + PI / n) * 2600); g.closePath(); g.fill(); } }
@@ -159,7 +158,7 @@ function penutup(g, t) {
   const a = w.outro, m = easeOut(ramp(t, a - 0.12, a + 0.25)); if (m <= 0) return; g.save(); g.beginPath(); g.ellipse(540, 860, 1500 * m, 1500 * m, 0, 0, PI * 2); g.clip(); sinar(g, 540, 560, t, '#7FE3EA', '#A5F0EE', 16); pendar(g, 540, 560, 620, '#FFFFFF', 0.85);
   const L = getLogo(), s = easeOutElastic(ramp(t, a + 0.05, a + 0.95)); g.save(); g.translate(540, 478); g.scale(s, s); ellipse(g, 0, 10, 232, 232); g.fillStyle = 'rgba(18,60,90,0.16)'; g.fill(); ellipse(g, 0, 0, 226, 226); g.fillStyle = '#fff'; g.fill(); garis(g, 14, '#FFD60A'); garis(g, 4); g.drawImage(L, -224, -224, 448, 448); g.restore(); pil(g, '@santrifisika', 540, 762, { ukuran: 72, k: pop(t, a + 0.25, 0.35), bg: '#fff' });
   const te = a + 1.75, tekan = sin(clamp((t - te) / 0.24) * PI), sudah = t > te + 0.12, kb = pop(t, a + 0.42, 0.35); g.save(); g.translate(540, 992 + tekan * 8); g.scale(kb * (1 - tekan * 0.05), kb * (1 - tekan * 0.05)); rrect(g, -196, -48 + 10, 392, 100, 50); g.fillStyle = 'rgba(18,60,90,0.25)'; g.fill(); rrect(g, -196, -52, 392, 104, 52); g.fillStyle = sudah ? '#12B76A' : '#FF3B47'; g.fill(); garis(g, 7, '#fff'); g.font = font(56); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(sudah ? '✓ MENGIKUTI' : '+ FOLLOW', 0, 4); g.restore();
-  const y = gambarTokoh; y(g, KAK, KL.di(t, mK(t)), { s: 1.3 }); y(g, UCUP, UL.di(t), { s: 1.6 }); if (t > a + 0.75) { const p = ramp(t, a + 0.75, a + 1.3), yy = lerp(180, 942, p * p) - sin(p * PI) * 60; drawChicken(g, { x: 640, y: yy, s: 0.78, t, flip: true, wings: p < 1 ? 1 : 0, eye: sudah ? 'happy' : 'open', peck: p >= 1 ? sin(clamp((t - te + 0.14) / 0.32) * PI) : 0, squash: p >= 1 ? 1 - ramp(t, a + 1.3, a + 1.5) : 0, hop: sudah ? Math.abs(sin((t - te) * 8)) * 16 * (1 - ramp(t, te + 0.5, te + 1.2)) : 0 }); }
+  const y = gambarTokoh; y(g, KAK, KL.di(t, mK(t)), { s: 1.3 }); y(g, UCUP, UL.di(t), { s: 1.6 }); if (t > a + 0.75) { /* TV mini lompat dari bilah durasi, lalu menekan tombol */ const p = ramp(t, a + 0.75, a + 1.35), [bx, by] = posDurasi(a + 0.75), e = easeInOut(p), h = ramp(t, te - 0.3, te), lompat = sin(h * PI) * 46 + (sudah ? Math.abs(sin((t - te) * 8)) * 14 * (1 - ramp(t, te + 0.5, te + 1.2)) : 0); tvMini(g, lerp(bx, 650, e), lerp(by, 944, e) - sin(p * PI) * 330 - lompat + tekan * 8, lerp(1, 1.08, e), t, { jalan: 0, senang: sudah ? 1 : 0, tekan: Math.max(p >= 1 ? 1 - ramp(t, a + 1.35, a + 1.5) : 0, tekan), rot: p < 1 ? -e * PI * 2 : 0 }); }
   if (sudah) for (let i = 0; i < 34; i++) { const p = clamp((t - te - 0.12) / 1.5), q = i * 2.399, v = 300 + (i * 97) % 420, x = 540 + cos(q) * v * easeOut(p), yy = 960 + sin(q) * v * easeOut(p) + p * p * 420; if (p >= 1) break; g.save(); g.globalAlpha *= 1 - p * p; g.translate(x, yy); g.rotate(q + t * 6); g.fillStyle = ['#FFD60A', '#FF3B6B', '#2F80ED', '#12B76A', '#FF9F1C'][i % 5]; rrect(g, -13, -8, 26, 16, 4); g.fill(); garis(g, 3); g.restore(); } g.restore();
 }
 
@@ -172,15 +171,22 @@ function isi(g, t) {
   if (t >= w.s6 - 0.02 && t <= w.s6 + 0.5) lingkar(g, t, w.s6, 0.48, 540, 1000, () => langit(g, t)); if (t >= w.s7 - 0.3 && t < w.s7 + 0.3) { /* kembali ke ruang */ const p = 1 - easeInOut(ramp(t, w.s7 - 0.24, w.s7 + 0.2)); if (p > 0) { g.save(); g.beginPath(); g.ellipse(540, 1000, 1500 * p, 1500 * p, 0, 0, PI * 2); g.clip(); langit(g, t); g.restore(); g.beginPath(); g.ellipse(540, 1000, 1500 * p, 1500 * p, 0, 0, PI * 2); garis(g, 26, '#fff'); } }
   penutup(g, t);
 }
+const marahMini = pegas([[-1, 0], [w.ngambek, 1], [w.r1 + 0.2, 0], [w.tvN, 1], [w.senyum, 0], [w.tahu, 1], [w.s4 - 0.1, 0], [w.klik2, 1], [w.sabar, 0]], TOTAL, { w: 22, z: 1 }); // TV mini ikut suasana TV di cerita
 const kb = createCanvas(W, H), kbg = kb.getContext('2d');
+let sampulKanvas; /** Sampul di awal video: diam sebentar, lalu kamera masuk ke layar TV. */
+function pembuka(g, t) {
+  if (!sampulKanvas) { sampulKanvas = createCanvas(W, H); thumbnail(sampulKanvas.getContext('2d')); } const p = ramp(t, -0.26, 0), z = 1 + p * p * p * 7; g.save(); g.translate(290, 800); g.scale(z, z); g.translate(-290, -800); g.drawImage(sampulKanvas, 0, 0); g.restore(); g.fillStyle = `rgba(255,255,255,${0.75 * p * p * p})`; g.fillRect(0, 0, W, H);
+}
 export function drawFrame(g, t, { bersih = false } = {}) {
+  if (t < 0) { pembuka(g, t); return; }
   // kabur gerak: beberapa sub-bingkai saat kamera melesat
   const c0 = CAM.di(t), c1 = CAM.di(t + 1 / FPS), laju = Math.hypot((c1.x - c0.x) * c0.z, (c1.y - c0.y) * c0.z) + Math.abs(c1.z / c0.z - 1) * 700, mulus = laju > 34 && laju < 900 && t > w.nol && t < w.outro && !antara(t, w.s6, w.s7) && !antara(t, w.m1a, w.m1b + 0.05) && !antara(t, w.m2a, w.m2b + 0.05), n = mulus && !CAM.p.some((q) => q > t - 1 / FPS && q <= t + 1 / FPS) ? Math.min(14, 3 + Math.floor(laju / 22)) : 1;
   if (n === 1) isi(g, t); else for (let i = 0; i < n; i++) { kbg.setTransform(1, 0, 0, 1, 0, 0); kbg.globalAlpha = 1; isi(kbg, t + i * 0.4 / FPS / n); g.save(); g.globalAlpha = 1 / (i + 1); g.drawImage(kb, 0, 0); g.restore(); }
-  if (bersih) return; kartuRumus(g, t); if (t < w.nol + 0.1) judul(g, t, 0.0, w.nol - 0.24); if (t > w.kartu0 - 0.1 && t < w.kartu1 + 0.3) kartuDetik(g, t);
+  if (bersih) return; kartuRumus(g, t); if (antara(t, 0.2, 1.05)) ledak(g, 800, 360, 'DUK!', t - 0.2, { ukuran: 120, rot: 0.1 }); if (t > w.kartu0 - 0.1 && t < w.kartu1 + 0.3) kartuDetik(g, t);
   let q = ada(t, w.besok - 0.02, w.ninja + 0.1, 0.25, 0.12); if (q) pil(g, 'BESOKNYA…', 540, 372, { ukuran: 78, k: q, rot: -0.04, bg: '#fff' });
   if (antara(t, w.ayat, w.hadis + 0.3)) kartuDalil(g, t, w.ayat, w.hadis - 0.05, ARAB1, 'AmiriQuran', '“Tidakkah dia mengetahui bahwa sesungguhnya Allah melihat (segala perbuatannya)?”', 'QS. Al-‘Alaq [96]: 14', 92); if (antara(t, w.hadis, w.s7 + 0.3)) kartuDalil(g, t, w.hadis, w.s7 - 0.2, ARAB2, 'Amiri', '“Sesungguhnya matamu punya hak atasmu.”', 'HR. Bukhari no. 1975', 96);
-  if (t < w.outro + 0.1) { merek(g, t < w.nol ? 0 : 1); kawat(g, t, { pergi: antara(t, J2, w.ucup - 0.1), a: t < w.nol ? ramp(t, w.nol - 0.1, w.nol) : 1 - Math.max(ramp(t, w.m1a, w.m1a + 0.3) * ramp(t, w.m1b, w.m1b - 0.3), ramp(t, w.m2a, w.m2a + 0.3) * ramp(t, w.m2b, w.m2b - 0.3)) }); } subtitel(g, t, { alas: antara(t, w.m1a + 0.2, w.m1b - 0.2) || antara(t, w.m2a + 0.2, w.m2b - 0.2) });
+  if (t < w.outro + 0.1) { merek(g, t < w.nol ? 0 : 1); }
+  durasi(g, t, { marah: marahMini(t), pergi: t > w.outro + 0.75 }); subtitel(g, t, { alas: antara(t, w.m1a + 0.2, w.m1b - 0.2) || antara(t, w.m2a + 0.2, w.m2b - 0.2) });
 }
 /** Sampul 9:16. */
 export function thumbnail(g) {

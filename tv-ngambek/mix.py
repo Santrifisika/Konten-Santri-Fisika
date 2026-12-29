@@ -63,14 +63,15 @@ act = np.convolve(np.abs(vo) + np.abs(uc), np.ones(2400)/2400, "same") > .016; o
 raw = load("musik"); mus = np.zeros((N, 2), np.float32); f = int(.03*SR)
 def sambung(t0, t1, src):
     a, b = int(t0*SR), min(N, int(t1*SR)); x = raw[int(src*SR): int(src*SR) + b - a].copy(); x = np.pad(x, ((0, b - a - len(x)), (0, 0))); x[:f] *= np.linspace(0, 1, f)[:, None]; x[-f:] *= np.linspace(1, 0, f)[:, None]; mus[a:b] += x
-sambung(0, 13.0, 0); sambung(13.0, 69.0, 16.0); sambung(69.0, w["outro"], 40.0); sambung(w["outro"], DUR, 20.0)
+PRA = w["sampul"]; T0 = round((w["ngambek"] + PRA) * 2) / 2 - PRA  # potongan jatuh tepat di ketukan
+sambung(0, T0, PRA); sambung(T0, T0 + 56, 16.0); sambung(T0 + 56, w["outro"], 40.0); sambung(w["outro"], DUR, 20.0)
 duck = np.zeros(N, np.float32); d = 0.
 for i in range(0, N, 48): tg = float(act[i]); d += (tg - d) * min(1, (1/.08 if tg > d else 1/.45) * 48/SR); duck[i:i+48] = d
 t = np.arange(N) / SR
 def jendela(a, b, m=.05, k=.25): return np.clip((t - a)/m, 0, 1) * np.clip((b - t)/k + 1, 0, 1) * (t < b + k)
 tenang = np.clip((t - w["s6"])/1.2, 0, 1) * np.clip((w["s7"] + .4 - t)/.8, 0, 1)
 bisu = np.maximum.reduce([jendela(w["klik"], w["klik"] + .35, .02), jendela(w["belum"] - .06, w["besok"] - .12, .02), jendela(w["klik2"], w["asrama"] - .1, .01), jendela(w["limaS"] - .02, w["kan"] - .1, .05, .5)])
-g = db(-9.0 - 7.5*duck - 4.5*tenang) * (1 - .97*bisu) * np.clip(t/.1, 0, 1) * np.clip((DUR - t)/.9, 0, 1); out += mus * g[:, None].astype(np.float32)
+g = db(-9.0 - 7.5*duck - 4.5*tenang) * (1 - .97*bisu) * np.clip((DUR - t)/.9, 0, 1); out += mus * g[:, None].astype(np.float32)
 dasar = out.copy()  # setelah ini semuanya efek
 
 S = {k: load(f"sfx_{k}") for k in ("hmph", "stadion", "yaaah", "plop", "petok", "sorak")}; S["petok"] = trim(S["petok"]); S["plop"] = potong(S["plop"], .42); S["hmph"] = potong(trim(S["hmph"], .15), .5); S["yaaah"] = trim(S["yaaah"], .08); W1, W2, W3 = whoosh(.42, .15, True, 3), whoosh(.4, .13, False, 7), whoosh(.6, .16, True, 11)
@@ -86,7 +87,7 @@ place(W2, w["kartu1"] - .1); place(geser(.24, .26, 5), w["maju"]); place(thud(.2
 place(geser(.52, .24, 8), w["ya"] + .02); place(ding(.13, 1.2), w["ajari"]); place(W1, w["ajari"] - .1)
 place(jreng(), w["ngambek"] - .02); place(buzzer(.09), w["ngambek"] + .05); place(W2, w["led"] - .15)
 for i in range(9): place(chirp(2300, 1500, .09, .035), w["led"] + .15 + i*.26)
-place(pop(), w["led"]); place(pop(.2, 1300), w["lihat"] - .08); place(W1, w["ada"] - .12, -4)
+place(pop(), w["led"]); place(pop(.2, 1300), w["lihat"] - .08); place(W1, w["ada"] - .02, -9)
 for i in range(6): place(beep(1760, .05, .05), w["pantul"] - .5 + i*.26)
 place(ding(.11), w["foto"] - .25); place(W3, w["relai"] - .2); place(chirp(90, 210, w["klik"] - w["relai"], .2), w["relai"]); place(klik(1.5), w["klik"]); place(bug(.55), w["klik"]); place(padam(.22), w["putus"] - .1); place(pop(), w["putus"] - .02); place(W1, w["putus"] + .3); place(S["hmph"], w["tvN"] + .22, 4); place(thud(.4), w["tvN"] + .03); place(W2, w["tvN"] + .3, -3)
 place(geser(.52, .22, 9), w["mundur"] + .06); place(klik(.8), w["mundur"] + .5); place(nyala(), w["mundur"] + .56); place(ding(.08, 1.12), w["senyum"] + .05); place(W1, w["beres"] - .2); place(ding(.12, 1.33), w["beres"] + .05); place(gores(), w["belum"] - .12); place(jangkrik(.05), w["belum"] + .3)
@@ -157,6 +158,9 @@ for i in range(4): place(jantung(.42), w["pasangH"] + .15 + i*.98 - (.0 if i < 2
 place(gemerlap(.035, 6, 47, .6), w["ayat"]); place(gemerlap(.035, 6, 48, .6), w["hadis"])
 # s7 + penutup
 place(W2, w["s7"] - .25, -2); place(pop(), w["layar"] - .3); place(gemerlap(.06, 12, 53, 1.2), w["sang"]); place(W3, w["outro"] - .2); place(bug(.5), w["outro"] + .06); place(ding(.15, 1.2), w["outro"] + .1); place(pop(.28, 900), w["outro"] + .27); place(pop(.3, 1100), w["outro"] + .43); place(thud(.3), w["outro"] + 1.3)
-te = w["outro"] + 1.75; place(klik(1.0), te + .08); place(ding(.2, 1.33), te + .14); place(S["petok"], te + .3, 3); place(potong(sr, 1.1, .5), te + .1, -8)
+te = w["outro"] + 1.75; place(chirp(420, 1100, .4, .09), w["outro"] + .78); place(klik(1.0), te + .08); place(ding(.2, 1.33), te + .14); place(chirp(700, 1400, .12, .1), te + .3); place(chirp(900, 1800, .14, .1), te + .44); place(potong(sr, 1.1, .5), te + .1, -8)
 efek = (out - dasar) * db(-8.5 * duck)[:, None]; out = dasar + .6 * np.tanh(efek / .6); out[-int(.12*SR):] *= np.linspace(1, 0, int(.12*SR))[:, None]
-out.astype(np.float32).tofile(f"{B}/mix.f32"); st(vo + uc).tofile(f"{B}/vokal.f32"); print("mix", DUR, "puncak", round(float(np.abs(out).max()), 3))
+# sampul di depan: musik langsung jalan, lalu "wus" masuk ke layar TV
+np_ = int(PRA*SR); pra = raw[:np_] * db(-9.0) * np.clip(np.arange(np_)/SR/.03, 0, 1)[:, None]; m2 = int(.03*SR)
+for sig, t0 in ((ding(.12, 1.2), .02), (jreng((262, 330, 392, 523), .1), .02), (whoosh(.42, .2, True, 71), .4)): i = int(t0*SR); s = sig[:np_ - i]; pra[i:i+len(s)] += s; sisa = sig[np_ - i:]; out[:len(sisa)] += sisa
+out = np.concatenate([pra.astype(np.float32), out.astype(np.float32)]); out.tofile(f"{B}/mix.f32"); np.concatenate([np.zeros((np_, 2), np.float32), st(vo + uc)]).tofile(f"{B}/vokal.f32"); print("mix", len(out)/SR, "puncak", round(float(np.abs(out).max()), 3))

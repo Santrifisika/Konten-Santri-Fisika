@@ -3,11 +3,11 @@ Keluaran di build/: vo.f32 (narator), ucup.f32, timeline.json (adegan + kata), m
 import json, re, subprocess, sys
 import numpy as np
 SR = 48000; HERE = sys.path[0]; HOP = 240
-TEMPO = {"a": 1.225, "b": 1.225, "c": 1.16, "d": 1.31, "e": 1.30, "ucup": 1.10}
+TEMPO = {"a": 1.24, "b": 1.24, "c": 1.16, "d": 1.31, "e": 1.30, "ucup": 1.10}
 NADA_UCUP = 1.17                              # suara Ucup dinaikkan supaya terdengar bocah
 JEDA_DALAM, JEDA_AKHIR = 0.12, 0.21           # jeda paling panjang di dalam / akhir kalimat (detik rekaman)
 # (adegan, rekaman, (kata awal, ke-), (kata akhir, ke-), jeda sebelum klip)
-KLIP = [("s0", "a", ("Ini", 0), ("mundur...", 0), .55), ("s0", "ucup", ("Udah", 0), ("Kak!", 0), .05), ("s0", "a", ("Satu", 0), ("ubin.", 1), .16),
+KLIP = [("s0", "a", ("Ini", 0), ("mundur...", 0), .45), ("s0", "ucup", ("Udah", 0), ("Kak!", 0), .05), ("s0", "a", ("Satu", 0), ("ubin.", 1), .16),
         ("s1", "a", ("Ya", 0), ("NGAMBEK!", 0), .42), ("r1", "d", ("Bahannya:", 0), ("TV!", 0), .45), ("s1c", "a", ("LED", 0), ("lagi.", 0), 1.35),
         ("s2", "a", ("Beres?", 0), ("pantulan,", 0), .42), ("s2", "ucup", ("Nggak", 0), ("orang...", 0), .15),
         ("s3", "b", ("Oke.", 0), ("ultrasonik.", 0), .45), ("r2", "e", ("Otaknya,", 0), ("relai!", 0), .5), ("s3c", "b", ("Tembakkan", 0), ("senti.", 0), 1.65),

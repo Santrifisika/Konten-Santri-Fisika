@@ -20,15 +20,16 @@ Berkas: `hasil/tv-ngambek-santrifisika.mp4`, sampul `hasil/sampul.png`, gambar s
 
 | Waktu | Adegan | Narasi |
 |---|---|---|
-| 0:00 | Hidung nempel di kaca | Ini Ucup. Kalau nonton TV, jaraknya NOL senti! Hidungnya saja sudah offside! Disuruh mundur... **[Ucup: Udah mundur, Kak!]** Satu ubin. Lima detik kemudian, maju dua ubin. |
-| 0:11 | TV diajari ngambek | Ya sudah, TV-nya saya ajari NGAMBEK! |
+| 0:00 | Sampul (0,8 detik), lalu kamera masuk ke layar TV | |
+| 0:01 | Hidung nempel di kaca | Ini Ucup. Kalau nonton TV, jaraknya NOL senti! Hidungnya saja sudah offside! Disuruh mundur... **[Ucup: Udah mundur, Kak!]** Satu ubin. Lima detik kemudian, maju dua ubin. |
+| 0:12 | TV diajari ngambek | Ya sudah, TV-nya saya ajari NGAMBEK! |
 | 0:14 | **Meja praktik 1:** bahan dan rangkaian inframerah | Bahannya: sensor inframerah, modul relai, empat baterai, dan adaptor 12 volt. Baterai memberi makan sensor dan relai. Merah plus, hitam minus, jangan ketukar! Kabel hijau ini, tukang lapor. Dari OUT sensor, ke IN relai. Nah, listrik TV-nya saya belokkan dulu. Dari adaptor, masuk COM, keluar NC, baru ke TV! |
 | 0:32 | Cara kerja inframerah | LED inframerah menembakkan cahaya yang nggak kelihatan mata. Ada wajah terlalu dekat, cahayanya memantul ke fotodioda. Relai... KLIK! Arusnya putus, TV-nya ngambek! Ucup mundur, TV-nya senyum lagi. |
 | 0:43 | Ninja sarung | Beres? Belum. Besoknya, datang ninja. Sarung hitam, dari kepala sampai kaki. TV-nya diam saja! Kain hitamnya menyerap inframerah. Nggak ada pantulan, **[Ucup: Nggak ada orang...]** |
 | 0:53 | Ganti sensor | Oke. Cahaya bisa ditipu warna. Tapi bunyi nggak peduli kamu pakai baju apa! Pasang ultrasonik. |
 | 0:58 | **Meja praktik 2:** rangkaian Arduino Nano | Otaknya, Arduino Nano! 12 volt masuk ke pin VIN. Keluar 5 volt, buat sensor dan relai. Pin TRIG ke D9, tukang teriak. Pin ECHO ke D8, tukang nguping! Terus D12, tukang perintah relai! |
 | 1:11 | Cara kerja ultrasonik | Tembakkan bunyi, tunggu gemanya. Jarak sama dengan cepat rambat kali waktu, dibagi dua, karena bunyinya pulang pergi. Ketahuan! Lima puluh senti. |
-| 1:18 | Ayam lewat | Eh, pas mau GOL... ayam lewat. KLIK! Satu asrama ikut ngambek! Arduino-nya saya ajari sabar. Harus dekat lima detik berturut-turut, baru mati. Ayam? Lolos. Ucup? Maju empat detik, mundur sedetik. Malah jadi senam! |
+| 1:19 | Ayam lewat | Eh, pas mau GOL... ayam lewat. KLIK! Satu asrama ikut ngambek! Arduino-nya saya ajari sabar. Harus dekat lima detik berturut-turut, baru mati. Ayam? Lolos. Ucup? Maju empat detik, mundur sedetik. Malah jadi senam! |
 | 1:33 | Pindah ke HP | Akhirnya dia menyerah. Duduk manis, jauh dari TV. Sambil main HP... lima senti. **[Ucup: Kan udah jauh dari TV, Kak!]** |
 | 1:41 | Ayat dan hadis | Alat memang bisa diakali. Sensor paling canggih itu, dipasang di hati. Tidakkah dia mengetahui, bahwa sesungguhnya Allah melihat? Dan kata Rasulullah, matamu punya hak atasmu. |
 | 1:53 | Penutup | Jadi, sama layar, jaga jarak. Sama Sang Pencipta, makin dekat! Follow Santri Fisika, ya! |
@@ -170,4 +171,5 @@ node render.mjs waktu          # waktu kejadian di gambar, dipakai mix.py
 python3 mix.py                 # narasi + musik + efek
 bash gabung.sh                 # hasil/tv-ngambek-santrifisika.mp4
 node render.mjs sampul hasil/sampul.png
+node render.mjs skema hasil     # dua gambar skema utuh
 ```

@@ -12,8 +12,6 @@ const titik = ([x, y, s], [a, b]) => [x + a * s, y + b * s];
 function kertas(g, c) {
   const x0 = c.x - 640 / c.z, x1 = c.x + 640 / c.z, y0 = c.y - 1060 / c.z, y1 = c.y + 1060 / c.z; g.fillStyle = '#FFFDF4'; g.fillRect(x0, y0, x1 - x0, y1 - y0); const L = (d, lw, warna) => { g.beginPath(); for (let x = Math.ceil(x0 / d) * d; x < x1; x += d) { g.moveTo(x, y0); g.lineTo(x, y1); } for (let y = Math.ceil(y0 / d) * d; y < y1; y += d) { g.moveTo(x0, y); g.lineTo(x1, y); } g.lineWidth = lw; g.strokeStyle = warna; g.stroke(); }; L(24, 1.2, 'rgba(0,170,190,0.16)'); L(120, 2.4, 'rgba(0,170,190,0.30)');
 }
-/** Penggaris di tepi bawah, supaya terasa seperti meja kerja. */
-function penggaris(g, y) { g.save(); g.translate(0, y); g.fillStyle = 'rgba(20,50,80,0.14)'; g.fillRect(-300, 8, 1700, 74); g.fillStyle = '#FFD75A'; g.fillRect(-300, 0, 1700, 74); g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(-300, 4, 1700, 6); g.beginPath(); for (let i = 0; i < 140; i++) { const x = -300 + i * 12; g.moveTo(x, 0); g.lineTo(x, i % 10 ? (i % 5 ? 13 : 20) : 30); } garis(g, 2.4, '#8A5A00'); g.font = font(20); g.fillStyle = '#8A5A00'; g.textAlign = 'center'; for (let i = 0; i < 14; i++) g.fillText(String(i), -300 + i * 120, 50); g.restore(); }
 
 // ---------- kabel dengan kepala ----------
 /** Satu kabel: titik, warna, tumbuh, arus, dan jenis kepala di kedua ujung ([jenis, arah keluar]). */
@@ -44,7 +42,7 @@ const K1 = {
 const CM1 = new Kamera(540, 960, 1.0); CM1.ke(w.makan0 - 0.1, 560, 806, 1.36, { w: 6 }).ke(w.hijau - 0.12, 410, 590, 1.66, { w: 7 }).ke(w.nah - 0.05, 556, 1000, 1.1, { w: 6.5 }).ke(w.com - 0.3, 300, 1090, 1.6, { w: 7 }).ke(w.keTV - 0.25, 540, 960, 1, { w: 8 }).guncang(w.keTV + 0.1, 8);
 const X1 = pegas([[-1, 0], [w.com - 0.15, 1]], TOTAL, { w: 14, z: 1 });
 function meja1(g, t) {
-  const c = CM1.di(t); g.save(); g.translate(W / 2, H / 2); g.scale(c.z, c.z); g.translate(-c.x, -c.y); kertas(g, c); penggaris(g, 1690);
+  const c = CM1.di(t); g.save(); g.translate(W / 2, H / 2); g.scale(c.z, c.z); g.translate(-c.x, -c.y); kertas(g, c);
   const jatuh = (a) => { const k = ramp(t, a, a + 0.3), s = easeOutBack(ramp(t, a, a + 0.36), 1.5); return { k, s: lerp(1.5, 1, s), al: clamp(k * 3), dy: (1 - easeOut(k)) * -120 }; };
   const taruh = (a, f) => { const j = jatuh(a); if (j.k <= 0) return; g.save(); g.globalAlpha *= j.al; g.translate(0, j.dy); f(j.s); g.restore(); };
   // waktu kabel
@@ -91,7 +89,7 @@ const K2 = {
 const CM2 = new Kamera(540, 960, 1); CM2.ke(w.nano - 0.1, 600, 1060, 1.3, { w: 6 }).ke(w.duaBelas - 0.1, 480, 1190, 1.42, { w: 6.5 }).ke(w.vin + 0.05, 640, 1150, 1.6, { w: 8 }).ke(w.nSensor - 0.12, 560, 860, 1.16, { w: 7 }).ke(w.trig - 0.12, 680, 884, 1.44, { w: 7 }).ke(w.terus - 0.1, 480, 846, 1.2, { w: 7 }).ke(w.pRelaiE + 0.02, 540, 960, 1, { w: 9 }).guncang(w.pRelai, 12);
 const X2 = pegas([[-1, 0], [w.d12 + 0.1, 1]], TOTAL, { w: 14, z: 1 }), P2 = pegas([[-1, 0], [w.pRelai - 0.02, 1], [w.pRelaiE + 0.45, 0]], TOTAL, { w: 60, z: 0.4 });
 function meja2(g, t) {
-  const c = CM2.di(t); g.save(); g.translate(W / 2, H / 2); g.scale(c.z, c.z); g.translate(-c.x, -c.y); kertas(g, c); penggaris(g, 1690);
+  const c = CM2.di(t); g.save(); g.translate(W / 2, H / 2); g.scale(c.z, c.z); g.translate(-c.x, -c.y); kertas(g, c);
   const on = P2(t), koil = clamp(on), nyala = on < 0.5 ? 1 : 0, pas = t > w.vin + 0.35 ? 1 : 0, lima = t > w.lima5 + 0.42 ? 1 : 0, tv = nyala;
   const bb = pop(t, w.m2a + 0.18, 0.4, 1.3), nn = easeOutBack(ramp(t, w.nano - 0.1, w.nano + 0.42), 0.9);
   cabangTV(g, 805, 432, [640, 348], [978, 400]);
