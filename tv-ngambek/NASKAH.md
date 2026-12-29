@@ -8,11 +8,23 @@ Berkas: `hasil/tv-ngambek-santrifisika.mp4`, sampul `hasil/sampul.png`, gambar s
 **Judul:** TV-nya Bisa NGAMBEK! 😤📺
 **Alternatif:** Nonton TV 0 cm, Hidungnya Offside! / Sensor vs Ninja Sarung, Siapa Menang?
 
-**Caption:**
-> Ucup kalau nonton TV jaraknya NOL senti. Disuruh mundur, mundurnya satu ubin 🙃
-> Ya sudah, TV-nya saya ajari NGAMBEK! Pakai inframerah, eh datang ninja. Pakai ultrasonik, eh ayam lewat 🐔
-> Alat memang bisa diakali. Tapi ada satu "sensor" yang nggak bisa 🤍
-> Siapa di rumahmu yang nontonnya kayak Ucup? Tag orangnya! 👇
+**Caption utama (Instagram, Facebook, YouTube):**
+> Nonton TV jaraknya NOL senti. Disuruh mundur, mundurnya satu ubin 🙃
+>
+> Ya sudah, TV-nya saya ajari NGAMBEK! 😤📺
+> Pakai inframerah, eh datang ninja sarung 🥷
+> Pakai ultrasonik, eh ayam lewat 🐔
+>
+> Alat memang bisa diakali. Terus, sensor paling canggih itu apa? Tonton sampai habis 🤍
+>
+> "Sesungguhnya matamu punya hak atasmu." (HR. Bukhari no. 1975)
+>
+> ⚠️ Mau coba rangkaiannya? Khusus TV atau monitor 12 V DC, ya. Jangan potong kabel TV 220 V!
+>
+> Siapa di rumahmu yang nontonnya kayak Ucup? Tag orangnya 👇
+
+**Caption pendek (TikTok):**
+> TV-nya saya ajari NGAMBEK gara-gara Ucup nonton 0 cm 😤📺 Ninja sarung lolos, ayam lewat malah kena 🐔 Siapa di rumahmu yang kayak Ucup? 👇
 
 **Hashtag:** #santrifisika #fisika #belajarfisika #arduino #pesantren
 
