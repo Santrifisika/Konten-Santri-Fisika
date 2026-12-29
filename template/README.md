@@ -9,6 +9,7 @@ Mesin animasi 9:16 (1080×1920, 30 fps) untuk TikTok, Reels, dan Shorts. Gaya ka
 | `lib/gerak.mjs` | **Baru.** Rangka gerak berpegas: `Aktor` (pose, langkah, lirikan, lompat, kedip, napas), `Kamera`, `pegas` |
 | `lib/tokoh.mjs` | **Baru.** Maskot versi 2: Kak Santri, Ucup, teman-teman, jari tangan, menoleh ke samping, sarung bergoyang, ninja |
 | `lib/komponen.mjs` | **Baru.** Rangkaian gaya garis tebal: kabel berarus, pil label, ukuran jarak, relai, baterai, adaptor, Arduino, sensor |
+| `lib/komponen_nyata.mjs` | **Baru.** Komponen mirip aslinya dengan ukuran sebanding (1 satuan = 0,1 mm): Arduino Nano, breadboard, HC-SR04, sensor inframerah, relai (bisa tembus pandang), kotak baterai AA, adaptor, kepala jumper, obeng. Titik pin tersedia lewat `pinNano`, `lubang`, `titikRelai`, `HC`, `MIR`, `BAT`, `ADP`. Contoh pakai: `tv-ngambek/skema.mjs` |
 | `lib/televisi.mjs` | **Baru.** TV dengan wajah, tangan, dan perspektif |
 | `lib/chicken.mjs` | Ayam figuran |
 | `lib/latar.mjs` | Latar cerah: koridor, kamar mandi, halaman, tempat wudu, fajar, papan, sinar |

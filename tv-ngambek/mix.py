@@ -63,7 +63,7 @@ act = np.convolve(np.abs(vo) + np.abs(uc), np.ones(2400)/2400, "same") > .016; o
 raw = load("musik"); mus = np.zeros((N, 2), np.float32); f = int(.03*SR)
 def sambung(t0, t1, src):
     a, b = int(t0*SR), min(N, int(t1*SR)); x = raw[int(src*SR): int(src*SR) + b - a].copy(); x = np.pad(x, ((0, b - a - len(x)), (0, 0))); x[:f] *= np.linspace(0, 1, f)[:, None]; x[-f:] *= np.linspace(1, 0, f)[:, None]; mus[a:b] += x
-sambung(0, 13.0, 0); sambung(13.0, w["outro"], 16.0); sambung(w["outro"], DUR, 20.0)
+sambung(0, 13.0, 0); sambung(13.0, 69.0, 16.0); sambung(69.0, w["outro"], 40.0); sambung(w["outro"], DUR, 20.0)
 duck = np.zeros(N, np.float32); d = 0.
 for i in range(0, N, 48): tg = float(act[i]); d += (tg - d) * min(1, (1/.08 if tg > d else 1/.45) * 48/SR); duck[i:i+48] = d
 t = np.arange(N) / SR
@@ -84,17 +84,36 @@ for i in range(5): place(tik(1500 if i % 2 else 1100), w["kartu0"] + .1 + i*.17)
 place(W2, w["kartu1"] - .1); place(geser(.24, .26, 5), w["maju"]); place(thud(.28), w["maju"] + .24); place(geser(.24, .3, 6), w["maju"] + .42); place(bug(.5), w["maju"] + .62); place(chirp(420, 250, .4, .06), w["maju"] + .7); place(tepuk(.16), w["maju"] + .78, pan=.4)
 # s1: rangkaian dipasang, foton, relai
 place(geser(.52, .24, 8), w["ya"] + .02); place(ding(.13, 1.2), w["ajari"]); place(W1, w["ajari"] - .1)
-for i in range(4): place(pop(.24, 700 + 160*i), w["ajari"] + .17 + i*.12)
-place(chirp(300, 1300, .5, .07), w["ajari"] + .55); place(jreng(), w["ngambek"] - .02); place(buzzer(.09), w["ngambek"] + .05); place(W2, w["led"] - .15)
+place(jreng(), w["ngambek"] - .02); place(buzzer(.09), w["ngambek"] + .05); place(W2, w["led"] - .15)
 for i in range(9): place(chirp(2300, 1500, .09, .035), w["led"] + .15 + i*.26)
 place(pop(), w["led"]); place(pop(.2, 1300), w["lihat"] - .08); place(W1, w["ada"] - .12, -4)
 for i in range(6): place(beep(1760, .05, .05), w["pantul"] - .5 + i*.26)
 place(ding(.11), w["foto"] - .25); place(W3, w["relai"] - .2); place(chirp(90, 210, w["klik"] - w["relai"], .2), w["relai"]); place(klik(1.5), w["klik"]); place(bug(.55), w["klik"]); place(padam(.22), w["putus"] - .1); place(pop(), w["putus"] - .02); place(W1, w["putus"] + .3); place(S["hmph"], w["tvN"] + .22, 4); place(thud(.4), w["tvN"] + .03); place(W2, w["tvN"] + .3, -3)
-place(geser(.52, .22, 9), w["mundur"] + .06); place(klik(.8), w["mundur"] + .5); place(nyala(), w["mundur"] + .56); place(ding(.15, 1.12), w["senyum"]); place(W1, w["beres"] - .2); place(ding(.12, 1.33), w["beres"] + .05); place(gores(), w["belum"] - .12); place(jangkrik(.05), w["belum"] + .3)
+place(geser(.52, .22, 9), w["mundur"] + .06); place(klik(.8), w["mundur"] + .5); place(nyala(), w["mundur"] + .56); place(ding(.08, 1.12), w["senyum"] + .05); place(W1, w["beres"] - .2); place(ding(.12, 1.33), w["beres"] + .05); place(gores(), w["belum"] - .12); place(jangkrik(.05), w["belum"] + .3)
+# meja praktik 1 & 2: bahan jatuh ke meja, kabel ditarik (srek) lalu dicolok (cklek)
+def srek(d=.4, a=.05): return chirp(380, 1500, d, a)
+def cklek(a=.45): t = tt(.09); return st((nz(len(t), 17)*np.exp(-t*300)*.7 + np.sin(2*PI*1650*t)*np.exp(-t*120) + .5*np.sin(2*PI*420*t)*np.exp(-t*70)) * a * .5)
+def kabel(t0, d, pan=0.): place(srek(d), t0, pan=pan); place(cklek(), t0 + d, pan=pan)
+def ratchet(t0, n=7, dt=.05): [place(tik(2100 if i % 2 else 1750, .13), t0 + i*dt, pan=-.2) for i in range(n)]
+for q in ("m1a", "m2a"): place(whoosh(.45, .2, True, 61), w[q] - .05)
+for q in ("m1b", "m2b"): place(whoosh(.4, .16, False, 62), w[q] - .4)
+place(ding(.09, 1.33), w["bahan"] + .1)
+for k, d, f0 in (("bSensor", .1, 1000), ("bRelai", 0, 850), ("bBaterai", .1, 700), ("bAdaptor", .1, 600)): place(thud(.3), w[k] + d); place(pop(.22, f0), w[k] + d + .04)
+place(chirp(500, 1300, .16, .1), w["bBaterai"] + .42); place(beep(740, .07, .07), w["bBaterai"] + .62); place(beep(560, .1, .07), w["bBaterai"] + .72); place(cklek(.6), w["bVolt"] + .72)
+kabel(w["makan"] - .1, .6, .2); kabel(w["mSensor"] + .05, .42, -.2); kabel(w["hitam"] - .1, .55, .2); kabel(w["hitam"] + .34, .36, -.2); place(ding(.1, 1.5), w["hitam"] + .76)
+place(buzzer(.1), w["ketukar"] - .02); place(puf(.2), w["ketukar"] + .2); kabel(w["hijau"], w["lapor"] - w["hijau"] - .1)
+for i in range(8): place(tepuk(.07, 80 + i), w["lapor"] + .1 + i*.2)
+place(pop(.2, 1200), w["dOut"]); place(pop(.2, 1500), w["dIn"]); place(ding(.12, 1.5), w["dIn"] + .28)
+place(srek(.8, .05), w["belok"] - .3); kabel(w["dariA"] + .05, w["com"] - w["dariA"], .2); ratchet(w["com"] - .1, 6); kabel(w["nc"] - .1, w["keTV"] - w["nc"], -.3); ratchet(w["nc"] + .02, 6); place(nyala(.08), w["keTV"] + .02); place(ding(.15, 1.12), w["keTV"] + .34); place(pop(.24, 900), w["keTV"] + .42)
+place(whoosh(.35, .12, False, 63), w["nano"] - .1); place(thud(.4), w["nano"] + .26); place(cklek(.8), w["nano"] + .28); place(ding(.1, 1.33), w["nano"] + .4)
+kabel(w["duaBelas"], .4, -.3); place(ding(.07, 1.7), w["duaBelas"] + .5); kabel(w["vin"] - .12, .3); kabel(w["keluar"], .55); place(ding(.09, 1.9), w["lima5"] + .45); kabel(w["nSensor"] - .2, .45, .2); kabel(w["nRelai"] - .1, .35, -.2); place(ding(.09, 1.5), w["nRelai"] + .48)
+kabel(w["trig"] - .05, w["d9"] - w["trig"] + .25, .1); [place(beep(1980, .09, .13 - .03*i), w["teriak"] - .02 + i*.12, pan=-.1) for i in range(4)]; place(chirp(500, 1200, .2, .1), w["teriak"] - .08)
+kabel(w["echo"] - .05, w["d8"] - w["echo"] + .3, .1); [place(beep(1480, .09, .07 - .015*i), w["nguping"] + i*.13, pan=.4) for i in range(4)]
+kabel(w["d12"] - .15, .5, -.2); place(klik(1.0), w["pRelai"] - .03); place(bug(.25), w["pRelai"] - .03); place(padam(.12), w["pRelaiE"]); place(klik(.8), w["pRelaiE"] + .45); place(nyala(), w["pRelaiE"] + .5); place(ding(.14, 1.33), w["pRelaiE"] + .55)
 # s2: ninja
 place(W3, w["besok"] - .15); place(chirp(700, 1500, .12, .06), w["besok"] + .2); place(chirp(900, 1700, .1, .06), w["besok"] + .36); place(puf(.36), w["ninja"] - .06); place(shing(.14), w["ninja"] + .05); place(bug(.6), w["ninja"] + .02)
 for i, q in enumerate((0, .28, .56, .78, 1.0, 1.3)): place(bug(.34 if i % 3 else .5), w["sarung"] - .02 + q, -3)
-for i, q in enumerate((311, 370, 311, 440, 370, 466, 440)): place(petik(q, .17), w["diam"] + .22 + i*.14)
+for i, q in enumerate((311, 370, 311, 440, 370, 466, 440)): place(petik(q, .12), w["diam"] + .22 + i*.14)
 for i in range(3): place(pop(.12, 600 + 250*i), w["diam"] + .1 + i*.15)
 place(W1, w["kain"] - .2)
 for i in range(6): place(chirp(900, 180, .16, .11), w["kain"] + .05 + i*.26)
@@ -129,7 +148,7 @@ place(chirp(900, 260, .26, .15), w["mundur1"] + 1.14)
 sr = trim(S["sorak"], .1)[int(.25*SR):]; place(potong(sr, w["s5"] - w["senam"] + .1, .1), w["senam"] - .1, -7)
 for i in range(4): place(bug(.6), w["senam"] - .02 + i*.4); place(tepuk(.32, 31 + i), w["senam"] + .18 + i*.4)
 # s5: HP
-place(chirp(2200, 3000, .1, .04), w["s5"] + .15); place(chirp(2500, 3200, .09, .04), w["s5"] + .3); place(chirp(2200, 3000, .1, .035), w["s5"] + 1.5); place(ding(.13), w["duduk"] - .1); place(beep(1568, .08, .11), w["hp"] + .1); place(beep(2093, .12, .11), w["hp"] + .2); place(W1, w["limaS"] - .2, -3); place(pop(.3, 1200), w["limaS"])
+place(chirp(2200, 3000, .1, .04), w["s5"] + .15); place(chirp(2500, 3200, .09, .04), w["s5"] + .3); place(chirp(2200, 3000, .1, .035), w["s5"] + 1.5); place(ding(.13), w["duduk"] - .1); place(beep(1568, .08, .11), w["hp"] + .1); place(beep(2093, .12, .11), w["hp"] + .2); place(W1, w["limaS"] - .25, -7); place(pop(.2, 1200), w["limaS"] - .06)
 for i in range(3): place(jangkrik(.08), w["limaS"] + .62 + i*.42 if i < 1 else w["limaS"] + .62 + i*.38)
 place(tepuk(.55, 51), w["kanE"] + .10); place(tepuk(.45, 52), w["kanE"] + .22, pan=-.4); place(thud(.25), w["kanE"] + .1)
 # s6: tenang

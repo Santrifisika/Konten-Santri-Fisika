@@ -1,13 +1,15 @@
 // TV Ngambek - Santri Fisika
 // TV 12 V mati kalau ada orang terlalu dekat selama 5 detik berturut-turut, dan menyala lagi setelah ia mundur.
 //
-// HC-SR04 : VCC -> 5V, GND -> GND, TRIG -> D9, ECHO -> D10
+// Papan   : Arduino Nano (Tools > Board > Arduino Nano; kalau gagal unggah, coba Processor "ATmega328P (Old Bootloader)")
+//
+// HC-SR04 : VCC -> 5V, GND -> GND, TRIG -> D9, ECHO -> D8
 // Relai   : VCC -> 5V, GND -> GND, IN -> D12   (modul 5 V, LOW LEVEL TRIGGER)
 // Daya TV : adaptor (+) -> COM, NC -> TV (+), TV (-) -> adaptor (-)
-// Arduino : VIN -> adaptor 12 V (+), GND -> adaptor (-)
+// Nano    : VIN -> adaptor 12 V (+), GND -> adaptor (-)
 
 const int PIN_TRIG  = 9;
-const int PIN_ECHO  = 10;
+const int PIN_ECHO  = 8;
 const int PIN_RELAI = 12;
 
 // Relai menarik kontak = NC lepas = TV mati. Kalau relaimu high level trigger, tukar LOW dan HIGH.

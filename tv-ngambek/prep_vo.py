@@ -3,21 +3,22 @@ Keluaran di build/: vo.f32 (narator), ucup.f32, timeline.json (adegan + kata), m
 import json, re, subprocess, sys
 import numpy as np
 SR = 48000; HERE = sys.path[0]; HOP = 240
-TEMPO = {"a": 1.225, "b": 1.225, "c": 1.16, "ucup": 1.10}
+TEMPO = {"a": 1.225, "b": 1.225, "c": 1.16, "d": 1.31, "e": 1.30, "ucup": 1.10}
 NADA_UCUP = 1.17                              # suara Ucup dinaikkan supaya terdengar bocah
 JEDA_DALAM, JEDA_AKHIR = 0.12, 0.21           # jeda paling panjang di dalam / akhir kalimat (detik rekaman)
 # (adegan, rekaman, (kata awal, ke-), (kata akhir, ke-), jeda sebelum klip)
 KLIP = [("s0", "a", ("Ini", 0), ("mundur...", 0), .55), ("s0", "ucup", ("Udah", 0), ("Kak!", 0), .05), ("s0", "a", ("Satu", 0), ("ubin.", 1), .16),
-        ("s1", "a", ("Ya", 0), ("lagi.", 0), .42),
+        ("s1", "a", ("Ya", 0), ("NGAMBEK!", 0), .42), ("r1", "d", ("Bahannya:", 0), ("TV!", 0), .45), ("s1c", "a", ("LED", 0), ("lagi.", 0), 1.35),
         ("s2", "a", ("Beres?", 0), ("pantulan,", 0), .42), ("s2", "ucup", ("Nggak", 0), ("orang...", 0), .15),
-        ("s3", "b", ("Oke.", 0), ("senti.", 0), .45),
-        ("s4", "b", ("Eh,", 0), ("ngambek!", 0), .75), ("s4", "b", ("Arduino-nya", 0), ("senam!", 0), .22),
+        ("s3", "b", ("Oke.", 0), ("ultrasonik.", 0), .45), ("r2", "e", ("Otaknya,", 0), ("relai!", 0), .5), ("s3c", "b", ("Tembakkan", 0), ("senti.", 0), 1.65),
+        ("s4", "b", ("Eh,", 0), ("ngambek!", 0), .75), ("s4", "b", ("Arduino-nya", 0), ("senam!", 0), .12),
         ("s5", "b", ("Akhirnya", 0), ("senti.", 1), 1.0), ("s5", "ucup", ("Kan", 0), ("Kak!", 1), .7),
         ("s6", "c", ("Alat", 0), ("diakali.", 0), 1.05), ("s6", "c", ("sensor", 0), ("atasmu.", 0), .28), ("s7", "c", ("Jadi,", 0), ("ya!", 0), .55)]
 # tambahan jeda sesudah kata tertentu, supaya adegan dan leluconnya sempat terbaca
 JEDA_SETELAH = {("a", "KLIK!", 0): .55, ("a", "ngambek!", 0): .25, ("a", "ninja.", 0): .35, ("a", "saja!", 0): .25, ("a", "offside!", 0): .15, ("a", "fotodioda.", 0): .1,
-                ("b", "ultrasonik.", 0): .15, ("b", "KLIK!", 0): .60, ("b", "HP...", 0): .35, ("b", "mati.", 0): .15, ("b", "Lolos.", 0): .15, ("b", "sedetik.", 0): .25, ("c", "hati.", 0): .45, ("c", "melihat?", 0): .6}
-EKOR = 1.6
+                ("b", "KLIK!", 0): .60, ("b", "HP...", 0): .35, ("b", "mati.", 0): .15, ("b", "Lolos.", 0): .15, ("b", "sedetik.", 0): .25, ("c", "hati.", 0): .45, ("c", "melihat?", 0): .6,
+                ("d", "dua belas volt.", 0): .35, ("d", "relai.", 0): .1, ("d", "ketukar!", 0): .1, ("d", "relai.", 1): .2, ("e", "Nano!", 0): .18, ("e", "relai.", 0): .25, ("e", "teriak.", 0): .15}
+EKOR = 1.2
 
 def ff(args, inp=None): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error"] + args + ["-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], input=inp, capture_output=True, check=True).stdout, np.float32).copy()
 RAW = ["-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-"]
@@ -35,11 +36,11 @@ def rapikan(ws, runs):
     return ws
 
 raw = json.load(open(f"{HERE}/audio/words_raw.json")); SRC = {}
-for k in ("a", "b", "c", "ucup"):
+for k in ("a", "b", "c", "d", "e", "ucup"):
     x = ff(["-i", f"{HERE}/audio/vo_{k}.mp3"])
     if k == "ucup": x = tempo(ff(["-f", "f32le", "-ar", str(int(SR * NADA_UCUP)), "-ac", "1", "-i", "-"], x.tobytes()), 1 / NADA_UCUP)
     x = x / np.sqrt((x[np.abs(x) > .02] ** 2).mean()) * .12
-    runs = hening(x); SRC[k] = (x, runs, rapikan([w for w in raw[k] if not w[0].startswith("[") and not w[0].endswith("]")], runs))
+    runs = hening(x); SRC[k] = (x, runs, rapikan([w for w in raw[k] if not w[0].startswith("[") and not w[0].endswith("]")], [r for r in runs if r[1] < len(x) / SR - .06]))  # hening di ujung berkas bukan jeda antarkata
 
 t = 0.; bagian = []; words = []; adegan = {}
 for sc, k, (w0, n0), (w1, n1), gap in KLIP:
@@ -67,7 +68,7 @@ for sc, k, (w0, n0), (w1, n1), gap in KLIP:
     def m(q):
         q = int(cum[int(np.clip(round(q * SR) - off, 0, len(keep)))]); return (q + sum(d for p, d in sis if q > p + 480)) / SR / kt
     t += gap; bagian.append((k, t, z)); siapa = "ucup" if k == "ucup" else "kak"
-    for w, s, f in Ws: words.append({"w": w, "s": round(t + m(s), 3), "e": round(t + max(m(f), m(s) + .05), 3), "sc": sc, "siapa": siapa})
+    for w, s, f, *tampil in Ws: words.append({"w": w, "s": round(t + m(s), 3), "e": round(t + max(m(f), m(s) + .05), 3), "sc": sc, "siapa": siapa, **({"tampil": tampil[0]} if tampil else {})})
     A = adegan.setdefault(sc, {"id": sc, "vo": round(t, 3), "gap": gap}); t += len(z) / SR; A["end"] = round(t, 3)
 total = round(round((t + EKOR) * 30) / 30, 4); N = int(total * SR) + 1
 for nama, pilih in (("vo", lambda k: k != "ucup"), ("ucup", lambda k: k == "ucup")):
