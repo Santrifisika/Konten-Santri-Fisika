@@ -150,6 +150,14 @@ export function rangkaian(g, t) {
     for (const [q, c, b, a, ka, kb, sk] of [[KR.vin, C.plus, 0, 0.9, 'jantan', 'jantan', 0.3], [KR.gndN, C.min, 0, 0.9, 'jantan', 'jantan', 0.3], [KR.v5, C.plus, 0, 0.9, 'jantan', 'jantan', 0.42], [KR.taut, C.min, 1, 0.9, 'jantan', 'jantan', 0.42], [KR.vccR, C.plus, 0, 0.9, 'jantan', 'betina', 0.42], [KR.gndR, C.min, 1, 0.9, 'jantan', 'betina', 0.42], [KR.in, C.kuning, 0, koil, 'jantan', 'betina', 0.42], [KR.trig, C.hijau, 1, 0.95, null, 'jantan', 0.42], [KR.echo, C.biru, 0, 0.95, null, 'jantan', 0.42], [KR.vccS, C.plus, 1, 0.9, null, 'jantan', 0.42], [KR.gndS, C.min, 0, 0.9, null, 'jantan', 0.42]]) kbl(g, t, q, c, 1, { ...j, alir: a, balik: !!b, a: ka, b: kb, sk, kec: c === C.hijau || c === C.biru ? 200 : 100 });
   }
 }
+/** Rangkaian inframerah versi pendek untuk sampul: sambungan sama, kabel turun sependek mungkin supaya tidak terpotong aplikasi. */
+export function rangkaianSampul(g, t) {
+  const R = [236, 1046, 0.5], T = [545, 1050, 0.37], A = [905, 1034, 0.28], q = (n) => titik(R, R1[n]), b = (n) => titik(T, N.BAT[n]), a = (n) => titik(A, N.ADP[n]), o = { w: 8, jarak: 38, alir: 0.9 }, y1 = 882, y2 = 902, yb = 1188, yc = 1207, [vx] = q('VCC'), [gx] = q('GND');
+  kbl(g, t, [[66, 600], [66, yc], atas(a('MIN'), yc), a('MIN')], C.min, 1, { ...o, alir: 0, b: 'kupas', sk: 0.5 }); kbl(g, t, [a('PLUS'), atas(a('PLUS'), yb), { h: [a('MIN')[0], yb] }, atas(q('COM'), yb), q('COM')], C.plus, 1, { ...o, alir: 0, a: 'kupas', b: 'kupas', sk: 0.5 }); kabel(g, [[100, 600], [100, yb], atas(q('NC'), yb), q('NC')], C.plus, { w: 8 });
+  for (const [n, c, balik] of [['VCC', C.plus, false], ['GND', C.min, true], ['IN', C.hijau, false]]) kbl(g, t, [atas(q(n), 700), q(n)], c, 1, { ...o, w: 6, balik, b: 'betina', sk: 0.36 });
+  kbl(g, t, [atas(b('PLUS'), b('PLUS')[1] + 10), atas(b('PLUS'), y2), [vx, y2]], C.plus, 1, o); kbl(g, t, [atas(b('MIN'), b('MIN')[1] + 10), atas(b('MIN'), y1), { h: [vx, y1] }, [gx, y1]], C.min, 1, { ...o, balik: true }); simpul(g, vx, y2, C.plus, 0.6); simpul(g, gx, y1, C.min, 0.6);
+  N.relaiNyata(g, ...R, { balik: true, daya: 1, koil: 1, posisi: 1, sinarX: 1, alir: 0, t }); N.adaptorNyata(g, ...A); N.bateraiNyata(g, ...T);
+}
 /** Peci kecil untuk Nano yang sedang sabar. */
 function peci(g, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.beginPath(); g.moveTo(-46, 2); g.lineTo(-40, -46); g.quadraticCurveTo(0, -58, 40, -46); g.lineTo(46, 2); g.quadraticCurveTo(0, 14, -46, 2); g.closePath(); garis(g, 12, '#fff'); g.fillStyle = '#23222B'; g.fill(); garis(g, 4.5); g.beginPath(); g.moveTo(-45, -6); g.quadraticCurveTo(0, 6, 45, -6); garis(g, 7, '#F2B73C'); g.restore(); }
 for (const c of [CM1, CM2]) c.panggang(TOTAL + 0.1);

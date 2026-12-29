@@ -1,7 +1,7 @@
 // TV Ngambek: menyusun gambar tiap bingkai. Waktu adegan dari gerakan.mjs (w), geraknya dari Aktor/Kamera.
 import { W, H, FPS, clamp, lerp, ramp, smooth, easeOut, easeInOut, easeOutBack, easeOutElastic, rrect, ellipse, font, textW, createCanvas, vis } from '../template/lib/core.mjs';
 import { loadBrand, getLogo } from '../template/lib/overlays.mjs'; import { gambarTokoh, kepala, tangan, KAK, UCUP, TINTA } from '../template/lib/tokoh.mjs'; import { gambarTV } from '../template/lib/televisi.mjs';
-import { kabel, pil, ukur, cincin, pendar, garis, WARNA } from '../template/lib/komponen.mjs'; import { irNyata, sonarNyata, nanoNyata } from '../template/lib/komponen_nyata.mjs'; import { rangkaian, mejaPraktik, NN } from './skema.mjs';
+import { kabel, pil, ukur, cincin, pendar, garis, WARNA } from '../template/lib/komponen.mjs'; import { irNyata, sonarNyata, nanoNyata } from '../template/lib/komponen_nyata.mjs'; import { rangkaian, rangkaianSampul, mejaPraktik, NN } from './skema.mjs';
 import { pegas } from '../template/lib/gerak.mjs'; import { siaran, bola } from './bola.mjs'; import * as M from './gerakan.mjs'; import { TOTAL, LANTAI, UBIN, latar, lantai, dekor, meja, bangku, bantal, foton, gema, asap, ledak, balon, subtitel, durasi, posDurasi, tvMini, SAMPUL, merek, mulut, drawChicken, chickenBubble } from './umum.mjs';
 const { w, U, K, N, A1, A2, B1, TV, KL, UL, CAM } = M, PI = Math.PI, sin = Math.sin, cos = Math.cos; export const T_END = TOTAL + SAMPUL;
 export async function init() { await loadBrand(); }
@@ -36,11 +36,11 @@ const J2 = w.ayam - 0.18; function ayamDunia(g, t, c) {
 const ponsel = (g, AL, AR, u) => { const x = 76, y = (AL.H[1] + AR.H[1]) / 2 - 10; g.save(); pendar(g, x - 10, y, 52, '#BFF2FF', 0.4); g.translate(x, y); g.rotate(0.06); rrect(g, -8, -28, 17, 56, 5); garis(g, 8, '#fff'); g.fillStyle = '#23222B'; g.fill(); garis(g, 3); rrect(g, -9, -24, 5, 48, 2); g.fillStyle = '#9BF0FF'; g.fill(); g.restore(); };
 function dunia(g, t, c) {
   g.save(); g.translate(W / 2, H / 2); g.rotate((c.r || 0) * PI / 180); g.scale(c.z, c.z); g.translate(-c.x, -c.y);
-  const siangMalam = antara(t, w.besok - 0.3, w.ninja + 0.2) ? sin(clamp((t - w.besok + 0.25) / 0.62) * PI) : 0; latar(g, c, t, { malam: siangMalam }); if (!c.sampul) dekor(g, t, { hari: siangMalam }); else { g.save(); g.beginPath(); g.rect(c.x - 900, c.y - 1300, 1800, 1300 + LANTAI - c.y); g.clip(); g.translate(c.x - W / 2 / c.z, c.y - H / 2 / c.z); g.scale(1 / c.z, 1 / c.z); sinar(g, 540, 1130, 0, '#8CE7EE', '#B4F4F1', 18); pendar(g, 540, 1130, 760, '#FFFFFF', 0.8); g.restore(); }
+  const siangMalam = antara(t, w.besok - 0.3, w.ninja + 0.2) ? sin(clamp((t - w.besok + 0.25) / 0.62) * PI) : 0; latar(g, c, t, { malam: siangMalam }); if (!c.sampul) dekor(g, t, { hari: siangMalam }); else { g.save(); g.beginPath(); g.rect(c.x - 900, c.y - 1300, 1800, 1300 + LANTAI - c.y); g.clip(); g.translate(c.x - W / 2 / c.z, c.y - H / 2 / c.z); g.scale(1 / c.z, 1 / c.z); sinar(g, 540, 990, 0, '#8CE7EE', '#B4F4F1', 18); pendar(g, 540, 990, 760, '#FFFFFF', 0.8); g.restore(); }
   const uv = !antara(t, w.besok, w.tahu + 0.06), ud = t < w.besok || antara(t, w.s4 - 0.02, w.sabar), o = U.di(t, mU(t)), nv = antara(t, w.ninja, w.tahu + 0.06), on = N.di(t, mU(t)), wide = antara(t, w.s4 - 0.02, w.sabar + 0.6) || antara(t, w.senam - 0.4, w.s5 - 0.02);
   // sorot ubin
   const S = []; const u1 = vis(t, w.satu - 0.1, w.lima, 0.12, 0.15), u2 = vis(t, w.maju + 0.2, w.s1, 0.12, 0.2), zn = vis(t, w.maju4 - 0.3, w.senam - 0.4, 0.2, 0.2) + vis(t, w.ayam2 - 0.2, w.lolos + 0.9, 0.2, 0.2); if (u1) S.push([590, 700, '#12B76A', 0.55 * u1]); if (u2) S.push([370, 590, '#FF3B47', 0.45 * u2]); if (zn) S.push([430, 650, '#FF3B47', 0.42 * clamp(zn)]); lantai(g, c, S);
-  if (!c.sampul) rangkaian(g, t); meja(g); if (t > w.m1a + 0.4 && !c.sampul) { const a = 1; { kabel(g, KTV[0], WARNA.min, { w: 9, tumbuh: a }); kabel(g, KTV[1], WARNA.plus, { w: 9, tumbuh: a }); } } const tv = gambarLayar(g, t);
+  (c.sampul ? rangkaianSampul : rangkaian)(g, t); meja(g); if (t > w.m1a + 0.4) { const a = 1; { kabel(g, KTV[0], WARNA.min, { w: 9, tumbuh: a }); kabel(g, KTV[1], WARNA.plus, { w: 9, tumbuh: a }); } } const tv = gambarLayar(g, t);
   sensorIR(g, t); const ax = t > J2 && t < w.ucup ? 1 : 0, mukaU = o.x - 72; sensorBunyi(g, t, ax ? (t < w.sabar ? 545 : clamp(lerp(500, 985, ramp(t, w.ayam2 - 0.2, w.lolos + 0.55)) - 20, 460, 900)) : nv ? on.x - 72 : clamp(mukaU, 470, 1060));
   if (antara(t, w.senam - 0.1, w.s5)) lampuPanggung(g, t);
   // barisan belakang
@@ -175,7 +175,7 @@ const marahMini = pegas([[-1, 0], [w.ngambek, 1], [w.r1 + 0.2, 0], [w.tvN, 1], [
 const kb = createCanvas(W, H), kbg = kb.getContext('2d');
 let sampulKanvas; /** Sampul di awal video: diam sebentar, lalu kamera masuk ke layar TV. */
 function pembuka(g, t) {
-  if (!sampulKanvas) { sampulKanvas = createCanvas(W, H); thumbnail(sampulKanvas.getContext('2d')); } const p = ramp(t, -0.2, 0), z = 1 + p * p * p * 7; g.save(); g.translate(290, 1090); g.scale(z, z); g.translate(-290, -1090); g.drawImage(sampulKanvas, 0, 0); g.restore(); g.fillStyle = `rgba(255,255,255,${0.75 * p * p * p})`; g.fillRect(0, 0, W, H);
+  if (!sampulKanvas) { sampulKanvas = createCanvas(W, H); thumbnail(sampulKanvas.getContext('2d')); } const p = ramp(t, -0.2, 0), z = 1 + p * p * p * 7; g.save(); g.translate(309, 946); g.scale(z, z); g.translate(-309, -946); g.drawImage(sampulKanvas, 0, 0); g.restore(); g.fillStyle = `rgba(255,255,255,${0.75 * p * p * p})`; g.fillRect(0, 0, W, H);
 }
 export function drawFrame(g, t, { bersih = false } = {}) {
   if (t < 0) { pembuka(g, t); return; }
@@ -188,9 +188,9 @@ export function drawFrame(g, t, { bersih = false } = {}) {
   if (t < w.outro + 0.1) { merek(g, t < w.nol ? 0 : 1); }
   durasi(g, t, { marah: marahMini(t), pergi: t > w.outro + 0.75 }); subtitel(g, t, { alas: antara(t, w.m1a + 0.2, w.m1b - 0.2) || antara(t, w.m2a + 0.2, w.m2b - 0.2) });
 }
-/** Sampul 9:16. Semua isi penting di kotak tengah (y 420-1500, x 90-990) supaya utuh saat aplikasi memotongnya jadi 3:4, 4:5, atau 1:1. */
+/** Sampul 9:16. Semua isi penting di y 290-1630, x 80-1000 supaya utuh saat aplikasi memotongnya jadi 3:4 atau 4:5; judul dan wajah tetap utuh di 1:1. */
 export function thumbnail(g) {
-  dunia(g, w.mundur - 0.2, { x: 525, y: 300, z: 0.94, r: 0, sampul: true }); g.save(); g.translate(0, 372); merek(g); g.restore();
-  pil(g, 'gara-gara Ucup nonton 0 cm', 560, 886, { ukuran: 50, bg: '#FF3B6B', fg: '#fff', rot: -0.02 });
-  pil(g, 'NGAMBEK!', 540, 702, { ukuran: 144, rot: -0.03 }); pil(g, 'TV-nya bisa', 322, 566, { ukuran: 70, rot: -0.05, bg: '#fff' });
+  dunia(g, w.mundur - 0.2, { x: 525, y: 455, z: 0.88, r: 0, sampul: true }); g.save(); g.translate(0, 236); merek(g); g.restore();
+  pil(g, 'gara-gara Ucup nonton 0 cm', 560, 763, { ukuran: 50, bg: '#FF3B6B', fg: '#fff', rot: -0.02 });
+  pil(g, 'NGAMBEK!', 540, 578, { ukuran: 144, rot: -0.03 }); pil(g, 'TV-nya bisa', 322, 446, { ukuran: 70, rot: -0.05, bg: '#fff' });
 }
