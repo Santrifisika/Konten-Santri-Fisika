@@ -77,7 +77,7 @@ export function subtitel(g, t, { y = 1480, ukuran = 66, alas = false } = {}) {
   P.c.forEach((w, i) => { const q = teks[i], lw = textW(g, q, u), on = t >= w.s - 0.04 && t < (P.c[i + 1]?.s ?? w.e + 0.2) - 0.04, z = on ? 1.06 : 1; g.save(); g.translate(x + lw / 2, 0); g.scale(z, z); if (!ucup) { if (on) { rrect(g, -lw / 2 - 11, -u * 0.6, lw + 22, u * 1.18, 16); g.fillStyle = TINTA; g.fill(); garis(g, 10, TINTA); g.fillStyle = '#FFD60A'; rrect(g, -lw / 2 - 9, -u * 0.58, lw + 18, u * 1.14, 14); g.fill(); g.fillStyle = TINTA; g.fillText(q, -lw / 2, u * 0.07); } else { g.lineWidth = u * 0.26; g.strokeStyle = TINTA; g.strokeText(q, -lw / 2, u * 0.07); g.fillStyle = '#fff'; g.fillText(q, -lw / 2, u * 0.07); } } else { g.fillStyle = on ? '#D1214A' : TINTA; g.fillText(q, -lw / 2, u * 0.07); } g.restore(); x += lw + u * sp; }); g.restore();
 }
 /** Sampul tampil sekian detik di depan video; waktu cerita dimulai dari 0 sesudahnya. */
-export const SAMPUL = 0.8;
+export const SAMPUL = 1;
 const BX0 = 96, BX1 = 984, BY = 1818;
 export const posDurasi = (t) => [lerp(BX0 + 34, BX1 - 34, clamp((t + SAMPUL) / (TOTAL + SAMPUL))), BY - 11];
 /** TV mini berwajah, (x, y) = telapak kaki. marah 0..1, jalan = langkah kaki, tekan = gepeng. */

@@ -35,7 +35,7 @@ gambarTokoh(g, UCUP, U.di(t), { s: 1.3 });
 
 ## Patokan
 - Gambar penting: y 180–1300. Hindari x > 940 pada y 850–1500 (tombol TikTok). Subtitle: y 1440.
-- **Awal video = sampul.** Frame pertama harus sampul utuh, tampil sekitar 0,8 detik, lalu langsung masuk cerita (lihat `SAMPUL` di `tv-ngambek/umum.mjs`).
+- **Awal video = sampul.** Frame pertama harus sampul utuh, tampil sekitar 1 detik, lalu langsung masuk cerita (lihat `SAMPUL` di `tv-ngambek/umum.mjs`).
 - **Penunjuk durasi di bawah layar** (y sekitar 1820), dengan tokoh kecil yang sesuai tema videonya, misalnya TV mini di `tv-ngambek`.
-- Sampul: isi di y 240–1680 supaya aman saat dipotong 3:4.
+- Sampul: semua tulisan dan tokoh di **kotak tengah y 420–1500, x 80–1000**, supaya utuh saat aplikasi memotongnya jadi 3:4, 4:5, atau 1:1. Di luar kotak hanya latar, tanpa benda yang terpenggal (contoh: `thumbnail` di `tv-ngambek/scenes.mjs`).
 - Suara akhir sekitar −14 LUFS, puncak di bawah −1 dBFS. Ukur dari **berkas MP4 akhir**, karena penyandi AAC bisa menaikkan puncak. Pakai opsi `-aac_tns 0 -aac_pns 0 -aac_is 0` seperti di `tv-ngambek/gabung.sh`.

@@ -10,10 +10,10 @@ JEDA_DALAM, JEDA_AKHIR = 0.12, 0.21           # jeda paling panjang di dalam / a
 KLIP = [("s0", "a", ("Ini", 0), ("mundur...", 0), .45), ("s0", "ucup", ("Udah", 0), ("Kak!", 0), .05), ("s0", "a", ("Satu", 0), ("ubin.", 1), .16),
         ("s1", "a", ("Ya", 0), ("NGAMBEK!", 0), .42), ("r1", "d", ("Bahannya:", 0), ("TV!", 0), .45), ("s1c", "a", ("LED", 0), ("lagi.", 0), 1.35),
         ("s2", "a", ("Beres?", 0), ("pantulan,", 0), .42), ("s2", "ucup", ("Nggak", 0), ("orang...", 0), .15),
-        ("s3", "b", ("Oke.", 0), ("ultrasonik.", 0), .45), ("r2", "e", ("Otaknya,", 0), ("relai!", 0), .5), ("s3c", "b", ("Tembakkan", 0), ("senti.", 0), 1.65),
-        ("s4", "b", ("Eh,", 0), ("ngambek!", 0), .75), ("s4", "b", ("Arduino-nya", 0), ("senam!", 0), .12),
-        ("s5", "b", ("Akhirnya", 0), ("senti.", 1), 1.0), ("s5", "ucup", ("Kan", 0), ("Kak!", 1), .7),
-        ("s6", "c", ("Alat", 0), ("diakali.", 0), 1.05), ("s6", "c", ("sensor", 0), ("atasmu.", 0), .28), ("s7", "c", ("Jadi,", 0), ("ya!", 0), .55)]
+        ("s3", "b", ("Oke.", 0), ("ultrasonik.", 0), .45), ("r2", "e", ("Otaknya,", 0), ("relai!", 0), .5), ("s3c", "b", ("Tembakkan", 0), ("senti.", 0), 1.6),
+        ("s4", "b", ("Eh,", 0), ("ngambek!", 0), .7), ("s4", "b", ("Arduino-nya", 0), ("senam!", 0), .12),
+        ("s5", "b", ("Akhirnya", 0), ("senti.", 1), .94), ("s5", "ucup", ("Kan", 0), ("Kak!", 1), .7),
+        ("s6", "c", ("Alat", 0), ("diakali.", 0), 1.0), ("s6", "c", ("sensor", 0), ("atasmu.", 0), .28), ("s7", "c", ("Jadi,", 0), ("ya!", 0), .55)]
 # tambahan jeda sesudah kata tertentu, supaya adegan dan leluconnya sempat terbaca
 JEDA_SETELAH = {("a", "KLIK!", 0): .55, ("a", "ngambek!", 0): .25, ("a", "ninja.", 0): .35, ("a", "saja!", 0): .25, ("a", "offside!", 0): .15, ("a", "fotodioda.", 0): .1,
                 ("b", "KLIK!", 0): .60, ("b", "HP...", 0): .35, ("b", "mati.", 0): .15, ("b", "Lolos.", 0): .15, ("b", "sedetik.", 0): .25, ("c", "hati.", 0): .45, ("c", "melihat?", 0): .6,

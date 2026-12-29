@@ -20,7 +20,7 @@ Berkas: `hasil/tv-ngambek-santrifisika.mp4`, sampul `hasil/sampul.png`, gambar s
 
 | Waktu | Adegan | Narasi |
 |---|---|---|
-| 0:00 | Sampul (0,8 detik), lalu kamera masuk ke layar TV | |
+| 0:00 | Sampul (1 detik), lalu kamera masuk ke layar TV | |
 | 0:01 | Hidung nempel di kaca | Ini Ucup. Kalau nonton TV, jaraknya NOL senti! Hidungnya saja sudah offside! Disuruh mundur... **[Ucup: Udah mundur, Kak!]** Satu ubin. Lima detik kemudian, maju dua ubin. |
 | 0:12 | TV diajari ngambek | Ya sudah, TV-nya saya ajari NGAMBEK! |
 | 0:14 | **Meja praktik 1:** bahan dan rangkaian inframerah | Bahannya: sensor inframerah, modul relai, empat baterai, dan adaptor 12 volt. Baterai memberi makan sensor dan relai. Merah plus, hitam minus, jangan ketukar! Kabel hijau ini, tukang lapor. Dari OUT sensor, ke IN relai. Nah, listrik TV-nya saya belokkan dulu. Dari adaptor, masuk COM, keluar NC, baru ke TV! |
