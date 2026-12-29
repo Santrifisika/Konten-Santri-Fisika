@@ -5,7 +5,11 @@ Mesin animasi 9:16 (1080×1920, 30 fps) untuk TikTok, Reels, dan Shorts. Gaya ka
 | Berkas | Isi |
 |---|---|
 | `lib/core.mjs` | Font, easing, garis tinta, chip, panah, teks bergaris tepi |
-| `lib/mascot.mjs` | Maskot: pose, ekspresi, gerak mulut, `pal` (warna baju), `noPeci`, `foam`, `towel` |
+| `lib/mascot.mjs` | Maskot versi 1: pose, ekspresi, gerak mulut, `pal` (warna baju), `noPeci`, `foam`, `towel` |
+| `lib/gerak.mjs` | **Baru.** Rangka gerak berpegas: `Aktor` (pose, langkah, lirikan, lompat, kedip, napas), `Kamera`, `pegas` |
+| `lib/tokoh.mjs` | **Baru.** Maskot versi 2: Kak Santri, Ucup, teman-teman, jari tangan, menoleh ke samping, sarung bergoyang, ninja |
+| `lib/komponen.mjs` | **Baru.** Rangkaian gaya garis tebal: kabel berarus, pil label, ukuran jarak, relai, baterai, adaptor, Arduino, sensor |
+| `lib/televisi.mjs` | **Baru.** TV dengan wajah, tangan, dan perspektif |
 | `lib/chicken.mjs` | Ayam figuran |
 | `lib/latar.mjs` | Latar cerah: koridor, kamar mandi, halaman, tempat wudu, fajar, papan, sinar |
 | `lib/air.mjs` | Air, aliran, keran, pancuran, botol, tandon, pompa, bebek |
@@ -19,7 +23,16 @@ Mesin animasi 9:16 (1080×1920, 30 fps) untuk TikTok, Reels, dan Shorts. Gaya ka
 3. Cek dengan `node render.mjs lembar cek.png 5 1 2 3 4 5` (lembar kontak) atau `still`.
 4. Ikuti langkah "Membuat ulang video" di `air-asrama/NASKAH.md`.
 
+**Untuk maskot versi 2, salin folder `tv-ngambek/`.** Bentuk dan posenya ada di `assets/referensi-maskot-v2.png`. Gerak ditulis di `gerakan.mjs`, gambar di `scenes.mjs`:
+
+```js
+const U = new Aktor({ x: 500, y: 830 });
+U.pose(2.5, UP.kaca).wajah(2.5, 'senang').lihat(4, 0.8, 0).jalan(6, 7, 640);
+U.panggang(TOTAL);                       // hitung pegasnya sekali
+gambarTokoh(g, UCUP, U.di(t), { s: 1.3 });
+```
+
 ## Patokan
 - Gambar penting: y 180–1300. Hindari x > 940 pada y 850–1500 (tombol TikTok). Subtitle: y 1440.
 - Sampul: isi di y 240–1680 supaya aman saat dipotong 3:4.
-- Suara akhir sekitar −14 LUFS, puncak di bawah −1 dBFS.
+- Suara akhir sekitar −14 LUFS, puncak di bawah −1 dBFS. Ukur dari **berkas MP4 akhir**, karena penyandi AAC bisa menaikkan puncak. Pakai opsi `-aac_tns 0 -aac_pns 0 -aac_is 0` seperti di `tv-ngambek/gabung.sh`.
