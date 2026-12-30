@@ -99,7 +99,9 @@ def proyeksi(titik):
 
 if __name__ == '__main__':
     a = sys.argv; tex, out = a[1], a[2]; w, h, n = int(a[3]), int(a[4]), int(a[5])
-    bpy.ops.wm.read_factory_settings(use_empty=True); bangun(tex); periksa(); panggung((w, h), n)
+    bpy.ops.wm.read_factory_settings(use_empty=True); bangun(tex); periksa();
+    if os.environ.get('FLASH'): k._m['fosfor'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 60
+    panggung((w, h), n)
     if len(a) > 6: x, y, z = map(float, a[6].split(',')); o = bpy.context.scene.camera; f = 1/z; dz = o.location.z*(1-f); o.location = (x*.1, y*.1+o.location.y*f, o.location.z*f)
-    T = {'lcd': (0, 61, 14), 'sensor1': (S1, 58.5, 8), 'sensor2': (S2, 58.5, 8), 'esp': (-1, YB-14, 12), 'r1k_a': (kolom(4), YB+3.81, 10), 'r1k_b': (kolom(28), YB+3.81, 10), 'r2k_a': (kolom(5), YB+16, 10), 'r2k_b': (kolom(27), YB+16, 10), 'c': (kolom(11), YB+22, 20), 'baterai': (XB, YH-6, 20), 'stepdown': (XS+4, YD-4, 12)}
+    T = {'flash': (kolom(22)+4.6-20.25-9.35, YB-11.4, 13), 'lcd': (0, 61, 14), 'sensor1': (S1, 58.5, 8), 'sensor2': (S2, 58.5, 8), 'esp': (-1, YB-14, 12), 'r1k_a': (kolom(4), YB+3.81, 10), 'r1k_b': (kolom(28), YB+3.81, 10), 'r2k_a': (kolom(5), YB+16, 10), 'r2k_b': (kolom(27), YB+16, 10), 'c': (kolom(11), YB+22, 20), 'baterai': (XB, YH-6, 20), 'stepdown': (XS+4, YD-4, 12)}
     json.dump(proyeksi(T), open(out+'.json', 'w')); bpy.context.scene.render.filepath = out+'.png'; bpy.ops.render.render(write_still=True)

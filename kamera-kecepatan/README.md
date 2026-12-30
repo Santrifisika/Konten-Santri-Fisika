@@ -2,8 +2,8 @@
 
 | Langkah | Isi | Status |
 |---|---|---|
-| 1 | Rangkaian 3D dan kode program | Menunggu persetujuan |
-| 2 | Adegan jalan 3D di bagian atas dan maskot 3D | Belum |
+| 1 | Rangkaian 3D dan kode program | Disetujui |
+| 2 | Adegan jalan 3D di bagian atas dan maskot 3D | Menunggu persetujuan |
 | 3 | Animasi mobil, LCD, arus di kabel, pop-up kode saat upload | Belum |
 | 4 | Narasi, musik, efek suara | Belum |
 | 5 | Render akhir 1080×1920 dan sampul | Belum |
@@ -26,10 +26,12 @@ Ini alat peraga, bukan alat tilang. Sensor membaca tiap 25–50 ms, jadi hasilny
 
 ## Merender ulang
 ```
-pip install bpy pillow
+pip install bpy pillow scikit-image
 (cd template && npm ci)
 python kamera-kecepatan/3d/tekstur.py TEX
 python kamera-kecepatan/3d/layar.py TEX/layar.png "Tidak ada mobil" "Batas 30 km/jam"
 python kamera-kecepatan/3d/rangkaian.py TEX hasil 2160 1680 20
 python kamera-kecepatan/3d/poster_langkah1.py . hasil poster.png
+python kamera-kecepatan/3d/jalan.py TEX jalan 1620 1050 14
+python kamera-kecepatan/3d/susun.py . jalan hasil tampilan.png
 ```

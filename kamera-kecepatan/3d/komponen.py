@@ -97,7 +97,7 @@ def smd(x, y, w, h, induk, z, badan=(.03, .028, .026), t=.5, tegak=False):
     else: kotak('smd', x, y, z, w*.56, h, t, m, induk, .04); [kotak('t', x+s*w*.39, y, z, w*.22, h*1.02, t*1.05, TIMAH(), induk, .05) for s in (-1, 1)]
 
 # ---------- komponen ----------
-def hcsr04(nama, x, y):
+def hcsr04(nama, x, y, konektor=True):
     g = kosong(nama, x, y); z = 5.0
     papan(nama+' pcb', 45, 20, 1.6, mat_tex('hc', 'hcsr04', .38, 'hcsr04_t', .35, lapis=.25), mat('sisi biru', (.03, .10, .19), .6), g, .6, z)
     zt = z+1.6
@@ -111,7 +111,7 @@ def hcsr04(nama, x, y):
         px = (i-1.5)*2.54; putar('solder', [(0, 1.25), (.22, 1.2), (.35, .75), (.55, .28), (.85, .02)], TIMAH(), px, -8, zt, g, 24)
         kotak('pin', px, -11.6, z-1.6, .64, 6, .64, EMAS(), g, .08)
     kotak('header', 0, -9.0, z-2.6, 10.16, 2.5, 2.5, HITAM(), g, .2)
-    for i in range(4): dupont((i-1.5)*2.54, -11.2, z-1.28, g)
+    for i in range(4 if konektor else 0): dupont((i-1.5)*2.54, -11.2, z-1.28, g)
     return g
 def dupont(x, y, z, induk, pj=14):
     """rumah konektor betina, menghadap -y"""
