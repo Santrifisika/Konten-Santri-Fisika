@@ -18,7 +18,7 @@ class Gambar:
         s.im = Image.fromarray((np.asarray(s.im)*(1-A)+np.array([255, 253, 244])*A).astype('uint8')); s.d = ImageDraw.Draw(s.im)
     def kepala(s, a='Kamera Deteksi Kecepatan', b='ESP32-CAM + 2 sensor ultrasonik'):
         s.d.rectangle((0, 0, W, YA), fill=NAVY); l = Image.open(s.repo+'/template/assets/logo-santri-fisika.png').convert('RGBA').resize((146, 146), Image.LANCZOS); s.im.paste(l, (20, 12), l); s.d.text((190, 62), a, font=s.f(60, 800), fill='white', anchor='lm'); s.d.text((192, 124), b, font=s.f(36, 600), fill=KUNING, anchor='lm')
-    def kaki(s, t='@santrifisika', b='Belajar fisika, makin dekat dengan Sang Pencipta'): s.d.rectangle((0, YB+HB, W, H), fill=NAVY); s.d.text((W/2, YB+HB+62), t, font=s.f(52, 800), fill='white', anchor='mm'); s.d.text((W/2, YB+HB+122), b, font=s.f(30, 600), fill=KUNING, anchor='mm')
+    def kaki(s, t='@santrifisika', b='Belajar fisika, makin mengenal Sang Pencipta'): s.d.rectangle((0, YB+HB, W, H), fill=NAVY); s.d.text((W/2, YB+HB+62), t, font=s.f(52, 800), fill='white', anchor='mm'); s.d.text((W/2, YB+HB+122), b, font=s.f(30, 600), fill=KUNING, anchor='mm')
 if __name__ == '__main__':
     repo, atas, bawah, out = sys.argv[1:5]; g = Gambar(repo); g.kepala(); g.im.paste(Image.open(atas+'.png').convert('RGB').resize((W, HA), Image.LANCZOS), (0, YA)); g.im.paste(Image.open(bawah+'.png').convert('RGB').resize((W, HB), Image.LANCZOS), (0, YB)); J = json.load(open(atas+'.json')); P = lambda n: (J[n][0]*W, YA+J[n][1]*HA)
     Jb = json.load(open(bawah+'.json')); g.kilat(*P('flash'), 58); g.kilat(Jb['flash'][0]*W, YB+Jb['flash'][1]*HB, 95)
