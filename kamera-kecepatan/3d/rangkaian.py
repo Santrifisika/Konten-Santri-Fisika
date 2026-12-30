@@ -4,6 +4,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import komponen as k
 from komponen import kolom, BARIS, kabel
 YB, ZB = -32, 8.5; S1, S2, YS = -65.5, 65.5, 47
+XB, YH = -67, -33.5                              # dudukan baterai
+XS, YD = 68, -36.5                                 # step-down, IN di bawah, OUT di atas
 def L(c, r): return kolom(c), YB+BARIS[r]           # posisi lubang breadboard
 
 SAMBUNG = []                                          # daftar sambungan untuk diperiksa
@@ -11,7 +13,7 @@ def bangun(tex):
     k.TEX = tex
     k.lcd('lcd', 0, 42); k.hcsr04('sensor1', S1, YS); k.hcsr04('sensor2', S2, YS); k.breadboard('bb', 0, YB)
     x5v = kolom(22); k.espcam('esp', x5v+4.6-20.25, YB, ZB+2.6, -90)
-    k.modul_usb(-62, -36); k.kapasitor(kolom(11), YB+21.84, ZB+.2)
+    k.dudukan_baterai(XB, YH); k.stepdown(XS, YD, 90); k.kapasitor(kolom(11), YB+21.84, ZB+.2)
     # pembagi tegangan: 1k seri, 2k ke GND
     a, b, m = ['coklat', 'hitam', 'merah', 'emas'], ['merah', 'hitam', 'merah', 'emas'], ZB
     k.resistor(L(2, 'f'), L(6, 'f'), m, a); k.resistor(L(6, 'i'), L(4, 'A-'), m, b)
@@ -24,10 +26,10 @@ def bangun(tex):
         SAMBUNG.append((nama, (c, r)))
         x = px(s, i); zl = z if zl is None else zl
         kabel(nama, [(x, ys+2, zs), (x, ys-1.5, zs), (x, lv, zl), (L(c, r)[0], lv, z)]+turun(c, r, z), warna, ujung=(0, 1))
-    dari(S1, 0, 3, 4, 'A+', 11.5, 'merah', 'S1 VCC', 2); dari(S1, 3, 12, 5, 'A-', 11.5, 'hitam', 'S1 GND', 3)
-    dari(S1, 2, 7.5, 2, 'j', 15, 'hijau', 'S1 ECHO', 6); dari(S1, 1, 16.5, 25, 'i', 17, 'kuning', 'S1 TRIG', 8)
-    dari(S2, 0, 12, 23, 'A+', 11.5, 'merah', 'S2 VCC', 3); dari(S2, 3, 0.5, 31, 'A-', 11.5, 'hitam', 'S2 GND', 2)
-    dari(S2, 1, 8, 25, 'h', 15, 'kuning', 'S2 TRIG', 4); dari(S2, 2, 4.2, 30, 'j', 13, 'biru', 'S2 ECHO', 3)
+    dari(S1, 0, 8.4, 4, 'A+', 11.5, 'merah', 'S1 VCC', 4); dari(S1, 3, 15.2, 5, 'A-', 11.5, 'hitam', 'S1 GND', 3)
+    dari(S1, 2, 11.2, 2, 'j', 15, 'hijau', 'S1 ECHO', 6); dari(S1, 1, 17.4, 25, 'i', 17, 'kuning', 'S1 TRIG', 8)
+    dari(S2, 0, 15.2, 23, 'A+', 11.5, 'merah', 'S2 VCC', 3); dari(S2, 3, 5.0, 29, 'A-', 11, 'hitam', 'S2 GND', 2)
+    dari(S2, 1, 11.4, 25, 'h', 15, 'kuning', 'S2 TRIG', 4); dari(S2, 2, 8.4, 30, 'j', 14, 'biru', 'S2 ECHO', 3)
     for i, (n, c, r, w) in enumerate((('LCD GND', 15, 'A-', 'hitam'), ('LCD VCC', 16, 'A+', 'merah'), ('LCD SDA', 17, 'j', 'ungu'), ('LCD SCL', 18, 'j', 'oranye'))):
         SAMBUNG.append((n, (c, r))); x, y = L(c, r); kabel(n, [(x, 34, 4), (x, 20, 4), (x, 4, 9), (x, y, 13), (x, y, ZB)], w, r=4, ujung=(0, 1))
     def lompat(nama, c0, c1, lane, z, warna, r='j'):
@@ -36,10 +38,14 @@ def bangun(tex):
     lompat('ECHO1 ke IO2', 6, 16, 2.6, ZB+1.8, 'hijau'); lompat('ECHO2 ke IO12', 26, 20, 4.4, ZB+4.6, 'biru'); lompat('TRIG ke IO13', 25, 19, 2.4, ZB+2.4, 'kuning')
     for n, c, r, w in (('GND', 21, 'A-', 'hitam'), ('5V', 22, 'A+', 'merah')):
         SAMBUNG.append(((c, 'j'), (c, r))); (x, y0), (_, y1) = L(c, 'j'), L(c, r); kabel(n, [(x, y0, ZB), (x, y0, ZB+1.1), (x, y1, ZB+1.1), (x, y1, ZB)], w, r=1, ujung=(1, 1))
-    for n, s, r, c, w, xb in (('IN 5V', 3.2, 'A+', 3, 'merah', -47.5), ('IN GND', -3.2, 'A-', 3, 'hitam', -44.5)):
-        x, y = L(c, r); SAMBUNG.append((n, (c, r)))
-        kabel(n, [(-56, -36+s, 4), (-56, -36+s, 6), (xb, -36+s, 6), (xb, y, 7), (-42.5, y, 11), (x, y, 11), (x, y, ZB)], w, r=2.2, ujung=(0, 1))
-    k.tabung('kabel usb', [(-92, -36, 5), (-120, -36, 5), (-150, -50, 3)], 2.0, k.mat('kabel usb', (.7, .71, .73), .5), r=8)
+    # baterai 7,4 V -> IN step-down (lewat depan breadboard), OUT 5 V -> jalur + dan -
+    zp, xk = 4.6, XB+20.5
+    for n, w, yl, xp in (('+', 'merah', -64.5, XS-8.05), ('-', 'hitam', -68, XS+8.05)):
+        SAMBUNG.append(('BAT'+n, 'SD IN'+n)); yp = YD-19.5
+        kabel('BAT'+n, [(xk-1, yl, 4), (xk+6, yl, 2.5), (xp, yl, 2.5), (xp, yp-3.5, 5.5), (xp, yp, 6.6), (xp, yp, zp)], w, r=2.4)
+    for n, w, r, xp, z in (('+', 'merah', 'A+', XS-8.05, 11), ('-', 'hitam', 'A-', XS+8.05, 12.6)):
+        SAMBUNG.append(('SD OUT'+n, (31, r))); (x, y), yp = L(31, r), YD+19.5
+        kabel('OUT'+n, [(xp, yp, zp), (xp, yp, 6.6), (xp, yp+3, 7), (xp, y, z), (x, y, z), (x, y, ZB)], w, r=2.2, ujung=(0, 1))
 
 def periksa():
     """telusuri jalur breadboard dan pastikan sama dengan pin di kode program"""
@@ -52,16 +58,16 @@ def periksa():
     for q in SAMBUNG:
         if len(q) == 2: ind[cari(titik(q[0]))] = cari(titik(q[1]))
     sama = lambda *a: len({cari(x) for x in a}) == 1
-    assert sama('IN 5V', 'ESP 5V', 'S1 VCC', 'S2 VCC', 'LCD VCC') and sama('IN GND', 'ESP GND', 'S1 GND', 'S2 GND', 'LCD GND')
+    assert sama('BAT+', 'SD IN+') and sama('BAT-', 'SD IN-') and sama('SD OUT+', 'ESP 5V', 'S1 VCC', 'S2 VCC', 'LCD VCC') and sama('SD OUT-', 'ESP GND', 'S1 GND', 'S2 GND', 'LCD GND')
     assert sama('S1 TRIG', 'S2 TRIG', 'ESP IO13') and sama('LCD SDA', 'ESP IO14') and sama('LCD SCL', 'ESP IO15')
     R = {frozenset((cari(titik(a)), cari(titik(b)))): o for a, b, o in (q for q in SAMBUNG if len(q) == 3)}
     for e, p in (('S1 ECHO', 'ESP IO2'), ('S2 ECHO', 'ESP IO12')):
-        assert R[frozenset((cari(e), cari(p)))] == 1000 and R[frozenset((cari(p), cari('IN GND')))] == 2000
-    n = len({cari(x) for x in ('IN 5V', 'IN GND', 'ESP IO13', 'ESP IO14', 'ESP IO15', 'ESP IO2', 'ESP IO12', 'ESP IO4', 'S1 ECHO', 'S2 ECHO')})
-    assert n == 10, 'ada jalur yang korslet'
-    print('RANGKAIAN COCOK: 5V, GND, TRIG->IO13, ECHO1->1k->IO2, ECHO2->1k->IO12, SDA->IO14, SCL->IO15, tanpa korslet')
+        assert R[frozenset((cari(e), cari(p)))] == 1000 and R[frozenset((cari(p), cari('SD OUT-')))] == 2000
+    n = len({cari(x) for x in ('BAT+', 'SD OUT+', 'SD OUT-', 'ESP IO13', 'ESP IO14', 'ESP IO15', 'ESP IO2', 'ESP IO12', 'ESP IO4', 'S1 ECHO', 'S2 ECHO')})
+    assert n == 11, 'ada jalur yang korslet'
+    print('RANGKAIAN COCOK: baterai->step-down->5V, GND, TRIG->IO13, ECHO1->1k->IO2, ECHO2->1k->IO12, SDA->IO14, SCL->IO15, tanpa korslet')
 
-def panggung(res=(1080, 780), sampel=48, miring=15, lebar=189):
+def panggung(res=(1080, 840), sampel=48, miring=15, lebar=189, tengah=-5.5):
     s = bpy.context.scene; r = s.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = res; s.cycles.samples = sampel; s.cycles.use_denoising = True
     s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .02; s.cycles.max_bounces = 6; r.use_persistent_data = True
     s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'
@@ -82,7 +88,7 @@ def panggung(res=(1080, 780), sampel=48, miring=15, lebar=189):
         o.rotation_euler = (k.Vector(ke)-k.Vector(pos)).to_track_quat('-Z', 'Y').to_euler(); return o
     area('utama', (-13, 13, 21), (9, 9), 3300, (1, .96, .90)); area('isi', (18, 3, 16), (12, 8), 900, (.86, .93, 1)); area('garis', (0, 24, 9), (26, 3), 900, (1, 1, 1))
     c = bpy.data.cameras.new('kam'); o = bpy.data.objects.new('kam', c); s.collection.objects.link(o); s.camera = o; c.lens = 85; c.sensor_width = 36
-    d = lebar*k.K/36*85; a = math.radians(miring); o.location = (0, -d*math.sin(a), d*math.cos(a)); o.rotation_euler = (a, 0, 0); c.dof.use_dof = False
+    d = lebar*k.K/36*85; a = math.radians(miring); o.location = (0, -d*math.sin(a)+tengah*k.K, d*math.cos(a)); o.rotation_euler = (a, 0, 0); c.dof.use_dof = False
     return o
 
 def proyeksi(titik):
@@ -95,5 +101,5 @@ if __name__ == '__main__':
     a = sys.argv; tex, out = a[1], a[2]; w, h, n = int(a[3]), int(a[4]), int(a[5])
     bpy.ops.wm.read_factory_settings(use_empty=True); bangun(tex); periksa(); panggung((w, h), n)
     if len(a) > 6: x, y, z = map(float, a[6].split(',')); o = bpy.context.scene.camera; f = 1/z; dz = o.location.z*(1-f); o.location = (x*.1, y*.1+o.location.y*f, o.location.z*f)
-    T = {'lcd': (0, 61, 14), 'sensor1': (S1, 58.5, 8), 'sensor2': (S2, 58.5, 8), 'esp': (-1, YB-14, 12), 'r1k_a': (kolom(4), YB+3.81, 10), 'r1k_b': (kolom(28), YB+3.81, 10), 'r2k_a': (kolom(5), YB+16, 10), 'r2k_b': (kolom(27), YB+16, 10), 'c': (kolom(11), YB+22, 20), 'usb': (-66, -36, 6)}
+    T = {'lcd': (0, 61, 14), 'sensor1': (S1, 58.5, 8), 'sensor2': (S2, 58.5, 8), 'esp': (-1, YB-14, 12), 'r1k_a': (kolom(4), YB+3.81, 10), 'r1k_b': (kolom(28), YB+3.81, 10), 'r2k_a': (kolom(5), YB+16, 10), 'r2k_b': (kolom(27), YB+16, 10), 'c': (kolom(11), YB+22, 20), 'baterai': (XB, YH-6, 20), 'stepdown': (XS+4, YD-4, 12)}
     json.dump(proyeksi(T), open(out+'.json', 'w')); bpy.context.scene.render.filepath = out+'.png'; bpy.ops.render.render(write_still=True)

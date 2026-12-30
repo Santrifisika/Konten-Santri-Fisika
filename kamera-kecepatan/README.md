@@ -13,6 +13,12 @@
 - `3d/`: model dan render Blender. `rangkaian.py` memeriksa kecocokan kabel dengan pin sebelum merender.
 - `pratinjau/`: gambar untuk persetujuan tiap langkah.
 
+## Catu daya
+Dua baterai 18650 disusun **seri**: 2 × 3,7 V = 7,4 V (penuh 8,4 V). Modul step-down LM2596 menurunkannya menjadi 5 V.
+- Atur sekrup step-down sampai multimeter menunjukkan 5,0 V **sebelum** menyambungkan ESP32-CAM.
+- Pakai dudukan seri, bukan paralel. Kalau paralel, tegangannya hanya 3,7 V dan LM2596 tidak bisa menghasilkan 5 V.
+- Isi ulang saat total baterai mendekati 6,8 V. LM2596 butuh masukan sekitar 1,5–2 V di atas keluarannya.
+
 ## Cara kerja
 Mobil lewat sensor 1 lalu sensor 2 yang berjarak 5 m. Laju v = s / t. Di atas 30 km/jam, flash menyala dan kamera memotret. Foto terakhir dibuka lewat WiFi `KameraSantri` di 192.168.4.1.
 
@@ -24,6 +30,6 @@ pip install bpy pillow
 (cd template && npm ci)
 python kamera-kecepatan/3d/tekstur.py TEX
 python kamera-kecepatan/3d/layar.py TEX/layar.png "Tidak ada mobil" "Batas 30 km/jam"
-python kamera-kecepatan/3d/rangkaian.py TEX hasil 2160 1560 32
+python kamera-kecepatan/3d/rangkaian.py TEX hasil 2160 1680 20
 python kamera-kecepatan/3d/poster_langkah1.py . hasil poster.png
 ```

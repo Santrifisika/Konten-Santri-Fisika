@@ -227,13 +227,53 @@ def kapasitor(x, y, z):
     for i in range(n+1): a = math.radians(-115+50*i/n); v += [V(4.03*math.cos(a), 4.03*math.sin(a), h) for h in (2.2, 11.2)]
     for i in range(n): f.append((2*i, 2*i+2, 2*i+3, 2*i+1))
     obj('strip', v, f, mat('strip', (.62, .66, .72), .4), g, True); return g
-def modul_usb(x, y):
-    """papan kecil USB-C 5 V, kabel ke kiri"""
-    g = kosong('usb', x, y); papan('usb pcb', 17, 15, 1.6, mat('pcb usb', (.012, .012, .014), .4, lapis=.3), mat('sisi hitam'), g, 1, 2); t = 3.6
-    kotak('usb-c', -5.6, 0, t, 7.4, 9, 3.2, LOGAM(), g, 1.1); kotak('steker', -18.5, 0, t-1.9, 17, 11.5, 6.8, mat('steker', (.75, .76, .78), .45), g, 1.8); kotak('leher', -28.5, 0, t-.6, 5, 6, 4.4, mat('steker'), g, 1.5)
-    for i, s in enumerate((3.2, -3.2)): putar('solder', [(0, 1.3), (.3, 1.2), (.6, .5), (1.2, .02)], TIMAH(), 6, s, t, g, 24)
-    for a, b in ((0.8, 5.2), (.8, -5.2), (3, 5.2)): smd(a, b, 1.8, .9, g, t)
-    smd(3, -5.2, 1.8, .9, g, t, (.1, .5, .15)); return g
+def baterai(x, y, z, balik, induk):
+    """sel 18650 rebah sepanjang sumbu y; kutub + di atas (balik=False)"""
+    g = kosong('18650', x, y, z); g.parent = induk; n = 96; R = 9.15; v = []; f = []
+    prof = [(-32.5, R-.7), (-32.1, R-.15), (-31.6, R), (31.0, R), (31.6, R-.1), (32.2, R-.6), (32.4, R-1.5)]
+    for a in range(n+1):
+        t = 2*math.pi*a/n
+        for h, r in prof: v.append(V(-r*math.sin(t), h, -r*math.cos(t)))
+    Q = len(prof)
+    for a in range(n):
+        for k in range(Q-1): f.append((a*Q+k, a*Q+k+1, (a+1)*Q+k+1, (a+1)*Q+k))
+    o = obj('bungkus', v, f, mat_tex('baterai', 'baterai', .3, None, lapis=.5), g, halus=True); u = o.data.uv_layers.new(name='uv')
+    for p in o.data.polygons:
+        for l in p.loop_indices: w = o.data.loops[l].vertex_index; u.data[l].uv = (w//Q/n, (v[w].y/K+32.5)/65)
+    def rebah(nm, pr, m, arah): q = putar(nm, pr, m, induk=g, n=48); q.rotation_euler[0] = -math.pi/2*arah; return q
+    rebah('cincin', [(R-1.5, 32.4), (4.4, 32.45)], mat('cincin putih', (.8, .8, .78), .5), 1); rebah('kutub +', [(4.4, 32.4), (4.0, 33.6), (3.4, 34.0), (.001, 34.0)], LOGAM(), 1); rebah('kutub -', [(R-.7, 32.5), (.001, 32.5)], LOGAM(), -1)
+    if balik: g.rotation_euler[2] = math.pi
+    return g
+def dudukan_baterai(x, y):
+    """dudukan 2 x 18650 seri, 41 x 77 mm; kedua kabel keluar di kanan bawah"""
+    g = kosong('dudukan', x, y); m = mat('abs hitam', (.018, .018, .020), .48); W, H = 41, 77
+    kotak('dasar', 0, 0, .3, W-1.2, H-1.2, 2.2, m, g, .2)
+    for s in (-1, 1): kotak('dinding', s*(W/2-1.1), 0, .15, 1.8, H-.8, 12.5, m, g, .4); kotak('ujung', 0, s*(H/2-1), 0, W, 2, 15.5, m, g, .5)
+    kotak('sekat', 0, 0, 0, 1.4, H-3, 9, m, g, .3)
+    for i, b in ((-1, False), (1, True)):
+        a = 1 if b else -1; baterai(i*9.9, -a*2.2, 2.4+9.15, b, g)          # sel kiri + di atas, sel kanan + di bawah: seri
+        kotak('plat', i*9.9, -a*(H/2-2.2), 4, 9, .5, 9, LOGAM(), g, .1)
+        p = []; 
+        for q in range(0, 91): t = q/90; w = t*2*math.pi*4; r = 5.6-2.6*t; p.append((i*9.9+r*math.cos(w), a*(H/2-2.3-5.6*min(1, t/.76)), 11.5+r*math.sin(w)))
+        tabung('pegas', p, .45, LOGAM(), g, .1)
+    return g
+def stepdown(x, y, rot=0):
+    """modul LM2596 43,6 x 21,3 mm; IN di kiri, OUT di kanan saat rot=0"""
+    g = kosong('lm2596', x, y, 0, rot); z = 3.0; t = z+1.6; P = lambda px, py: (px-21.8, 10.65-py)
+    papan('lm pcb', 43.6, 21.3, 1.6, mat_tex('lm', 'lm2596', .4, 'lm2596_t', .35, lapis=.25), mat('sisi biru'), g, .5, z)
+    for px in (2.3, 41.3):
+        for py in (2.6, 18.7): a, b = P(px, py); putar('solder', [(0, 1.5), (.5, 1.35), (.9, .7), (1.4, .02)], TIMAH(), a, b, t, g, 24)
+    al = mat('aluminium')
+    for px, py in ((8.6, 10.6), (35.6, 10.8)):
+        a, b = P(px, py); kotak('alas elko', a, b, t, 8.3, 8.3, 1.2, HITAM(), g, .5); putar('elko', [(4, 1.0), (4, 1.9), (3.75, 2.3), (4, 2.7), (4, 9.6), (3.7, 10.1)], al, a, b, t, g, 64)
+        q = cakram('atas elko', 3.72, mat_tex('elko', 'elko', .4), a, b, t+10.1, g)
+    a, b = P(25.4, 12.8); q = kotak('induktor', a, b, t, 12, 12, 6.8, mat_tex('induktor', 'induktor', .55, 'induktor_t', .4), g, .7, uv=True)
+    a, b = P(15.6, 13.2); kotak('ic', a, b, t+.2, 8.8, 7.6, 4.2, mat_tex('ic', 'ic', .5), g, .25, uv=True); kotak('sirip', a, b+4.6, t, 9.6, 2.6, 1.2, TIMAH(), g, .15)
+    for i in range(5): kotak('kaki ic', a+(i-2)*1.6, b-4.7, t, .8, 2.4, .5, TIMAH(), g, .1)
+    a, b = P(20.6, 3.0); kotak('potensio', a, b, t, 9.5, 4.7, 9.6, mat('biru potensio', (.02, .13, .55), .35), g, .3); putar('sekrup', [(1.2, 0), (1.2, 1.3), (1.05, 1.5), (.001, 1.5)], mat('kuningan', (.80, .55, .20), .3, 1), a-3.2, b, t+9.6, g, 32); kotak('alur sekrup', a-3.2, b, t+11.02, 2.2, .35, .1, HITAM(), g, .01)
+    a, b = P(28.6, 3.6); kotak('dioda', a, b, t, 4.4, 2.8, 2.1, HITAM(), g, .2); [kotak('k', a+s*2.6, b, t, 1.1, 1.6, .5, TIMAH(), g, .1) for s in (-1, 1)]
+    for px, py in ((12.2, 4.6), (14.4, 4.6)): a, b = P(px, py); smd(a, b, 1, 2, g, t, tegak=True)
+    return g
 WARNA = {'merah': (.62, .012, .012), 'hitam': (.012, .012, .013), 'kuning': (.80, .50, .01), 'hijau': (.01, .36, .07), 'biru': (.012, .10, .62), 'oranye': (.80, .17, .01), 'ungu': (.23, .04, .50), 'putih': (.7, .7, .7)}
 def kabel(nama, pts, warna, jari=.75, r=3.0, ujung=(0, 0)):
     """kabel tunggal; ujung=1 berarti kawat telanjang masuk lubang breadboard"""

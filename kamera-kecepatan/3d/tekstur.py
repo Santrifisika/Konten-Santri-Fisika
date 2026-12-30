@@ -120,6 +120,27 @@ def kasa(d):
         g.line((0, k, n, k), fill=(140, 142, 144), width=5); h.line((0, k, n, k), fill=255, width=6)
     im.save(f'{d}/kasa.png'); t.filter(ImageFilter.GaussianBlur(1.2)).save(f'{d}/kasa_t.png')
 
+def baterai(d):
+    # bungkus sel 18650: lebar = keliling 57,5 mm, tinggi = 65 mm
+    P = Papan(57.5, 65, (14, 112, 74))
+    for x in (28.75,):   # sisi yang menghadap kamera
+        P.teks(x-2.0, 32.5, '18650  Li-ion', 5.6, (244, 250, 246), 90); P.teks(x+3.6, 32.5, '3,7 V   2600 mAh', 3.3, (214, 236, 224), 90)
+        P.teks(x, 6.2, '+', 6, (255, 226, 90), 90); P.teks(x, 59.2, '–', 6, (244, 250, 246), 90)
+    P.kotak(0, 0, 57.5, 1.0, (8, 70, 46)); P.kotak(0, 64, 57.5, 65, (8, 70, 46)); P.simpan(d, 'baterai')
+
+def lm2596(d):
+    P = Papan(43.6, 21.3, (12, 58, 128)); acak_jalur(P, 22, 21, w=.3)
+    for x, y, t, tx, a in ((2.3, 2.6, 'IN+', 4.4, 'lm'), (2.3, 18.7, 'IN-', 4.4, 'lm'), (41.3, 2.6, 'OUT+', 39.2, 'rm'), (41.3, 18.7, 'OUT-', 39.2, 'rm')):
+        P.kotak(x-1.5, y-1.5, x+1.5, y+1.5, TIMAH, r=.3, tinggi=190); P.teks(tx, y, t, 1.75, jangkar=a)
+    for x, y in ((8.6, 18.9), (35, 2.4)): P.bulat(x, y, 1.75, (190, 194, 198)); P.bulat(x, y, 1.35, (10, 12, 14), 0)
+    P.teks(17.6, 20.2, 'LM2596  DC-DC', 1.35); P.simpan(d, 'lm2596')
+    for n, w, h, L, dasar in (('induktor', 12, 12, [('470', 6, 6, 3.6)], (30, 30, 32)), ('ic', 10.2, 8.8, [('LM2596S', 5.1, 3.4, 1.9), ('ADJ', 5.1, 6, 1.6)], (17, 17, 18)), ('elko', 8, 8, [('100', 4, 3.3, 2.0), ('35V', 4, 5.6, 1.7)], (176, 178, 182))):
+        Q = Papan(w, h, dasar)
+        if n == 'induktor': Q.bulat(6, 6, 5.2, (52, 52, 55), 120)
+        if n == 'elko': Q.dc.pieslice(Q.p(0, 0, 8, 8), 150, 210, fill=(24, 24, 28))
+        for t, x, y, m in L: Q.teks(x, y, t, m, (24, 24, 28) if n == 'elko' else (205, 205, 208))
+        Q.simpan(d, n)
+
 if __name__ == '__main__':
     d = sys.argv[1]; os.makedirs(d, exist_ok=True)
-    for f in (hcsr04, lcd, espcam, breadboard, kasa): f(d)
+    for f in (hcsr04, lcd, espcam, breadboard, kasa, baterai, lm2596): f(d)
