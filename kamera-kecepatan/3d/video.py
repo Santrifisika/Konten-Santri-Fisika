@@ -101,6 +101,7 @@ def aktor(berkas):
     if not os.path.exists(p) and '--t' in sys.argv: d, n = berkas.split('/'); a = [q[:-4] for q in os.listdir(f'{LP}/aktor/{d}') if q.endswith('.png')]; p = f'{LP}/aktor/{d}/'+min(a, key=lambda q: abs(int(q)-int(n)))+'.png'
     return Image.open(p).convert('RGBA')
 nomor = lambda t: f'{int(t*15+1e-6):04d}'           # gambar tokoh: 15 per detik, bernomor menurut waktu narasi
+tengah = lambda t: (int(t*15+1e-6)+.5)/15          # batas jeda dihitung dari tengah gambar, sama dengan gerak_maskot.py dan santri.py
 SANTRI = (360, 230)
 @functools.lru_cache(80)
 def badan_mobil(warna, f):
@@ -110,12 +111,12 @@ def badan_mobil(warna, f):
     if n: u = nd.sum(m, e, range(1, n+1)); m = np.isin(e, [i+1 for i in range(n) if u[i] > 1500])
     o = Image.new('L', (500, 470), 0); o.paste(Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.GaussianBlur(1)), (0, 354-SANTRI[1])); return o
 def santri(im, t, mobil):
-    if T['rakit']+10.4 < t < BUKA_LAGI-.1: return
+    if T['rakit']+10.4 < tengah(t) < BUKA_LAGI: return
     m = aktor('santri/'+nomor(t))
     if mobil and 0 <= mobil[1] < NFR[mobil[0]] and (t < T['rakit'] or t < T['merah']): m = m.copy(); m.putalpha(ImageChops.multiply(m.getchannel('A'), ImageChops.invert(badan_mobil(mobil[0], int(mobil[1])))))
     im.paste(m, SANTRI, m)
 def kecil(im, t):
-    if not T['kode']+.55 < t < BUKA_LAGI: m = aktor('jalan/'+nomor(t)); im.paste(m, (0, 340), m)
+    if not T['kode']+.55 < tengah(t) < BUKA_LAGI: m = aktor('jalan/'+nomor(t)); im.paste(m, (0, 340), m)
 def panel_jalan(t, lcd=None, mobil=None):
     """mobil = (warna, frame)"""
     im = buka('jalan/latar.png').copy()
@@ -319,7 +320,10 @@ def hud(g, u, tt, lewat2, sejak, fl, total, aktif):
     else: tag(g, x, y, f'v = 5 m ÷ {koma(total)} s = {fl} km/jam', 42, NAVY, .7+.3*pantul(k))
 def gambar(t):
     """video utuh: thumbnail dahulu, lalu adegan"""
-    if t >= DEPAN: return frame(t-DEPAN)
+    if t >= DEPAN:
+        im = frame(t-DEPAN); k = 1-ramp(t, DEPAN, DEPAN+.2)
+        if k > 0: samar(im, k)
+        return im
     import sampul; return sampul.gerak(sys.modules[__name__], t)
 def frame(t):
     if t >= T['tutup']: return adegan_tutup(t-T['tutup'])
