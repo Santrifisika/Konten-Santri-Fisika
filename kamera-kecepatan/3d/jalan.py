@@ -137,9 +137,10 @@ def panggung(res=(1080, 700), sampel=24):
     W = bpy.data.worlds.new('w'); s.world = W; W.use_nodes = True; n = W.node_tree; b = n.nodes['Background']; t = n.nodes.new('ShaderNodeTexSky'); t.sun_disc = False; t.sun_elevation = math.radians(46); t.sun_rotation = math.radians(215); n.links.new(t.outputs[0], b.inputs[0]); b.inputs[1].default_value = .135
     l = bpy.data.lights.new('matahari', 'SUN'); l.energy = 5.0; l.angle = math.radians(1.2); l.color = (1, .94, .84); o = bpy.data.objects.new('matahari', l); s.collection.objects.link(o); o.rotation_euler = (math.radians(46), 0, math.radians(-34))
     c = bpy.data.cameras.new('kam'); o = bpy.data.objects.new('kam', c); s.collection.objects.link(o); s.camera = o; c.lens = 35.5; c.sensor_width = 36; c.shift_y = .062; o.location = (0, -13, 5.0); o.rotation_euler = (Vector((0, 0, 1.28))-o.location).to_track_quat('-Z', 'Y').to_euler(); s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; return o
+def tempatkan(m): m['akar'].scale = (SM,)*3; m['akar'].location = (-3.28, -5.0, .14); m['akar'].rotation_euler[2] = math.radians(14); bpy.context.view_layer.update()
 def bangun(tex, warna='merah', teks_plat='SF 60 GAS'):
     k.TEX = tex; mk.SKALA = SM; lingkungan(tex); a = alat(tex); v = mb.mobil(warna, {'merah': (.42, .006, .008), 'kuning': (.80, .30, .008)}[warna], tex, teks_plat); v['akar'].location = (0, JALUR, 0)
-    m = mk.maskot(tex, 'santai', 'tunjuk'); m['akar'].scale = (SM,)*3; m['akar'].location = (-3.28, -5.0, .14); m['akar'].rotation_euler[2] = math.radians(14); return dict(alat=a, mobil=v, maskot=m)
+    m = mk.maskot(tex, 'santai', 'tunjuk'); tempatkan(m); return dict(alat=a, mobil=v, maskot=m)
 def proyeksi(T):
     from bpy_extras.object_utils import world_to_camera_view as w
     s = bpy.context.scene; bpy.context.view_layer.update(); return {n: [q.x, 1-q.y] for n, p in T.items() for q in [w(s, s.camera, Vector(p))]}

@@ -83,15 +83,20 @@ def warna_kepala(buka, senyum):
         x, y, z = P; a = np.abs(x); n = len(x); c = np.tile(np.array(KULIT), (n, 1)); mer = np.array(MERAH)
         def campur(w, t): w = np.clip(w, 0, 1)[:, None]; c[:] = c*(1-w)+np.array(t)*w
         campur(.50*np.exp(-(((a-6.3)/2.4)**2+((z-75.8)/1.9)**2))*(y < -4), mer); campur(.42*np.exp(-((x/2)**2+((z-76.8)/1.6)**2))*(y < -11), mer); campur(.45*(a > 11.0), mer)
-        m = mulut2d(P, max(buka, .12), senyum); d = dasar_kepala(P); campur(np.where((y < -7) & (d > -.7), np.clip((1.0-m)/.45, 0, 1), 0)*.75, L(198, 92, 84)); campur(np.where((m < .08) & (d < -.45) & (y > -12.5), 1, 0) if buka > .3 else 0*x, L(92, 18, 26))
-        jg = np.exp(-((x/2.3)**4+((z-68.6)/1.7)**4))*(y < -5.5)+.8*np.exp(-((x/.9)**2+((z-(73-buka-.95))/.45)**2))*(y < -8); rb = np.sin(x*23+z*3)*np.sin(z*17+x*5)*.12+.62; campur(jg*rb, L(52, 36, 30)); return c
+        m = mulut2d(P, max(buka, .12), senyum); d = dasar_kepala(P); campur(np.where((y < -7) & (d > -.7), np.clip((1.0-m)/(.45 if buka > .3 else 1.0), 0, 1), 0)*(.75 if buka > .3 else .5*np.exp(-(x/3.7)**6)), L(198, 92, 84)); campur(np.where((m < .08) & (d < -.45) & (y > -12.5), 1, 0) if buka > .3 else 0*x, L(92, 18, 26))
+        jg = np.exp(-((x/2.3)**4+((z-68.6)/1.7)**4))*(y < -5.5)+.8*np.exp(-((x/.9)**2+((z-(73-max(buka, .7)-.95))/.45)**2))*(y < -8); rb = np.sin(x*23+z*3)*np.sin(z*17+x*5)*.12+.62; campur(jg*rb, L(52, 36, 30)); return c
     return f
-def kepala(d, buka=3.0, senyum=.07, alis=0, kelopak=.0):
-    g = kosong('kepala', (0, 1.8, 66)); r = kosong('isi kepala', (0, -1.8, -64.5), g); kl = bahan('kulit', KULIT, .46, attr=True, sss=.28, skala=1.4, lapis=.06)
+def wajah(r, buka, senyum):
+    """kulit muka + gigi + lidah untuk satu bentuk mulut; dipakai lagi untuk gerak bicara"""
+    kl = _m['kulit']; ada = set(bpy.data.objects)
     mesh('muka', lambda p: kepala_sdf(p, buka, senyum), ((-14, 14), (-15.5, 13.2), (58, 95)), .17, kl, warna_kepala(buka, senyum), r)
     if buka > .8:
         mesh('gigi', lambda p: smax(smax(np.abs(np.sqrt(p[0]**2*.9+(p[1]+1.2)**2)-8.35)-.35, np.maximum(p[2]-74.6-.05*p[0]**2, 71.75+senyum*p[0]**2-p[2]), .25), np.maximum(np.abs(p[0])-4.4, p[1]+4), .2), ((-5, 5), (-11, -4), (70, 77)), .12, bahan('gigi', L(250, 248, 242), .2, lapis=.6), None, r)
         mesh('lidah', lambda p: ell(p, (0, -7.6, 73-buka+.15), (2.7, 2.6, .95)), ((-3.5, 3.5), (-11, -4), (66, 75)), .16, bahan('lidah', L(226, 104, 106), .35, sss=.2), None, r)
+    return [o for o in bpy.data.objects if o not in ada]
+def kepala(d, buka=3.0, senyum=.07, alis=0, kelopak=.0):
+    g = kosong('kepala', (0, 1.8, 66)); r = kosong('isi kepala', (0, -1.8, -64.5), g); kl = bahan('kulit', KULIT, .46, attr=True, sss=.28, skala=1.4, lapis=.06)
+    wajah(r, buka, senyum)
     # mata
     mt = bahan('mata', (1, 1, 1), .18, attr=True, lapis=1); R = 2.85; yc = -8.55
     for s in (-1, 1):

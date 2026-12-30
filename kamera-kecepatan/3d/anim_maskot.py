@@ -1,0 +1,48 @@
+"""Render maskot bergerak (RGBA). pakai: anim_maskot.py TEX KELUAR kecil|besar DAFTAR.json [bagian jumlahbagian]
+DAFTAR: [{"n": nama berkas, "m": mulut 0-4, "k": kedip 0-1, "kp": [angguk, toleh, miring] derajat, "a": [pose kanan, pose kiri, campuran 0-1, pose kiri tujuan], "al": alis}]"""
+import bpy, sys, os, math, json, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import maskot as mk
+MULUT = [(0, .045), (1.0, .055), (2.0, .065), (3.0, .07), (3.9, .062)]
+P = dict(mk.POSE); P.update({'bawah': ((-24, 34, 0), (-8, 6, 0), (0, 0, 0)), 'atas': ((-6, 128, 0), (0, 16, 0), (0, 0, 0)), 'jelas': ((-16, 16, 0), (-86, 14, 0), (0, 0, 0)), 'jelas2': ((-24, 26, 0), (-70, -8, 0), (0, 0, 0))})
+def campur(a, b, t): return [[u+(v-u)*t for u, v in zip(x, y)] for x, y in zip(P[a], P[b])]
+def atur(sendi, s, rot):
+    for o, r in zip(sendi, rot): o.rotation_euler = (math.radians(r[0]), -s*math.radians(r[1]), s*math.radians(r[2]))
+class Boneka:
+    def __init__(s, tex, kecil):
+        if kecil: mk.SKALA = __import__('jalan').SM
+        s.m = m = mk.maskot(tex, 'jelas' if False else 'santai', 'tunjuk', buka=0, senyum=MULUT[0][1]); r = [o for o in m['kepala'].children][0]
+        s.mulut = [[o for o in r.children if o.name.startswith('muka')]]+[mk.wajah(r, *q) for q in MULUT[1:]]
+        s.lid = [o for o in m['kepala'].children_recursive if o.name.startswith(('kelopak atas', 'bulu mata'))]; s.bola = [o for o in m['kepala'].children_recursive if o.name.startswith('bola mata')]; s.alis = [o for o in r.children if o.name.startswith('alis')]
+        ada = set(bpy.data.objects); mk.mesh('telapak buka', mk.tangan_sdf('buka', 1), ((-6, 6), (-5, 3), (-11, 3.5)), .15, mk._m['kulit tangan'], None, m['kanan'][2]); s.buka = [o for o in bpy.data.objects if o not in ada]; s.rapat = [o for o in m['kanan'][2].children if o not in s.buka]
+    def pose(s, q):
+        for i, g in enumerate(s.mulut):
+            for o in g: o.hide_render = i != q.get('m', 0)
+        for o in s.lid: o.rotation_euler[0] = math.radians(67*q.get('k', 0))
+        g = q.get('g', [0, 0])
+        for o in s.bola: o.rotation_euler = (math.radians(g[0]), 0, math.radians(g[1]))
+        for o in s.alis: o.location.z = q.get('al', 0)
+        a, t, r = q.get('kp', [0, 0, 0]); s.m['kepala'].rotation_euler = (math.radians(a), math.radians(r), math.radians(t)); kn, kr, c, kr2 = q.get('a', ['santai', 'tunjuk', 0, 'tunjuk']); w = q.get('w', [0, 0])
+        R = campur('santai', kn, q.get('ck', 1)); R[1][0] += w[0]; R[0][1] += w[1]*.4; atur(s.m['kanan'], -1, R); L = campur(kr, kr2, c); L[1][1] += w[1]; L[0][0] += w[0]*.3; atur(s.m['kiri'], 1, L); b = q.get('b', [0, 0]); s.m['badan'].rotation_euler = (0, math.radians(b[0]), math.radians(b[1]))
+        op = kn.startswith(('jelas', 'sapa')) and q.get('ck', 1) > .35
+        for o in s.buka: o.hide_render = not op
+        for o in s.rapat: o.hide_render = op
+def simpan(p): r = bpy.context.scene.render; r.film_transparent = True; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 30; r.filepath = p; bpy.ops.render.render(write_still=True)
+KECIL = (24, 372, 330, 700); BESAR = (720, 896)
+if __name__ == '__main__':
+    tex, out, ukuran, daftar = sys.argv[1:5]; D = json.load(open(daftar)); bg, jb = (int(sys.argv[5]), int(sys.argv[6])) if len(sys.argv) > 6 else (0, 1); D = D[bg::jb]
+    if ukuran == 'kecil':
+        import anim_jalan as A, jalan as J
+        A.siap(tex, 12); luar = list(bpy.data.objects); B = Boneka(tex, True); J.tempatkan(B.m); A.potong(*KECIL)
+        for o in luar: o.visible_camera = False
+    else:
+        bpy.ops.wm.read_factory_settings(use_empty=True); B = Boneka(tex, False); sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = BESAR; r.use_persistent_data = True; sc.cycles.samples = 8; sc.cycles.use_denoising = True; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .03; sc.cycles.max_bounces = 5; sc.view_settings.look = 'AgX - Medium High Contrast'
+        W = bpy.data.worlds.new('w'); sc.world = W; W.use_nodes = True; b = W.node_tree.nodes['Background']; b.inputs[0].default_value = (.70, .86, 1, 1); b.inputs[1].default_value = .62
+        from mathutils import Vector
+        def area(p, uk, e, c, ke): l = bpy.data.lights.new('a', 'AREA'); l.size = uk; l.energy = e; l.color = c; o = bpy.data.objects.new('a', l); sc.collection.objects.link(o); o.location = p; o.rotation_euler = (Vector(ke)-Vector(p)).to_track_quat('-Z', 'Y').to_euler()
+        area((-90, -120, 170), 70, 470000, (1, .95, .88), (0, 0, 65)); area((120, -90, 90), 90, 130000, (.82, .92, 1), (0, 0, 60)); area((40, 130, 150), 60, 330000, (1, 1, 1), (0, 0, 75))
+        c = bpy.data.cameras.new('k'); o = bpy.data.objects.new('k', c); sc.collection.objects.link(o); sc.camera = o; c.sensor_fit = 'VERTICAL'; c.sensor_height = 36; c.lens = 80; o.location = (12, -92/36*80, 62); o.rotation_euler = (math.pi/2, 0, 0); c.clip_end = 5000
+    for q in D:
+        p = f"{out}/{q['n']}.png"
+        if os.path.exists(p): continue
+        t = time.time(); B.pose(q); simpan(p); print('MASKOT', q['n'], round(time.time()-t, 1), flush=True)
