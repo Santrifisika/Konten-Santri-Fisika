@@ -52,13 +52,14 @@ python kamera-kecepatan/3d/susun.py . jalan hasil tampilan.png
 `L` adalah folder lapisan dengan subfolder `jalan`, `rkt`, `mk`, dan `ayat`. Tiap baris bisa dijalankan terpisah, dan gambar yang sudah ada dilewati untuk mobil dan maskot. Tanpa GPU, 4 inti, totalnya sekitar satu jam.
 ```
 A=kamera-kecepatan/3d
-for m in latar "kuning 0 999" "merah 0 999" foto; do python $A/anim_jalan.py TEX L/jalan $m; done
+for m in latar bayangan "kuning 0 999" "merah 0 999" foto; do python $A/anim_jalan.py TEX L/jalan $m; done
 for m in jalur layar "pasang 0 7" "pasang 7 11"; do python $A/anim_rangkaian.py TEX L/rkt $m; done
 python $A/gerak_maskot.py L
 python $A/anim_maskot.py TEX L/mk kecil L/kecil.json
 python $A/anim_maskot.py TEX L/mk besar L/besar.json
 python $A/anim_maskot.py TEX L/mk kecil L/kecil.json 0 1 mulut
 python $A/anim_maskot.py TEX L/mk besar L/besar.json 0 1 mulut
+python $A/anim_maskot.py TEX L/mk besar L/besar.json 0 1 kaki
 node $A/ayat/kartu.js . L/ayat
 mkdir -p L/vo && python $A/narasi.py L/vo
 $A/render_video.sh . L bisu.mp4

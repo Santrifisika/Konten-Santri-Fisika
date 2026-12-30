@@ -8,7 +8,7 @@ const KARTU = [['luqman-19.json', '', [0, 3], 'Dan sederhanakanlah dalam berjala
 const css = `@font-face{font-family:AQ;src:url(data:font/woff2;base64,${b64(path.join(D, 'amiri-quran-arabic-400-normal.woff2'))})}
 @font-face{font-family:B;font-weight:600;src:url(data:font/woff2;base64,${bal(600)})}@font-face{font-family:B;font-weight:800;src:url(data:font/woff2;base64,${bal(800)})}
 *{margin:0}body{width:900px;background:transparent}b{color:#ffcd28;font-weight:inherit}
-#a{font:72px/2.36 AQ;text-wrap:balance;direction:rtl;text-align:center;color:#fff;padding:0 14px 6px}#t{font:600 42px/1.34 B;text-wrap:balance;text-align:center;color:#e8f5fc;padding:4px 24px 8px}`;
+#a{font:68px/2.3 AQ;text-wrap:balance;direction:rtl;text-align:center;color:#fff;padding:0 14px 6px}#t{font:600 42px/1.34 B;text-wrap:balance;text-align:center;color:#e8f5fc;padding:4px 24px 8px}`;
 (async () => {
   const b = await chromium.launch();
   for (const [f, akhir, [i, j], p] of KARTU) {

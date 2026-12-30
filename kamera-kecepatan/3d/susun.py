@@ -2,7 +2,7 @@
 import sys, json
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-W, H, YA, HA, HB = 1080, 1920, 170, 700, 840; YB = YA+HA; NAVY, KUNING, LANGIT = (20, 44, 84), (255, 205, 40), (232, 245, 252)
+W, H, YA, HA, HB = 1080, 1920, 170, 700, 840; YB = YA+HA; YK = 1680; NAVY, KUNING, LANGIT = (20, 44, 84), (255, 205, 40), (232, 245, 252)   # YK = awal bilah kaki, tepat di bawah kotak baterai
 class Gambar:
     def __init__(s, repo): s.F = repo+'/template/node_modules/@fontsource/baloo-2/files/baloo-2-latin-%d-normal.woff2'; s.repo = repo; s.im = Image.new('RGB', (W, H), LANGIT); s.d = ImageDraw.Draw(s.im)
     def f(s, n, w=700): return ImageFont.truetype(s.F % w, n)
@@ -30,7 +30,8 @@ class Gambar:
     def kepala(s, a='Kamera Deteksi Kecepatan', b='ESP32-CAM + 2 ultrasonik'):
         s.bilah(0, YA); s.d.rectangle((0, YA-7, W, YA), fill=KUNING); s.logo(94, 82, 142); s.d.text((188, 54), a, font=s.f(56, 800), fill='white', anchor='lm'); F = s.f(35, 800); w = s.d.textlength('@santrifisika', font=F)+40; s.d.rounded_rectangle((188, 92, 188+w, 146), 27, fill=KUNING); s.d.text((188+w/2, 119), '@santrifisika', font=F, fill=NAVY, anchor='mm'); s.d.text((188+w+22, 119), b, font=s.f(33, 600), fill=(214, 230, 248), anchor='lm')
     def kaki(s, t='@santrifisika', b='Belajar fisika, makin mengenal Sang Pencipta'):
-        y = YB+HB; s.bilah(y, H); s.d.rectangle((0, y, W, y+7), fill=KUNING); F = s.f(52, 800); w = s.d.textlength(t, font=F); x = (W-w-104)/2; s.logo(x+42, y+72, 92); s.d.text((x+104, y+72), t, font=F, fill='white', anchor='lm'); s.d.text((W/2, y+148), b, font=s.f(34, 600), fill=KUNING, anchor='mm')
+        """tanpa logo (sudah ada di kepala). Tulisan dirapatkan ke atas supaya tidak terpotong atau tertutup tombol di tepi bawah layar"""
+        s.bilah(YK, H); s.d.rectangle((0, YK, W, YK+7), fill=KUNING); s.d.text((W/2, YK+47), t, font=s.f(50, 800), fill='white', anchor='mm'); s.d.text((W/2, YK+101), b, font=s.f(38, 700), fill=KUNING, anchor='mm')
 if __name__ == '__main__':
     repo, atas, bawah, out = sys.argv[1:5]; g = Gambar(repo); g.kepala(); g.im.paste(Image.open(atas+'.png').convert('RGB').resize((W, HA), Image.LANCZOS), (0, YA)); g.im.paste(Image.open(bawah+'.png').convert('RGB').resize((W, HB), Image.LANCZOS), (0, YB)); J = json.load(open(atas+'.json')); P = lambda n: (J[n][0]*W, YA+J[n][1]*HA)
     Jb = json.load(open(bawah+'.json')); g.kilat(*P('flash'), 58); g.kilat(Jb['flash'][0]*W, YB+Jb['flash'][1]*HB, 95)

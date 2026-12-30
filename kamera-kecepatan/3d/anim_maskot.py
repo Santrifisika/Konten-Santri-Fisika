@@ -1,4 +1,5 @@
-"""Render maskot bergerak (RGBA). pakai: anim_maskot.py TEX KELUAR kecil|besar DAFTAR.json [bagian jumlahbagian] [mulut]
+"""Render maskot bergerak (RGBA). pakai: anim_maskot.py TEX KELUAR kecil|besar DAFTAR.json [bagian jumlahbagian] [mulut|kaki]
+"kaki" di akhir (hanya besar) = sambungan sarung sampai sandal -> KELUAR/kaki/<nama>.png
 "mulut" di akhir = render hanya daerah mulut, 5 bentuk per pose -> KELUAR/mulut/<nama>_<0-4>.png + .json (letak), untuk gerak bibir mengikuti narasi.
 DAFTAR: [{"n": nama berkas, "m": mulut 0-4, "k": kedip 0-1, "kp": [angguk, toleh, miring] derajat, "a": [pose kanan, pose kiri, campuran 0-1, pose kiri tujuan], "al": alis,
 "e": ayunan siku kanan, "kx": geser kamera}]"""
@@ -39,7 +40,7 @@ def kotak_mulut(B, w, h, tepi=5):
     sc = bpy.context.scene; bpy.context.view_layer.update(); r = [o for o in B.m['kepala'].children][0]; q = [wc(sc, sc.camera, r.matrix_world @ Vector((x, y, z))) for x in (-7, 7) for y in (-10.5, -4) for z in (61.5, 78)]
     X = [v.x*w for v in q]; Y = [(1-v.y)*h for v in q]; return int(min(X))-tepi, int(min(Y))-tepi, int(max(X))+tepi, int(max(Y))+tepi
 def simpan(p): r = bpy.context.scene.render; r.film_transparent = True; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 30; r.filepath = p; bpy.ops.render.render(write_still=True)
-KECIL = (24, 372, 330, 700); BESAR = (720, 896)
+KECIL = (24, 372, 330, 700); BESAR = (720, 896); KAKI = (880, 1104)   # KAKI: baris gambar besar untuk sambungan sarung + sandal
 if __name__ == '__main__':
     tex, out, ukuran, daftar = sys.argv[1:5]; D = json.load(open(daftar)); bg, jb = (int(sys.argv[5]), int(sys.argv[6])) if len(sys.argv) > 6 else (0, 1); D = D[bg::jb]
     if ukuran == 'kecil':
@@ -53,6 +54,13 @@ if __name__ == '__main__':
         def area(p, uk, e, c, ke): l = bpy.data.lights.new('a', 'AREA'); l.size = uk; l.energy = e; l.color = c; o = bpy.data.objects.new('a', l); sc.collection.objects.link(o); o.location = p; o.rotation_euler = (Vector(ke)-Vector(p)).to_track_quat('-Z', 'Y').to_euler()
         area((-90, -120, 170), 70, 470000, (1, .95, .88), (0, 0, 65)); area((120, -90, 90), 90, 130000, (.82, .92, 1), (0, 0, 60)); area((40, 130, 150), 60, 330000, (1, 1, 1), (0, 0, 75))
         c = bpy.data.cameras.new('k'); o = bpy.data.objects.new('k', c); sc.collection.objects.link(o); sc.camera = o; c.sensor_fit = 'VERTICAL'; c.sensor_height = 36; c.lens = 80; o.location = (12, -92/36*80, 62); o.rotation_euler = (math.pi/2, 0, 0); c.clip_end = 5000
+    if sys.argv[-1] == 'kaki':                    # sambungan bawah: kamera sama, bidang gambar diperpanjang ke bawah
+        r = bpy.context.scene.render; w, h = BESAR[0], KAKI[1]; r.resolution_y = h; c.sensor_height = 36*h/BESAR[1]; c.shift_y = -(h-BESAR[1])/2/h; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, 0, 1-KAKI[0]/h; os.makedirs(out+'/kaki', exist_ok=True)
+        for q in D:
+            p = f"{out}/kaki/{q['n']}.png"
+            if os.path.exists(p): continue
+            t = time.time(); B.pose(q); o.location.x = 12+q.get('kx', 0); simpan(p); print('KAKI', q['n'], round(time.time()-t, 1), flush=True)
+        sys.exit()
     if sys.argv[-1] == 'mulut':
         w, h, ox, oy = (1080, 700, KECIL[0], KECIL[1]) if ukuran == 'kecil' else (*BESAR, 0, 0); r = bpy.context.scene.render; r.use_border = r.use_crop_to_border = True; os.makedirs(out+'/mulut', exist_ok=True)
         for q in D:

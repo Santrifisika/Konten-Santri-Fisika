@@ -31,6 +31,7 @@ def lcd_semua(tex, out):
     for q, a, b in (('siaga', 'Tidak ada mobil', 'Batas 30 km/jam'), ('25', 'Laju: 25 km/jam', 'NORMAL'), ('60', 'Laju: 60 km/jam', 'NGEBUT! DIFOTO')): lcd(tex, a, b); simpan(f'{out}/lcd_{q}.png')
 def siap(tex, sampel):
     bpy.ops.wm.read_factory_settings(use_empty=True); k.TEX = tex; mk.SKALA = J.SM; J.lingkungan(tex); a = J.alat(tex); J.panggung((W, H), sampel); return a
+BAYANG = (0, 500, 640, 700)                      # daerah bayangan maskot
 PITA = (0, 354, W, 585)                          # pita layar yang dilalui mobil
 def sensor(S, fase, x=None):
     for s in S: s.atur(fase, x is not None and x-2.0 < s.x < x+2.04)
@@ -54,8 +55,12 @@ if __name__ == '__main__':
         siap(tex, 24); v = mb.mobil('merah', (.42, .006, .008), tex, 'SF 60 GAS'); mb.perhalus(v['akar']); v['akar'].location = (float(sys.argv[4]) if len(sys.argv) > 4 else 1.35, J.JALUR, 0); s = bpy.context.scene; s.render.resolution_x, s.render.resolution_y = 800, 600; o = s.camera; o.data.lens = 46; o.data.shift_y = 0; o.location = (J.XK-.1, J.YT-.75, 2.0); q = J.Vector((v['akar'].location.x+1.72, J.JALUR+.02, .58)); o.rotation_euler = (q-o.location).to_track_quat('-Z', 'Y').to_euler()
         l = bpy.data.lights.new('kilat', 'POINT'); l.energy = 260; l.shadow_soft_size = .08; p = bpy.data.objects.new('kilat', l); s.collection.objects.link(p); p.location = o.location+J.Vector((.25, -.1, .1)); simpan(out+'/foto.png')
     elif mode == 'lcd': siap(tex, 48); lcd_semua(tex, out)
+    elif mode == 'bayangan':                      # bayangan maskot di trotoar: gambar pengali, dipasang di atas latar dan mobil
+        from PIL import Image, ImageFilter
+        siap(tex, 48); potong(*BAYANG); simpan(out+'/_a.png'); m = mk.maskot(tex, 'santai', 'tunjuk'); J.tempatkan(m); [setattr(o, 'visible_camera', False) for o in m['akar'].children_recursive]; simpan(out+'/_b.png')
+        a, b = [np.asarray(Image.open(f'{out}/_{q}.png').convert('RGB').filter(ImageFilter.GaussianBlur(.8))).astype(float) for q in 'ab']; q = np.clip((b+4)/(a+4), 0, 1); q = np.clip(1-(1-q-.03)/.97, 0, 1); Image.fromarray((q*255).round().astype('uint8')).save(out+'/bayang.png'); [os.remove(f'{out}/_{q}.png') for q in 'ab']
     elif mode == 'latar':
-        siap(tex, 48); m = mk.maskot(tex, 'santai', 'tunjuk'); J.tempatkan(m); [setattr(o, 'visible_camera', False) for o in m['akar'].children_recursive]; lcd(tex, '', ''); simpan(out+'/latar.png')
+        siap(tex, 48); lcd(tex, '', ''); simpan(out+'/latar.png')
         json.dump(J.proyeksi({'s1': (J.X1, J.YT, J.ZS+.35), 's2': (J.X2, J.YT, J.ZS+.35), 'kam': (J.XK, J.YT, 2.7), 'flash': tuple(bpy.data.objects['flash'].matrix_world.translation)}), open(out+'/titik.json', 'w'))
         lcd_semua(tex, out)
         potong(*PITA); S = [Sinar(J.X1), Sinar(J.X2)]; bpy.context.scene.cycles.samples = 24

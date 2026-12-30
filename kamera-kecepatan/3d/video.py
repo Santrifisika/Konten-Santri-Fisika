@@ -1,9 +1,9 @@
 """Penyusun video 1080x1920. pakai: video.py REPO LAPISAN KELUAR.mp4 [bagian jumlah] | video.py REPO LAPISAN gambar.png --t 12.3"""
 import sys, os, json, math, re, subprocess, functools
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from susun import Gambar, W, H, YA, HA, HB, YB, NAVY, KUNING, LANGIT
+from susun import Gambar, W, H, YA, HA, HB, YB, YK, NAVY, KUNING, LANGIT
 REPO, LP = sys.argv[1], sys.argv[2]; FPS = 30; MERAH, HIJAU, BIRU = (214, 34, 40), (22, 150, 84), (36, 104, 196)
 JF = '/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-%s.ttf'
 G0 = Gambar(REPO)
@@ -85,7 +85,7 @@ def bintang(r):
     return np.clip(L*np.clip((3.5-q)/1, 0, 1), 0, 1)
 def samar(im, k):
     """peralihan putih lembut, hanya di antara kepala dan kaki supaya logo + @santrifisika selalu tampak"""
-    s = im.crop((0, YA, W, YB+HB)); im.paste(Image.blend(s, Image.new('RGB', s.size, (226, 240, 250)), .85*k), (0, YA))
+    s = im.crop((0, YA, W, YK)); im.paste(Image.blend(s, Image.new('RGB', s.size, (226, 240, 250)), .85*k), (0, YA))
 def kilat(im, x, y, r, kuat):
     if kuat <= .02: return
     a = bintang(r); n = a.shape[0]//2; m = Image.fromarray((a*klem(kuat)*255).astype('uint8')); im.paste(Image.new('RGB', m.size, (255, 253, 244)), (int(x)-n, int(y)-n), m)
@@ -106,7 +106,7 @@ def panel_jalan(t, lcd=None, mobil=None, klip='jalan', tk=None):
     else: m = Image.new('L', (400, 320), 0); ImageDraw.Draw(m).polygon([(x*4-3480, y*4-1260) for x, y in ((880.8, 327), (954.6, 333), (952.8, 350.3), (879.3, 344.5))], fill=235); im.paste(Image.new('RGB', (100, 80), (14, 22, 62)), (870, 315), m.resize((100, 80), Image.LANCZOS))   # belum ada daya: layar gelap
     if mobil and 0 <= mobil[1] < NFR[mobil[0]]: tempel(im, f'jalan/{mobil[0]}_{int(mobil[1]):03d}.png', 0, 354, (W, HA))
     elif mobil != 0: tempel(im, f'jalan/siaga_{int(t*15) % 12:02d}.png', 0, 354, (W, HA))
-    kecil(im, klip, t if tk is None else tk); return im
+    b = buka('jalan/bayang.png'); q = im.crop((0, 500, 640, 700)); im.paste(ImageChops.multiply(q, b), (0, 500)); kecil(im, klip, t if tk is None else tk); return im
 def label_jalan(g, a=1.0):
     P = lambda n: (PT[n][0]*W, YA+PT[n][1]*HA); a, b = P('s1'), P('s2'); y = a[1]-24; x0, x1 = a[0]+66, b[0]-66; g.d.line((x0, y, x1, y), fill=KUNING, width=5)
     for x, q in ((x0, 1), (x1, -1)): g.d.polygon([(x, y), (x+q*18, y-11), (x+q*18, y+11)], fill=KUNING)
@@ -124,7 +124,7 @@ def rangka(judul=None):
     if 'a' not in _kp: g = Gambar(REPO); g.kepala(); g.kaki(); _kp['a'] = g.im
     g = Gambar(REPO); g.im = _kp['a'].copy(); g.d = ImageDraw.Draw(g.im); return g
 def susun(g, a, b, label=True):
-    g.im.paste(a, (0, YA)); g.im.paste(b, (0, YB)); g.d = ImageDraw.Draw(g.im); g.d.rectangle((0, YB-5, W, YB+5), fill=KUNING); g.d.rectangle((0, YA-7, W, YA), fill=KUNING)
+    g.im.paste(a, (0, YA)); g.im.paste(b.crop((0, 0, W, YK-YB)), (0, YB)); g.d = ImageDraw.Draw(g.im); g.d.rectangle((0, YB-5, W, YB+5), fill=KUNING); g.d.rectangle((0, YA-7, W, YA), fill=KUNING)
     if label: label_jalan(g)
 def besar(im, isi, x, y, n, warna='white', tepi=NAVY, lebar=9, skala=1.0, putar=0, w=800):
     """teks besar bergaris tepi, bisa diskala dan diputar"""
@@ -217,10 +217,17 @@ def latar_rumus():
     a = buka('jalan/latar.png'); k = H/HA*1.02; a = a.resize((int(W*k), int(HA*k)), Image.BICUBIC); x = int(a.width*.5-W/2); a = a.crop((x, 10, x+W, 10+H)).filter(ImageFilter.GaussianBlur(17)); n = np.asarray(a).astype(float); g = np.linspace(.62, .30, H)[:, None, None]; return Image.fromarray((n*(1-g)+np.array(NAVY)*g).astype('uint8'))
 @functools.lru_cache(None)
 def bingkai(judul, sub):
-    g = Gambar(REPO); g.kepala(judul, sub); g.kaki(); return g.im.crop((0, 0, W, YA)), g.im.crop((0, YB+HB, W, H))
-def berbingkai(im, judul, sub): a, b = bingkai(judul, sub); im.paste(a, (0, 0)); im.paste(b, (0, YB+HB)); return im
+    g = Gambar(REPO); g.kepala(judul, sub); g.kaki(); return g.im.crop((0, 0, W, YA)), g.im.crop((0, YK, W, H))
+def berbingkai(im, judul, sub): a, b = bingkai(judul, sub); im.paste(a, (0, 0)); im.paste(b, (0, YK)); return im
+@functools.lru_cache(200)
+def utuh(klip, i, b):
+    """maskot besar dari kopiah sampai sandal: gambar atas + sambungan bawah (anim_maskot.py ... kaki)"""
+    m = Image.new('RGBA', (720, 1104), (0, 0, 0, 0)); k = buka(f'mk/kaki/{klip}_{i:02d}.png', 'RGBA'); a = boneka(klip, i, b); m.paste(k, (0, 880)); m.paste(a.crop((0, 0, 720, 880)), (0, 0)); q = np.asarray(a.crop((0, 880, 720, 896))).astype(float); r = np.asarray(k.crop((0, 0, 720, 16))).astype(float); v = np.linspace(0, 1, 16)[:, None, None]; m.paste(Image.fromarray((q*(1-v)+r*v).round().astype('uint8')), (0, 880)); return m
+TAPAK = 1090                                     # baris sandal pada gambar utuh; badan berpusat di x = 243
 def maskot_besar(im, klip, t, x, y, sk, b=0):
-    m = boneka(klip, int(t*15) % JML[klip], b); m = m.resize((int(m.width*sk), int(m.height*sk)), Image.BICUBIC); im.paste(m, (int(x), int(y)), m)
+    """(x, y) = titik di antara kedua sandal"""
+    s = Image.new('L', (int(460*sk), int(120*sk)), 0); ImageDraw.Draw(s).ellipse((60*sk, 34*sk, 400*sk, 86*sk), fill=150); s = s.filter(ImageFilter.GaussianBlur(15*sk)); im.paste(Image.new('RGB', s.size, (8, 18, 38)), (int(x-230*sk), int(y-66*sk)), s)
+    m = utuh(klip, int(t*15) % JML[klip], b); m = m.resize((int(m.width*sk), int(m.height*sk)), Image.LANCZOS); im.paste(m, (int(x-243*sk), int(y-TAPAK*sk)), m)
 def adegan_rumus(u):
     im = latar_rumus().copy(); g = Gambar(REPO); g.im = im; g.d = ImageDraw.Draw(im); k = pantul(ramp(u, 0, .45), 1.1); x0, y0, x1, y1 = 50, 200, 1030, 950; m = Image.new('RGBA', (x1-x0, y1-y0), (0, 0, 0, 0)); d = ImageDraw.Draw(m); w, h = m.size
     d.rounded_rectangle((0, 0, w-1, h-1), 34, fill=(252, 253, 255, 255), outline=(*KUNING, 255), width=9); d.rounded_rectangle((40, 34, w-40, 118), 22, fill=NAVY); d.text((w/2, 77), 'Dari mana alat tahu lajunya?', font=F(50, 800), fill='white', anchor='mm')
@@ -239,7 +246,7 @@ def adegan_rumus(u):
         s *= .92+.08*q; f = F(int(58*s)+1, 800); hw, hh = 395*s, 47*s; d.rounded_rectangle((w/2-hw, 668-hh, w/2+hw, 668+hh), 26*s, fill=MERAH if u >= j else NAVY); kiri, kanan = '16,7 × 3,6', '60 km/jam' if u >= j else '?'; e = 74*s; lw = d.textlength(kiri, font=f); x = w/2-(lw+e+d.textlength(kanan, font=f))/2; d.text((x, 668), kiri, font=f, fill='white', anchor='lm'); d.text((x+lw+e, 668), kanan, font=f, fill='white', anchor='lm')
         for y in (-9, 9): d.line([(x+lw+e/2+v*19*s, 668+y*s-(4*s*math.sin(v*math.pi) if u >= j else 0)) for v in np.linspace(-1, 1, 17)], fill='white', width=max(1, int(7*s)), joint='curve')   # font tidak punya tanda 'kira-kira sama', jadi digambar
     if k < .999: m = m.resize((max(2, int(w*k)), max(2, int(h*k))), Image.BICUBIC)
-    lapis(im, m, (x0+x1)/2-m.width/2, (y0+y1)/2-m.height/2, 24); maskot_besar(im, 'rumus', u, -80+(1-keluar(ramp(u, 0, .5)))*-700, 884, 1.3, bibir(u+T['rumus'])); return berbingkai(im, 'Rumus di Balik Alatnya', 'laju, jarak, dan waktu')
+    lapis(im, m, (x0+x1)/2-m.width/2, (y0+y1)/2-m.height/2, 24); maskot_besar(im, 'rumus', u, 430-(1-keluar(ramp(u, 0, .5)))*800, YK-14, .67, bibir(u+T['rumus'])); return berbingkai(im, 'Rumus di Balik Alatnya', 'laju, jarak, dan waktu')
 def pudar(im, m, x, y, k):
     if k > .01: im.paste(m, (int(x), int(y)), m.getchannel('A').point(lambda v: int(v*klem(k))))
 @functools.lru_cache(None)
@@ -260,11 +267,11 @@ def balon():
 def adegan_renungan(t):
     """ayat lalu hadis. Tenang: hanya memudar, tanpa pantulan"""
     im = Image.blend(latar_rumus(), Image.new('RGB', (W, H), (10, 24, 50)), .42); u = t-T['ayat']; naik = lambda a, b=.6: halus(ramp(t, a, a+b))
-    for k, awal, usai, tr0, sm0, y0 in ((kartu('luqman-19.json', '', 'Allah SWT berfirman', None), T['ayat'], T['hadis']-.1, C['ayat:Dan'], C['ayat:Surah'], 208), (kartu('bukhari-1671.json', '-hadis', 'Rasulullah SAW bersabda', 'saat rombongan memacu untanya'), T['hadis'], 1e9, C['hadis:Wahai'], C['hadis:Hadis'], 262)):
+    for k, awal, usai, tr0, sm0, y0 in ((kartu('luqman-19.json', '', 'Allah SWT berfirman', None), T['ayat'], T['hadis']-.1, C['ayat:Dan'], C['ayat:Surah'], 208), (kartu('bukhari-1671.json', '-hadis', 'Rasulullah SAW bersabda', 'saat rombongan memacu untanya'), T['hadis'], 1e9, C['hadis:Wahai'], C['hadis:Hadis'], 212)):
         q = naik(awal, .5)*(1-halus(ramp(t, usai-.35, usai)))
         if q <= .01: continue
         p, ar, tr, s, ya, yt, h = k; x = (W-p.width)//2; y = y0+int((1-naik(awal, .5))*36); pudar(im, p, x, y, q); pudar(im, ar, (W-ar.width)//2, y+ya, q*naik(awal+.35, .8)); pudar(im, tr, (W-tr.width)//2, y+yt, q*naik(tr0-.2)); pudar(im, s, x, y+h-42, q*naik(sm0-.1, .45))
-    x = 20-int((1-keluar(ramp(u, 0, .6)))*600); maskot_besar(im, 'adab', u, x, 1098, .95, bibir(t)); q = naik(C['jalan0']-.12, .4); pudar(im, balon(), 440, 1180+int((1-q)*24), q); return berbingkai(im, 'Renungan', 'ayat dan hadis')
+    maskot_besar(im, 'adab', u, 250-(1-keluar(ramp(u, 0, .6)))*600, YK-14, .64, bibir(t)); q = naik(C['jalan0']-.12, .4); pudar(im, balon(), 392, 1036+int((1-q)*24), q); return berbingkai(im, 'Renungan', 'ayat dan hadis')
 def tombol(im, x, y, sk, sudah, tekan):
     """tombol Follow yang berubah jadi Mengikuti"""
     if sk <= .02: return
@@ -280,7 +287,7 @@ def adegan_tutup(u):
         k = keluar(ramp(u, klik-.55, klik-.05)); x, y = W/2+150+(1-k)*170, 742+(1-k)*150; o = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o); a = 1-ramp(u, klik+.2, klik+.5); r = 34-7*math.exp(-((u-klik)/.09)**2); d.ellipse((x-r, y-r, x+r, y+r), fill=(255, 255, 255, int(215*a)), outline=(*NAVY, int(255*a)), width=6)
         if u > klik: v = ramp(u, klik, klik+.45); e = 34+90*v; d.ellipse((x-e, y-e, x+e, y+e), outline=(255, 255, 255, int(230*(1-v))), width=8)
         im.paste(o, (0, 0), o)
-    b = bibir(t); maskot_besar(im, 'sapa', u, -24, 806, 1.32, b if t < C['tutup:Pencipta']+.9 else 2); return im
+    b = bibir(t); maskot_besar(im, 'sapa', u, 500, 1872, 1.0, b if t < C['tutup:Pencipta']+.9 else 2); return im
 
 # ================= frame =================
 def lewat(g, t, u, warna, klip):
@@ -344,8 +351,8 @@ def frame(t):
     else:                                                                    # mobil 60 km/jam
         u = t-MOBIL['merah']; f, ft, l2, tt, sj, tot, fl = lewat(g, t, u, 'merah', 'santai' if t < C['kmj60'] else 'jalan'); hud(g, u, tt, l2, sj, fl, tot, f >= F_S1['merah']); pelan(g)
         if ft is not None:
-            efek_foto(g, ft); tag(g, 288, YB+2, 'NGEBUT! DIFOTO', 52, MERAH, pantul(ramp(ft, .15, .45))); k = pantul(ramp(t, C['foto']-.15, C['foto']+.3), .8); k *= 1-halus(ramp(t, T['rumus']-.35, T['rumus']-.05))
-            if k > .01: m = hp(); lapis(g.im, m, W+20-(m.width+50)*k, 790, 26)
+            efek_foto(g, ft); tag(g, 360, YB+2, 'NGEBUT! DIFOTO', 41, MERAH, pantul(ramp(ft, .15, .45))); k = pantul(ramp(t, C['foto']-.15, C['foto']+.3), .8); k *= 1-halus(ramp(t, T['rumus']-.35, T['rumus']-.05))
+            if k > .01: m = hp(); lapis(g.im, m, W+20-(m.width+50)*k, 764, 26)
     return g.im
 def pelan(g): g.pil(W-112, YA+110, 'gerak lambat', 22, (70, 86, 112))
 def efek_foto(g, ft):
