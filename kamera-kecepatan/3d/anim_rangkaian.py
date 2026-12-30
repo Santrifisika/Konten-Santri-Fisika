@@ -73,7 +73,7 @@ if __name__ == '__main__':
                     z = 11*(1-t)**2 if t < 1 else 0
                     for o in akar: o.location.z = asal[o]+z
                 else:
-                    for o in C: o.data.bevel_factor_end = 1-(1-t)**1.6
+                    for o in C: o.data.bevel_factor_mapping_end = 'SPLINE'; o.data.bevel_factor_end = 1-(1-t)**1.6
                     for o in K: o.hide_render = f < n-1
                 bpy.context.scene.cycles.samples = 28 if f == n-1 else 10; simpan(f'{out}/p{i:02d}_{f:02d}.png'); print('PASANG', nm, f, flush=True)
             info[nm] = dict(i=i, n=n, kotak=kt)
