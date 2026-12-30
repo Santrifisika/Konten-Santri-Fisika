@@ -208,7 +208,7 @@ def latar_rumus():
 def maskot_besar(im, klip, t, x, y, sk):
     n = {'rumus': 60, 'sapa': 24}[klip]; m = buka(f'mk/{klip}_{int(t*15) % n:02d}.png', 'RGBA'); m = m.resize((int(m.width*sk), int(m.height*sk)), Image.BICUBIC); im.paste(m, (int(x), int(y)), m)
 def adegan_rumus(u):
-    im = latar_rumus().copy(); g = Gambar(REPO); g.im = im; g.d = ImageDraw.Draw(im); k = pantul(ramp(u, 0, .45), 1.1); x0, y0, x1, y1 = 50, 150, 1030, 880; m = Image.new('RGBA', (x1-x0, y1-y0), (0, 0, 0, 0)); d = ImageDraw.Draw(m); w, h = m.size
+    im = latar_rumus().copy(); g = Gambar(REPO); g.im = im; g.d = ImageDraw.Draw(im); k = pantul(ramp(u, 0, .45), 1.1); x0, y0, x1, y1 = 50, 130, 1030, 880; m = Image.new('RGBA', (x1-x0, y1-y0), (0, 0, 0, 0)); d = ImageDraw.Draw(m); w, h = m.size
     d.rounded_rectangle((0, 0, w-1, h-1), 34, fill=(252, 253, 255, 255), outline=(*KUNING, 255), width=9); d.rounded_rectangle((40, 34, w-40, 118), 22, fill=NAVY); d.text((w/2, 77), 'Dari mana alat tahu lajunya?', font=F(50, 800), fill='white', anchor='mm')
     def muncul(a): return keluar(ramp(u, a, a+.35))
     a = muncul(.7)
@@ -223,10 +223,10 @@ def adegan_rumus(u):
     s = pantul(ramp(u, 6.3, 6.7))
     if s > .02: f = F(int(60*s)+1, 800); hw, hh = 330*s, 46*s; d.rounded_rectangle((w/2-hw, 668-hh, w/2+hw, 668+hh), 26*s, fill=MERAH); d.text((w/2, 668), '= 60 km/jam', font=f, fill='white', anchor='mm')
     if k < .999: m = m.resize((max(2, int(w*k)), max(2, int(h*k))), Image.BICUBIC)
-    lapis(im, m, (x0+x1)/2-m.width/2, (y0+y1)/2-m.height/2, 24); maskot_besar(im, 'rumus', u, -90+(1-keluar(ramp(u, 0, .5)))*-700, 800, 1.36); return im
+    lapis(im, m, (x0+x1)/2-m.width/2, (y0+y1)/2-m.height/2, 24); maskot_besar(im, 'rumus', u, -90+(1-keluar(ramp(u, 0, .5)))*-700, 812, 1.36); return im
 def adegan_tutup(u):
     im = latar_rumus().copy(); d = ImageDraw.Draw(im); s = pantul(ramp(u, 0, .4)); q = max(2, int(330*s)); l = Image.open(REPO+'/template/assets/logo-santri-fisika.png').convert('RGBA').resize((q, q), Image.LANCZOS); im.paste(l, (int(W/2-q/2), int(330-q/2)), l)
-    besar(im, '@santrifisika', W/2, 575, 98, 'white', NAVY, 10, pantul(ramp(u, .2, .6))); besar(im, 'Belajar fisika, makin mengenal Sang Pencipta', W/2, 690, 45, KUNING, NAVY, 7, pantul(ramp(u, .4, .8))); maskot_besar(im, 'sapa', u, 110, 790, 1.38); return im
+    besar(im, '@santrifisika', W/2, 575, 98, 'white', NAVY, 10, pantul(ramp(u, .2, .6))); besar(im, 'Belajar fisika, makin mengenal Sang Pencipta', W/2, 690, 45, KUNING, NAVY, 7, pantul(ramp(u, .4, .8))); maskot_besar(im, 'sapa', u, -24, 790, 1.38); return im
 
 # ================= frame =================
 def lewat(g, t, u, warna, klip):

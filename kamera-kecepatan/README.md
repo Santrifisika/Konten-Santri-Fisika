@@ -3,15 +3,16 @@
 | Langkah | Isi | Status |
 |---|---|---|
 | 1 | Rangkaian 3D dan kode program | Disetujui |
-| 2 | Adegan jalan 3D di bagian atas dan maskot 3D | Menunggu persetujuan |
-| 3 | Animasi mobil, LCD, arus di kabel, pop-up kode saat upload | Belum |
+| 2 | Adegan jalan 3D di bagian atas dan maskot 3D | Disetujui |
+| 3 | Animasi mobil, LCD, arus di kabel, pop-up kode saat upload | Menunggu persetujuan |
 | 4 | Narasi, musik, efek suara | Belum |
 | 5 | Render akhir 1080×1920 dan sampul | Belum |
 
 ## Berkas
 - `kode/kamera_kecepatan/`: program Arduino. Papan "AI Thinker ESP32-CAM", pustaka LiquidCrystal I2C.
 - `3d/`: model dan render Blender. `rangkaian.py` memeriksa kecocokan kabel dengan pin sebelum merender.
-- `pratinjau/`: gambar untuk persetujuan tiap langkah.
+- `3d/video.py`: menyusun lapisan 3D menjadi video (urutan adegan, pop-up kode, arus di kabel, papan rumus).
+- `pratinjau/`: gambar dan video untuk persetujuan tiap langkah.
 
 ## Catu daya
 Dua baterai 18650 disusun **seri**: 2 × 3,7 V = 7,4 V (penuh 8,4 V). Modul step-down LM2596 menurunkannya menjadi 5 V.
@@ -35,3 +36,16 @@ python kamera-kecepatan/3d/poster_langkah1.py . hasil poster.png
 python kamera-kecepatan/3d/jalan.py TEX jalan 1620 1050 14
 python kamera-kecepatan/3d/susun.py . jalan hasil tampilan.png
 ```
+
+## Merender video
+`L` adalah folder lapisan dengan subfolder `jalan`, `rkt`, dan `mk`. Tiap baris bisa dijalankan terpisah, dan gambar yang sudah ada dilewati untuk mobil dan maskot. Tanpa GPU, 4 inti, totalnya sekitar 45 menit.
+```
+A=kamera-kecepatan/3d
+for m in latar "kuning 0 999" "merah 0 999" foto; do python $A/anim_jalan.py TEX L/jalan $m; done
+for m in jalur layar "pasang 0 7" "pasang 7 11"; do python $A/anim_rangkaian.py TEX L/rkt $m; done
+python $A/gerak_maskot.py L
+python $A/anim_maskot.py TEX L/mk kecil L/kecil.json
+python $A/anim_maskot.py TEX L/mk besar L/besar.json
+$A/render_video.sh . L hasil.mp4
+```
+Satu gambar pada detik tertentu: `python $A/video.py . L cek.png --t 12.5`

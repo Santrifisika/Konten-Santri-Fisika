@@ -1,5 +1,6 @@
 """Render maskot bergerak (RGBA). pakai: anim_maskot.py TEX KELUAR kecil|besar DAFTAR.json [bagian jumlahbagian]
-DAFTAR: [{"n": nama berkas, "m": mulut 0-4, "k": kedip 0-1, "kp": [angguk, toleh, miring] derajat, "a": [pose kanan, pose kiri, campuran 0-1, pose kiri tujuan], "al": alis}]"""
+DAFTAR: [{"n": nama berkas, "m": mulut 0-4, "k": kedip 0-1, "kp": [angguk, toleh, miring] derajat, "a": [pose kanan, pose kiri, campuran 0-1, pose kiri tujuan], "al": alis,
+"e": ayunan siku kanan, "kx": geser kamera}]"""
 import bpy, sys, os, math, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import maskot as mk
@@ -14,7 +15,7 @@ class Boneka:
         s.m = m = mk.maskot(tex, 'jelas' if False else 'santai', 'tunjuk', buka=0, senyum=MULUT[0][1]); r = [o for o in m['kepala'].children][0]
         s.mulut = [[o for o in r.children if o.name.startswith('muka')]]+[mk.wajah(r, *q) for q in MULUT[1:]]
         s.lid = [o for o in m['kepala'].children_recursive if o.name.startswith(('kelopak atas', 'bulu mata'))]; s.bola = [o for o in m['kepala'].children_recursive if o.name.startswith('bola mata')]; s.alis = [o for o in r.children if o.name.startswith('alis')]
-        ada = set(bpy.data.objects); mk.mesh('telapak buka', mk.tangan_sdf('buka', 1), ((-6, 6), (-5, 3), (-11, 3.5)), .15, mk._m['kulit tangan'], None, m['kanan'][2]); s.buka = [o for o in bpy.data.objects if o not in ada]; s.rapat = [o for o in m['kanan'][2].children if o not in s.buka]
+        ada = set(bpy.data.objects); mk.mesh('telapak buka', mk.tangan_sdf('buka', 1), ((-6, 6), (-5, 3), (-11, 3.5)), .15, mk._m['kulit tangan'], None, m['kanan'][2]); s.buka = [o for o in bpy.data.objects if o not in ada]; s.rapat = [o for o in m['kanan'][2].children if o not in s.buka]; s.tunjuk = [o for o in m['kiri'][2].children if o.name.startswith('telapak')]; ada = set(bpy.data.objects); mk.mesh('telapak rileks', mk.tangan_sdf('santai', -1), ((-6, 6), (-5, 3), (-11, 3.5)), .15, mk._m['kulit tangan'], None, m['kiri'][2]); s.rileks = [o for o in bpy.data.objects if o not in ada]
     def pose(s, q):
         for i, g in enumerate(s.mulut):
             for o in g: o.hide_render = i != q.get('m', 0)
@@ -23,9 +24,12 @@ class Boneka:
         for o in s.bola: o.rotation_euler = (math.radians(g[0]), 0, math.radians(g[1]))
         for o in s.alis: o.location.z = q.get('al', 0)
         a, t, r = q.get('kp', [0, 0, 0]); s.m['kepala'].rotation_euler = (math.radians(a), math.radians(r), math.radians(t)); kn, kr, c, kr2 = q.get('a', ['santai', 'tunjuk', 0, 'tunjuk']); w = q.get('w', [0, 0])
-        R = campur('santai', kn, q.get('ck', 1)); R[1][0] += w[0]; R[0][1] += w[1]*.4; atur(s.m['kanan'], -1, R); L = campur(kr, kr2, c); L[1][1] += w[1]; L[0][0] += w[0]*.3; atur(s.m['kiri'], 1, L); b = q.get('b', [0, 0]); s.m['badan'].rotation_euler = (0, math.radians(b[0]), math.radians(b[1]))
+        R = campur('santai', kn, q.get('ck', 1)); R[1][0] += w[0]; R[0][1] += w[1]*.4; e = q.get('e', 0); R[1][1] += e; R[2][1] += e*.6; atur(s.m['kanan'], -1, R); L = campur(kr, kr2, c); L[1][1] += w[1]; L[0][0] += w[0]*.3; atur(s.m['kiri'], 1, L); b = q.get('b', [0, 0]); s.m['badan'].rotation_euler = (0, math.radians(b[0]), math.radians(b[1]))
         op = kn.startswith(('jelas', 'sapa')) and q.get('ck', 1) > .35
         for o in s.buka: o.hide_render = not op
+        rl = 'santai' in (kr, kr2)
+        for o in s.rileks: o.hide_render = not rl
+        for o in s.tunjuk: o.hide_render = rl
         for o in s.rapat: o.hide_render = op
 def simpan(p): r = bpy.context.scene.render; r.film_transparent = True; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 30; r.filepath = p; bpy.ops.render.render(write_still=True)
 KECIL = (24, 372, 330, 700); BESAR = (720, 896)
@@ -45,4 +49,6 @@ if __name__ == '__main__':
     for q in D:
         p = f"{out}/{q['n']}.png"
         if os.path.exists(p): continue
-        t = time.time(); B.pose(q); simpan(p); print('MASKOT', q['n'], round(time.time()-t, 1), flush=True)
+        t = time.time(); B.pose(q)
+        if ukuran == 'besar': o.location.x = 12+q.get('kx', 0)
+        simpan(p); print('MASKOT', q['n'], round(time.time()-t, 1), flush=True)
