@@ -83,6 +83,9 @@ def bintang(r):
     n = int(r*3.6); yy, xx = np.mgrid[-n:n+1, -n:n+1]/r; q = np.hypot(xx, yy); L = 1.1*np.exp(-(q/.34)**2)+.42*np.exp(-(q/1.05)**2)
     for i, a in enumerate(np.arange(4)*np.pi/4+.2): u, v = xx*np.cos(a)+yy*np.sin(a), -xx*np.sin(a)+yy*np.cos(a); L += (.8, .5)[i % 2]*np.exp(-np.abs(v)/.035)*np.exp(-np.abs(u)/.55)
     return np.clip(L*np.clip((3.5-q)/1, 0, 1), 0, 1)
+def samar(im, k):
+    """peralihan putih lembut, hanya di antara kepala dan kaki supaya logo + @santrifisika selalu tampak"""
+    s = im.crop((0, YA, W, YB+HB)); im.paste(Image.blend(s, Image.new('RGB', s.size, (226, 240, 250)), .85*k), (0, YA))
 def kilat(im, x, y, r, kuat):
     if kuat <= .02: return
     a = bintang(r); n = a.shape[0]//2; m = Image.fromarray((a*klem(kuat)*255).astype('uint8')); im.paste(Image.new('RGB', m.size, (255, 253, 244)), (int(x)-n, int(y)-n), m)
@@ -305,7 +308,7 @@ def frame(t):
         if ft is not None and s > .02: m = q.resize((int(q.width*s), int(q.height*s)), Image.BICUBIC).rotate(r, expand=True, resample=Image.BICUBIC); lapis(g.im, m, W/2-m.width/2, 1290-m.height/2)
         if ft is not None: besar(g.im, 'Ngebut?', W/2, 880, 118, 'white', NAVY, 13, pantul(ramp(ft, .7, 1.0)), 3); besar(g.im, 'Langsung kefoto!', W/2, 985, 96, KUNING, NAVY, 12, pantul(ramp(t, C['langsung']-.1, C['langsung']+.2)), 3)
         k = ramp(t, T['rakit']-.18, T['rakit'])
-        if k > 0: g.im = Image.blend(g.im, Image.new('RGB', g.im.size, 'white'), k)
+        if k > 0: samar(g.im, k)
     elif t < T['kode']:                                                      # merakit
         i = max([j for j in range(11) if t >= MULAI[j]], default=-1); a = panel_jalan(t, None, 0, 'bawah')
         if i < 0: b = dasar_rakit(0).copy()
@@ -324,7 +327,7 @@ def frame(t):
             g.d = ImageDraw.Draw(g.im); tag(g, W/2, YB+2, ket, 46, KUNING, .75+.25*pantul(ramp(u, 0, .22)), NAVY)
         else: tag(g, W/2, YB+2, 'Yuk, rakit alatnya!', 50, KUNING, pantul(ramp(t, T['rakit']+.02, T['rakit']+.25)), NAVY)
         k = 1-ramp(t, T['rakit'], T['rakit']+.25)
-        if k > 0: g.im = Image.blend(g.im, Image.new('RGB', g.im.size, 'white'), k)
+        if k > 0: samar(g.im, k)
     elif t < T['kuning']:                                                    # unggah kode
         u = t-T['kode']; tutup = UNGGAH+2.35; hidup = u > tutup+.1; a = panel_jalan(t, 'siaga' if hidup else None, None if hidup else 0, 'bawah')
         if hidup: b = panel_rkt(t, 'siaga', .35, .8 if u > tutup+.35 else 0, tl=1 if u < tutup+.6 else 0)
