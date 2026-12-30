@@ -16,9 +16,21 @@ class Gambar:
         for a in np.arange(4)*np.pi/4+.2: u, v = xx*np.cos(a)+yy*np.sin(a), -xx*np.sin(a)+yy*np.cos(a); L += (.8 if a < 2 else .5)*np.exp(-np.abs(v)/.035)*np.exp(-np.abs(u)/.55)
         x, y = int(x), int(y); A = np.zeros((H, W)); y0, y1, x0, x1 = max(0, y-n), min(H, y+n+1), max(0, x-n), min(W, x+n+1); A[y0:y1, x0:x1] = L[y0-y+n:y1-y+n, x0-x+n:x1-x+n]; A = np.clip(A*kuat, 0, 1)[..., None]
         s.im = Image.fromarray((np.asarray(s.im)*(1-A)+np.array([255, 253, 244])*A).astype('uint8')); s.d = ImageDraw.Draw(s.im)
-    def kepala(s, a='Kamera Deteksi Kecepatan', b='ESP32-CAM + 2 sensor ultrasonik'):
-        s.d.rectangle((0, 0, W, YA), fill=NAVY); l = Image.open(s.repo+'/template/assets/logo-santri-fisika.png').convert('RGBA').resize((146, 146), Image.LANCZOS); s.im.paste(l, (20, 12), l); s.d.text((190, 62), a, font=s.f(60, 800), fill='white', anchor='lm'); s.d.text((192, 124), b, font=s.f(36, 600), fill=KUNING, anchor='lm')
-    def kaki(s, t='@santrifisika', b='Belajar fisika, makin mengenal Sang Pencipta'): s.d.rectangle((0, YB+HB, W, H), fill=NAVY); s.d.text((W/2, YB+HB+62), t, font=s.f(52, 800), fill='white', anchor='mm'); s.d.text((W/2, YB+HB+122), b, font=s.f(30, 600), fill=KUNING, anchor='mm')
+    def bilah(s, y0, y1):
+        """bilah navy bermotif bintang delapan, dipakai kepala dan kaki di semua adegan"""
+        h = y1-y0; u = np.linspace(0, 1, W)[None, :, None]; n = np.array([15, 34, 70])*(1-u)+np.array([30, 66, 122])*u; m = Image.fromarray(np.broadcast_to(n, (h, W, 3)).astype('uint8').copy()); o = Image.new('L', (W*2, h*2), 0); d = ImageDraw.Draw(o); r, k = 46, 132
+        for b in range(-1, h*2//k+2):
+            for c in range(-1, W*2//k+2):
+                x, y = c*k+(k//2 if b % 2 else 0), b*k+20
+                for q in (0, np.pi/4): p = [(x+r*np.cos(q+t*np.pi/2+np.pi/4), y+r*np.sin(q+t*np.pi/2+np.pi/4)) for t in range(4)]; d.line(p+p[:2], fill=30, width=3)
+        m.paste(Image.new('RGB', (W, h), 'white'), (0, 0), o.resize((W, h), Image.LANCZOS)); s.im.paste(m, (0, y0)); s.d = ImageDraw.Draw(s.im)
+    def logo(s, x, y, n):
+        """logo bulat bercincin kuning, (x, y) = pusat"""
+        c = Image.new('L', (n*4, n*4), 0); ImageDraw.Draw(c).ellipse((0, 0, n*4-1, n*4-1), fill=255); s.im.paste(Image.new('RGB', (n, n), KUNING), (int(x-n/2), int(y-n/2)), c.resize((n, n), Image.LANCZOS)); q = n-10; l = Image.open(s.repo+'/template/assets/logo-santri-fisika.png').convert('RGBA').resize((q, q), Image.LANCZOS); s.im.paste(l, (int(x-q/2), int(y-q/2)), l); s.d = ImageDraw.Draw(s.im)
+    def kepala(s, a='Kamera Deteksi Kecepatan', b='ESP32-CAM + 2 ultrasonik'):
+        s.bilah(0, YA); s.d.rectangle((0, YA-7, W, YA), fill=KUNING); s.logo(94, 82, 142); s.d.text((188, 54), a, font=s.f(56, 800), fill='white', anchor='lm'); F = s.f(35, 800); w = s.d.textlength('@santrifisika', font=F)+40; s.d.rounded_rectangle((188, 92, 188+w, 146), 27, fill=KUNING); s.d.text((188+w/2, 119), '@santrifisika', font=F, fill=NAVY, anchor='mm'); s.d.text((188+w+22, 119), b, font=s.f(33, 600), fill=(214, 230, 248), anchor='lm')
+    def kaki(s, t='@santrifisika', b='Belajar fisika, makin mengenal Sang Pencipta'):
+        y = YB+HB; s.bilah(y, H); s.d.rectangle((0, y, W, y+7), fill=KUNING); F = s.f(52, 800); w = s.d.textlength(t, font=F); x = (W-w-104)/2; s.logo(x+42, y+72, 92); s.d.text((x+104, y+72), t, font=F, fill='white', anchor='lm'); s.d.text((W/2, y+148), b, font=s.f(34, 600), fill=KUNING, anchor='mm')
 if __name__ == '__main__':
     repo, atas, bawah, out = sys.argv[1:5]; g = Gambar(repo); g.kepala(); g.im.paste(Image.open(atas+'.png').convert('RGB').resize((W, HA), Image.LANCZOS), (0, YA)); g.im.paste(Image.open(bawah+'.png').convert('RGB').resize((W, HB), Image.LANCZOS), (0, YB)); J = json.load(open(atas+'.json')); P = lambda n: (J[n][0]*W, YA+J[n][1]*HA)
     Jb = json.load(open(bawah+'.json')); g.kilat(*P('flash'), 58); g.kilat(Jb['flash'][0]*W, YB+Jb['flash'][1]*HB, 95)

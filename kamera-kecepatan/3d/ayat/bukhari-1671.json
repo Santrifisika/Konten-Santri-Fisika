@@ -1,0 +1,11 @@
+{
+ "arab": "أَيُّهَا النَّاسُ عَلَيْكُمْ بِالسَّكِينَةِ، فَإِنَّ الْبِرَّ لَيْسَ بِالإِيضَاعِ",
+ "terjemah": "Wahai manusia, kalian harus tenang, karena kebaikan bukan dengan tergesa-gesa.",
+ "sumber": "HR. Bukhari no. 1671",
+ "rujukan": [
+  "hadith 1.3.0 (npm, data sunnah.com): Sahih al-Bukhari 1671, derajat sahih",
+  "hadith-mcp 0.1.1 (npm): bukhari 1611, sabda yang sama persis",
+  "terjemah: hadits.id/hadits/bukhari/1559 (penomoran lain untuk hadis yang sama)",
+  "konteks: Ibnu Abbas, saat bertolak dari Arafah Nabi mendengar bentakan keras dan pukulan pada unta di belakang beliau"
+ ]
+}

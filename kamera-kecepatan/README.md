@@ -4,8 +4,8 @@
 |---|---|---|
 | 1 | Rangkaian 3D dan kode program | Disetujui |
 | 2 | Adegan jalan 3D di bagian atas dan maskot 3D | Disetujui |
-| 3 | Animasi mobil, LCD, arus di kabel, pop-up kode saat upload | Menunggu persetujuan |
-| 4 | Narasi, musik, efek suara | Belum |
+| 3 | Animasi mobil, LCD, arus di kabel, pop-up kode saat upload | Disetujui |
+| 4 | Narasi, musik, efek suara, gerak bibir maskot, ayat + hadis, bingkai merek | Menunggu persetujuan |
 | 5 | Render akhir 1080×1920 dan sampul | Belum |
 
 ## Berkas
@@ -25,8 +25,16 @@ Mobil lewat sensor 1 lalu sensor 2 yang berjarak 5 m. Laju v = s / t. Di atas 30
 
 Ini alat peraga, bukan alat tilang. Sensor membaca tiap 25–50 ms, jadi hasilnya makin meleset saat mobil makin kencang. Di simulasi, mobil 60 km/jam terbaca 58–67 km/jam.
 
-## Ayat penutup
-QS. Luqman [31]: 19, teks lengkap satu ayat di `3d/ayat/luqman-19.json`. Teks Arab dicocokkan di dua sumber data dan terjemahnya dari Kemenag. Ayat ini tentang berjalan secara wajar. Kalimat "wajar saja, jangan ngebut" adalah pesan video, bukan terjemah ayat.
+## Ayat dan hadis
+- **QS. Luqman [31]: 19**, satu ayat penuh di `3d/ayat/luqman-19.json`. Teks Arab dicocokkan di dua sumber data, terjemahnya dari Kemenag. Ayat ini tentang berjalan secara wajar.
+- **HR. Bukhari no. 1671**, di `3d/ayat/bukhari-1671.json`. Yang ditampilkan adalah sabda Nabi, tanpa sanad dan cerita pengantar. Konteksnya: saat bertolak dari Arafah, beliau mendengar unta dibentak dan dipukul supaya cepat. Teks Arab sama di dua kumpulan data, terjemahnya dari hadits.id (di sana bernomor 1559).
+- "Wajar saja, jangan ngebut" adalah pesan video, jadi ditaruh di balon ucapan maskot, di luar kartu ayat dan hadis.
+- Suara AI hanya membacakan terjemah. Tidak ada efek suara di adegan ini dan musiknya hampir hilang.
+
+## Suara
+Narasi, musik, dan efek mobil/kamera dari ElevenLabs (suara "Bangnik - Indonesia"). Bunyi lain dibuat di `3d/suara.py`.
+- `audio/`: rekaman asli, waktu tiap kata, dan `waktu.json`.
+- `3d/narasi.py`: naskah + potongan narasi. Menghasilkan `waktu.json`, yang menentukan awal adegan, kemunculan tiap komponen, dan bentuk mulut maskot. Ubah jeda di sini, lalu gambar dan efek ikut menyesuaikan.
 
 ## Merender ulang
 ```
@@ -41,7 +49,7 @@ python kamera-kecepatan/3d/susun.py . jalan hasil tampilan.png
 ```
 
 ## Merender video
-`L` adalah folder lapisan dengan subfolder `jalan`, `rkt`, `mk`, dan `ayat`. Tiap baris bisa dijalankan terpisah, dan gambar yang sudah ada dilewati untuk mobil dan maskot. Tanpa GPU, 4 inti, totalnya sekitar 45 menit.
+`L` adalah folder lapisan dengan subfolder `jalan`, `rkt`, `mk`, dan `ayat`. Tiap baris bisa dijalankan terpisah, dan gambar yang sudah ada dilewati untuk mobil dan maskot. Tanpa GPU, 4 inti, totalnya sekitar satu jam.
 ```
 A=kamera-kecepatan/3d
 for m in latar "kuning 0 999" "merah 0 999" foto; do python $A/anim_jalan.py TEX L/jalan $m; done
@@ -49,7 +57,12 @@ for m in jalur layar "pasang 0 7" "pasang 7 11"; do python $A/anim_rangkaian.py 
 python $A/gerak_maskot.py L
 python $A/anim_maskot.py TEX L/mk kecil L/kecil.json
 python $A/anim_maskot.py TEX L/mk besar L/besar.json
+python $A/anim_maskot.py TEX L/mk kecil L/kecil.json 0 1 mulut
+python $A/anim_maskot.py TEX L/mk besar L/besar.json 0 1 mulut
 node $A/ayat/kartu.js . L/ayat
-$A/render_video.sh . L hasil.mp4
+mkdir -p L/vo && python $A/narasi.py L/vo
+$A/render_video.sh . L bisu.mp4
+python $A/suara.py . L L/vo L/vo/mix.wav
+$A/gabung.sh bisu.mp4 L/vo/mix.wav hasil.mp4
 ```
 Satu gambar pada detik tertentu: `python $A/video.py . L cek.png --t 12.5`

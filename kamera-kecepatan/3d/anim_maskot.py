@@ -1,4 +1,5 @@
-"""Render maskot bergerak (RGBA). pakai: anim_maskot.py TEX KELUAR kecil|besar DAFTAR.json [bagian jumlahbagian]
+"""Render maskot bergerak (RGBA). pakai: anim_maskot.py TEX KELUAR kecil|besar DAFTAR.json [bagian jumlahbagian] [mulut]
+"mulut" di akhir = render hanya daerah mulut, 5 bentuk per pose -> KELUAR/mulut/<nama>_<0-4>.png + .json (letak), untuk gerak bibir mengikuti narasi.
 DAFTAR: [{"n": nama berkas, "m": mulut 0-4, "k": kedip 0-1, "kp": [angguk, toleh, miring] derajat, "a": [pose kanan, pose kiri, campuran 0-1, pose kiri tujuan], "al": alis,
 "e": ayunan siku kanan, "kx": geser kamera}]"""
 import bpy, sys, os, math, json, time
@@ -31,6 +32,12 @@ class Boneka:
         for o in s.rileks: o.hide_render = not rl
         for o in s.tunjuk: o.hide_render = rl
         for o in s.rapat: o.hide_render = op
+def kotak_mulut(B, w, h, tepi=5):
+    """persegi piksel (x0, y0, x1, y1) yang memuat mulut + dagu pada pose sekarang"""
+    from bpy_extras.object_utils import world_to_camera_view as wc
+    from mathutils import Vector
+    sc = bpy.context.scene; bpy.context.view_layer.update(); r = [o for o in B.m['kepala'].children][0]; q = [wc(sc, sc.camera, r.matrix_world @ Vector((x, y, z))) for x in (-7, 7) for y in (-10.5, -4) for z in (61.5, 78)]
+    X = [v.x*w for v in q]; Y = [(1-v.y)*h for v in q]; return int(min(X))-tepi, int(min(Y))-tepi, int(max(X))+tepi, int(max(Y))+tepi
 def simpan(p): r = bpy.context.scene.render; r.film_transparent = True; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 30; r.filepath = p; bpy.ops.render.render(write_still=True)
 KECIL = (24, 372, 330, 700); BESAR = (720, 896)
 if __name__ == '__main__':
@@ -46,6 +53,17 @@ if __name__ == '__main__':
         def area(p, uk, e, c, ke): l = bpy.data.lights.new('a', 'AREA'); l.size = uk; l.energy = e; l.color = c; o = bpy.data.objects.new('a', l); sc.collection.objects.link(o); o.location = p; o.rotation_euler = (Vector(ke)-Vector(p)).to_track_quat('-Z', 'Y').to_euler()
         area((-90, -120, 170), 70, 470000, (1, .95, .88), (0, 0, 65)); area((120, -90, 90), 90, 130000, (.82, .92, 1), (0, 0, 60)); area((40, 130, 150), 60, 330000, (1, 1, 1), (0, 0, 75))
         c = bpy.data.cameras.new('k'); o = bpy.data.objects.new('k', c); sc.collection.objects.link(o); sc.camera = o; c.sensor_fit = 'VERTICAL'; c.sensor_height = 36; c.lens = 80; o.location = (12, -92/36*80, 62); o.rotation_euler = (math.pi/2, 0, 0); c.clip_end = 5000
+    if sys.argv[-1] == 'mulut':
+        w, h, ox, oy = (1080, 700, KECIL[0], KECIL[1]) if ukuran == 'kecil' else (*BESAR, 0, 0); r = bpy.context.scene.render; r.use_border = r.use_crop_to_border = True; os.makedirs(out+'/mulut', exist_ok=True)
+        for q in D:
+            f = f"{out}/mulut/{q['n']}"
+            if os.path.exists(f+'.json'): continue
+            t = time.time(); B.pose(q)
+            if ukuran == 'besar': o.location.x = 12+q.get('kx', 0)
+            k = kotak_mulut(B, w, h); r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = (k[0]+.01)/w, (k[2]+.01)/w, 1-(k[3]-.01)/h, 1-(k[1]-.01)/h
+            for m in range(5): B.pose(dict(q, m=m)); simpan(f'{f}_{m}.png')
+            json.dump([k[0]-ox, k[1]-oy], open(f+'.json', 'w')); print('MULUT', q['n'], round(time.time()-t, 1), flush=True)
+        sys.exit()
     for q in D:
         p = f"{out}/{q['n']}.png"
         if os.path.exists(p): continue
