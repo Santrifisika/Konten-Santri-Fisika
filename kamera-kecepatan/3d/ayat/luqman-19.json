@@ -1,0 +1,10 @@
+{
+ "arab": "وَٱقۡصِدۡ فِي مَشۡيِكَ وَٱغۡضُضۡ مِن صَوۡتِكَۚ إِنَّ أَنكَرَ ٱلۡأَصۡوَٰتِ لَصَوۡتُ ٱلۡحَمِيرِ",
+ "terjemah": "Dan sederhanakanlah dalam berjalan dan lunakkanlah suaramu. Sesungguhnya seburuk-buruk suara ialah suara keledai.",
+ "sumber": "QS. Luqman [31]: 19",
+ "rujukan": [
+  "quran-json 3.1.2 (npm), teks Uthmani",
+  "fawazahmed0/quran-api ara-quranuthmanihaf 31:19 (sama persis setelah normalisasi NFC)",
+  "rioastamal/quran-json (terjemah Kemenag)"
+ ]
+}

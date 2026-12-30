@@ -25,6 +25,9 @@ Mobil lewat sensor 1 lalu sensor 2 yang berjarak 5 m. Laju v = s / t. Di atas 30
 
 Ini alat peraga, bukan alat tilang. Sensor membaca tiap 25–50 ms, jadi hasilnya makin meleset saat mobil makin kencang. Di simulasi, mobil 60 km/jam terbaca 58–67 km/jam.
 
+## Ayat penutup
+QS. Luqman [31]: 19, teks lengkap satu ayat di `3d/ayat/luqman-19.json`. Teks Arab dicocokkan di dua sumber data dan terjemahnya dari Kemenag. Ayat ini tentang berjalan secara wajar. Kalimat "wajar saja, jangan ngebut" adalah pesan video, bukan terjemah ayat.
+
 ## Merender ulang
 ```
 pip install bpy pillow scikit-image
@@ -38,7 +41,7 @@ python kamera-kecepatan/3d/susun.py . jalan hasil tampilan.png
 ```
 
 ## Merender video
-`L` adalah folder lapisan dengan subfolder `jalan`, `rkt`, dan `mk`. Tiap baris bisa dijalankan terpisah, dan gambar yang sudah ada dilewati untuk mobil dan maskot. Tanpa GPU, 4 inti, totalnya sekitar 45 menit.
+`L` adalah folder lapisan dengan subfolder `jalan`, `rkt`, `mk`, dan `ayat`. Tiap baris bisa dijalankan terpisah, dan gambar yang sudah ada dilewati untuk mobil dan maskot. Tanpa GPU, 4 inti, totalnya sekitar 45 menit.
 ```
 A=kamera-kecepatan/3d
 for m in latar "kuning 0 999" "merah 0 999" foto; do python $A/anim_jalan.py TEX L/jalan $m; done
@@ -46,6 +49,7 @@ for m in jalur layar "pasang 0 7" "pasang 7 11"; do python $A/anim_rangkaian.py 
 python $A/gerak_maskot.py L
 python $A/anim_maskot.py TEX L/mk kecil L/kecil.json
 python $A/anim_maskot.py TEX L/mk besar L/besar.json
+node $A/ayat/kartu.js . L/ayat
 $A/render_video.sh . L hasil.mp4
 ```
 Satu gambar pada detik tertentu: `python $A/video.py . L cek.png --t 12.5`

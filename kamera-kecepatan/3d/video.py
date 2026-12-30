@@ -19,7 +19,7 @@ def pantul(x, s=1.7): x = klem(x); return 1+(s+1)*(x-1)**3+s*(x-1)**2
 def koma(x, n=2): return f'{x:.{n}f}'.replace('.', ',')
 
 # ================= garis waktu (detik) =================
-T = dict(kait=0.0, rakit=3.7, kode=14.9, kuning=24.3, merah=30.6, rumus=37.8, tutup=46.4, akhir=49.2)
+T = dict(kait=0.0, rakit=3.7, kode=14.9, kuning=24.3, merah=30.6, rumus=37.8, ayat=46.4, tutup=54.2, akhir=57.0)
 LANGKAH = {'kuning': 25/3.6*.5/FPS, 'merah': 60/3.6*.5/FPS}; X0 = -8.7; NFR = {'kuning': 151, 'merah': 63}
 F_S1 = {w: (-2.5-2.06-X0)/v for w, v in LANGKAH.items()}; F_S2 = {w: (2.5-2.06-X0)/v for w, v in LANGKAH.items()}   # frame saat moncong tepat di sensor
 F_FOTO = 37                                                                                                            # mobil merah dipotret
@@ -224,6 +224,21 @@ def adegan_rumus(u):
     if s > .02: f = F(int(60*s)+1, 800); hw, hh = 330*s, 46*s; d.rounded_rectangle((w/2-hw, 668-hh, w/2+hw, 668+hh), 26*s, fill=MERAH); d.text((w/2, 668), '= 60 km/jam', font=f, fill='white', anchor='mm')
     if k < .999: m = m.resize((max(2, int(w*k)), max(2, int(h*k))), Image.BICUBIC)
     lapis(im, m, (x0+x1)/2-m.width/2, (y0+y1)/2-m.height/2, 24); maskot_besar(im, 'rumus', u, -90+(1-keluar(ramp(u, 0, .5)))*-700, 812, 1.36); return im
+def pudar(im, m, x, y, k):
+    if k > .01: im.paste(m, (int(x), int(y)), m.getchannel('A').point(lambda v: int(v*klem(k))))
+@functools.lru_cache(None)
+def kartu_ayat():
+    """bagian-bagian adegan ayat; teksnya dari 3d/ayat/luqman-19.json lewat kartu.js"""
+    A = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ayat/luqman-19.json'))); ar, tr = buka('ayat/arab.png', 'RGBA'), buka('ayat/terjemah.png', 'RGBA'); w = 970; h = 50+ar.height+46+tr.height+120
+    p = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(p); d.rounded_rectangle((0, 0, w-1, h-1), 38, fill=(*NAVY, 238), outline=(*KUNING, 255), width=6); d.rounded_rectangle((14, 14, w-15, h-15), 28, outline=(*KUNING, 110), width=2)
+    y = 50+ar.height+18; d.line((w/2-230, y, w/2-30, y), fill=(*KUNING, 255), width=4); d.line((w/2+30, y, w/2+230, y), fill=(*KUNING, 255), width=4); d.polygon([(w/2, y-14), (w/2+14, y), (w/2, y+14), (w/2-14, y)], fill=(*KUNING, 255))
+    s = Image.new('RGBA', (w, 80), (0, 0, 0, 0)); d = ImageDraw.Draw(s); f = F(40, 800); q = d.textlength(A['sumber'], font=f)/2+34; d.rounded_rectangle((w/2-q, 6, w/2+q, 74), 34, fill=(*KUNING, 255)); d.text((w/2, 40), A['sumber'], font=f, fill=NAVY, anchor='mm'); return p, ar, tr, s
+def adegan_ayat(u):
+    """tenang: hanya memudar, tanpa pantulan"""
+    im = Image.blend(latar_rumus(), Image.new('RGB', (W, H), (10, 24, 50)), .45); p, ar, tr, s = kartu_ayat(); x, y = (W-p.width)//2, 300; naik = lambda a, b: halus(ramp(u, a, b)); k = naik(0, .5); dy = int((1-k)*40)
+    j = Image.new('RGBA', (W, 110), (0, 0, 0, 0)); ImageDraw.Draw(j).text((W/2, 55), 'Allah SWT berfirman:', font=F(56, 800), fill='white', anchor='mm'); pudar(im, j, 0, 178, naik(.1, .6)); pudar(im, p, x, y+dy, k)
+    pudar(im, ar, (W-ar.width)//2, y+44, naik(.5, 1.3)); pudar(im, tr, (W-tr.width)//2, y+50+ar.height+46, naik(1.7, 2.4)); pudar(im, s, x, y+p.height-108, naik(2.6, 3.1))
+    a = naik(4.4, 5.0); y2 = y+p.height+62; m = Image.new('RGBA', (W, 170), (0, 0, 0, 0)); d = ImageDraw.Draw(m); d.text((W/2, 40), 'Di jalan raya pun begitu:', font=F(46, 700), fill='white', anchor='mm'); d.text((W/2, 112), 'wajar saja, jangan ngebut!', font=F(56, 800), fill=KUNING, anchor='mm'); pudar(im, m, 0, y2, a); return im
 def adegan_tutup(u):
     im = latar_rumus().copy(); d = ImageDraw.Draw(im); s = pantul(ramp(u, 0, .4)); q = max(2, int(330*s)); l = Image.open(REPO+'/template/assets/logo-santri-fisika.png').convert('RGBA').resize((q, q), Image.LANCZOS); im.paste(l, (int(W/2-q/2), int(330-q/2)), l)
     besar(im, '@santrifisika', W/2, 575, 98, 'white', NAVY, 10, pantul(ramp(u, .2, .6))); besar(im, 'Belajar fisika, makin mengenal Sang Pencipta', W/2, 690, 45, KUNING, NAVY, 7, pantul(ramp(u, .4, .8))); maskot_besar(im, 'sapa', u, -24, 790, 1.38); return im
@@ -245,6 +260,7 @@ def hud(g, u, tt, lewat2, sejak, fl, total, aktif):
     else: tag(g, x, y, f'v = 5 m ÷ {koma(total)} s = {fl} km/jam', 42, NAVY, .7+.3*pantul(k))
 def frame(t):
     if t >= T['tutup']: return adegan_tutup(t-T['tutup'])
+    if t >= T['ayat']: return adegan_ayat(t-T['ayat'])
     if t >= T['rumus']: return adegan_rumus(t-T['rumus'])
     g = rangka()
     if t < T['rakit']:                                                       # kait: langsung aksi
