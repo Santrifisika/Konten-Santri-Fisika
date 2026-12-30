@@ -1,80 +1,64 @@
-"""Render maskot bergerak (RGBA). pakai: anim_maskot.py TEX KELUAR kecil|besar DAFTAR.json [bagian jumlahbagian] [mulut|kaki]
-"kaki" di akhir (hanya besar) = sambungan sarung sampai sandal -> KELUAR/kaki/<nama>.png
-"mulut" di akhir = render hanya daerah mulut, 5 bentuk per pose -> KELUAR/mulut/<nama>_<0-4>.png + .json (letak), untuk gerak bibir mengikuti narasi.
-DAFTAR: [{"n": nama berkas, "m": mulut 0-4, "k": kedip 0-1, "kp": [angguk, toleh, miring] derajat, "a": [pose kanan, pose kiri, campuran 0-1, pose kiri tujuan], "al": alis,
-"e": ayunan siku kanan, "kx": geser kamera}]"""
+"""Render maskot yang bergerak dan berbicara mengikuti narasi (RGBA, 15 gambar per detik).
+pakai: anim_maskot.py TEX siapkan FOLDER            -> FOLDER/aktor_kecil.blend, aktor_besar.blend (cukup sekali)
+       anim_maskot.py FOLDER KELUAR GERAK.json [bagian jumlahbagian]
+GERAK.json (dari gerak_maskot.py): {"ukuran": kecil|besar, "skala": s, "gambar": [{"n": nama, "m": bentuk mulut, "k": kedip, "kp": [angguk, toleh, miring],
+"ka"/"ki": [sudut bahu, siku, pergelangan] tangan kanan/kiri maskot, "ba"/"bi": bentuk jari, "al": alis, "g": arah mata, "b": badan}]}"""
 import bpy, sys, os, math, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import maskot as mk
-MULUT = [(0, .045), (1.0, .055), (2.0, .065), (3.0, .07), (3.9, .062)]
-P = dict(mk.POSE); P.update({'bawah': ((-24, 34, 0), (-8, 6, 0), (0, 0, 0)), 'atas': ((-6, 128, 0), (0, 16, 0), (0, 0, 0)), 'jelas': ((-16, 16, 0), (-86, 14, 0), (0, 0, 0)), 'jelas2': ((-24, 26, 0), (-70, -8, 0), (0, 0, 0))})
-def campur(a, b, t): return [[u+(v-u)*t for u, v in zip(x, y)] for x, y in zip(P[a], P[b])]
-def atur(sendi, s, rot):
-    for o, r in zip(sendi, rot): o.rotation_euler = (math.radians(r[0]), -s*math.radians(r[1]), s*math.radians(r[2]))
-class Boneka:
-    def __init__(s, tex, kecil):
-        if kecil: mk.SKALA = __import__('jalan').SM
-        s.m = m = mk.maskot(tex, 'jelas' if False else 'santai', 'tunjuk', buka=0, senyum=MULUT[0][1]); r = [o for o in m['kepala'].children][0]
-        s.mulut = [[o for o in r.children if o.name.startswith('muka')]]+[mk.wajah(r, *q) for q in MULUT[1:]]
-        s.lid = [o for o in m['kepala'].children_recursive if o.name.startswith(('kelopak atas', 'bulu mata'))]; s.bola = [o for o in m['kepala'].children_recursive if o.name.startswith('bola mata')]; s.alis = [o for o in r.children if o.name.startswith('alis')]
-        ada = set(bpy.data.objects); mk.mesh('telapak buka', mk.tangan_sdf('buka', 1), ((-6, 6), (-5, 3), (-11, 3.5)), .15, mk._m['kulit tangan'], None, m['kanan'][2]); s.buka = [o for o in bpy.data.objects if o not in ada]; s.rapat = [o for o in m['kanan'][2].children if o not in s.buka]; s.tunjuk = [o for o in m['kiri'][2].children if o.name.startswith('telapak')]; ada = set(bpy.data.objects); mk.mesh('telapak rileks', mk.tangan_sdf('santai', -1), ((-6, 6), (-5, 3), (-11, 3.5)), .15, mk._m['kulit tangan'], None, m['kiri'][2]); s.rileks = [o for o in bpy.data.objects if o not in ada]
-    def pose(s, q):
-        for i, g in enumerate(s.mulut):
-            for o in g: o.hide_render = i != q.get('m', 0)
-        for o in s.lid: o.rotation_euler[0] = math.radians(67*q.get('k', 0))
-        g = q.get('g', [0, 0])
-        for o in s.bola: o.rotation_euler = (math.radians(g[0]), 0, math.radians(g[1]))
-        for o in s.alis: o.location.z = q.get('al', 0)
-        a, t, r = q.get('kp', [0, 0, 0]); s.m['kepala'].rotation_euler = (math.radians(a), math.radians(r), math.radians(t)); kn, kr, c, kr2 = q.get('a', ['santai', 'tunjuk', 0, 'tunjuk']); w = q.get('w', [0, 0])
-        R = campur('santai', kn, q.get('ck', 1)); R[1][0] += w[0]; R[0][1] += w[1]*.4; e = q.get('e', 0); R[1][1] += e; R[2][1] += e*.6; atur(s.m['kanan'], -1, R); L = campur(kr, kr2, c); L[1][1] += w[1]; L[0][0] += w[0]*.3; atur(s.m['kiri'], 1, L); b = q.get('b', [0, 0]); s.m['badan'].rotation_euler = (0, math.radians(b[0]), math.radians(b[1]))
-        op = kn.startswith(('jelas', 'sapa')) and q.get('ck', 1) > .35
-        for o in s.buka: o.hide_render = not op
-        rl = 'santai' in (kr, kr2)
-        for o in s.rileks: o.hide_render = not rl
-        for o in s.tunjuk: o.hide_render = rl
-        for o in s.rapat: o.hide_render = op
-def kotak_mulut(B, w, h, tepi=5):
-    """persegi piksel (x0, y0, x1, y1) yang memuat mulut + dagu pada pose sekarang"""
-    from bpy_extras.object_utils import world_to_camera_view as wc
+# (buka, senyum, setengah lebar, bulat). Urutannya dipakai narasi.py
+MULUT = [(0, .045, 4.3, 0), (0, .008, 3.4, 0), (1.15, .05, 3.9, 0), (1.75, .078, 4.6, 0), (3.2, .05, 4.1, .1), (4.0, .045, 4.4, .12), (3.1, 0, 2.55, 1), (1.7, 0, 1.6, 1), (.95, .03, 3.7, 0), (2.1, .05, 3.7, .15), (2.0, .066, 4.4, 0)]
+JARI = ('santai', 'buka', 'tunjuk', 'dua', 'jempol')
+KECIL = (0, 340, 440, 700); BESAR = (960, 1140)  # daerah gambar jalan yang dirender (termasuk bayangan); ukuran gambar maskot besar pada skala 1
+rad = math.radians
+def bangun(tex):
+    """model dengan semua bentuk mulut dan jari; namanya dicatat supaya bisa dimuat ulang dari .blend"""
+    m = mk.maskot(tex, 'santai', 'santai', buka=0, senyum=.045); r = [o for o in m['kepala'].children][0]; N = {}
+    N['mulut'] = [[o.name for o in r.children if o.name.startswith('muka')]]+[[o.name for o in mk.wajah(r, *q)] for q in MULUT[1:]]
+    for k, s in (('kanan', -1), ('kiri', 1)):
+        w = m[k][2]; N[k] = [o.name for o in m[k]]; N['jari '+k] = {'santai': [o.name for o in w.children if o.name.startswith('telapak')]}
+        for j in JARI[1:]: ada = set(bpy.data.objects); mk.mesh('telapak '+j, mk.tangan_sdf(j, -s), ((-8.5, 8.5), (-5, 3), (-11, 3.5)), .15, mk._m['kulit tangan'], None, w); N['jari '+k][j] = [o.name for o in bpy.data.objects if o not in ada]
+    q = m['kepala'].children_recursive; N.update(kepala=m['kepala'].name, badan=m['badan'].name, akar=m['akar'].name, lid=[o.name for o in q if o.name.startswith(('kelopak atas', 'bulu mata'))], bola=[o.name for o in q if o.name.startswith('bola mata')], alis=[o.name for o in r.children if o.name.startswith('alis')])
+    bpy.context.scene['nama'] = json.dumps(N); return m
+def siapkan(tex, out):
+    # besar: latar polos, tiga lampu
+    bpy.ops.wm.read_factory_settings(use_empty=True); bangun(tex); sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = BESAR; sc.cycles.samples = 7; sc.view_settings.look = 'AgX - Medium High Contrast'
+    W = bpy.data.worlds.new('w'); sc.world = W; W.use_nodes = True; b = W.node_tree.nodes['Background']; b.inputs[0].default_value = (.70, .86, 1, 1); b.inputs[1].default_value = .62
     from mathutils import Vector
-    sc = bpy.context.scene; bpy.context.view_layer.update(); r = [o for o in B.m['kepala'].children][0]; q = [wc(sc, sc.camera, r.matrix_world @ Vector((x, y, z))) for x in (-7, 7) for y in (-10.5, -4) for z in (61.5, 78)]
-    X = [v.x*w for v in q]; Y = [(1-v.y)*h for v in q]; return int(min(X))-tepi, int(min(Y))-tepi, int(max(X))+tepi, int(max(Y))+tepi
-def simpan(p): r = bpy.context.scene.render; r.film_transparent = True; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 30; r.filepath = p; bpy.ops.render.render(write_still=True)
-KECIL = (24, 372, 330, 700); BESAR = (720, 896); KAKI = (880, 1104)   # KAKI: baris gambar besar untuk sambungan sarung + sandal
+    def area(p, uk, e, c, ke): l = bpy.data.lights.new('a', 'AREA'); l.size = uk; l.energy = e; l.color = c; o = bpy.data.objects.new('a', l); sc.collection.objects.link(o); o.location = p; o.rotation_euler = (Vector(ke)-Vector(p)).to_track_quat('-Z', 'Y').to_euler()
+    area((-90, -120, 170), 70, 470000, (1, .95, .88), (0, 0, 65)); area((120, -90, 90), 90, 130000, (.82, .92, 1), (0, 0, 60)); area((40, 130, 150), 60, 330000, (1, 1, 1), (0, 0, 75))
+    c = bpy.data.cameras.new('k'); o = bpy.data.objects.new('k', c); sc.collection.objects.link(o); sc.camera = o; c.sensor_fit = 'VERTICAL'; c.sensor_height = 36*BESAR[1]/896; c.shift_y = -92/BESAR[1]; c.lens = 80; o.location = (3, -92/36*80, 62); o.rotation_euler = (math.pi/2, 0, 0); c.clip_end = 5000
+    setelan(sc); bpy.ops.wm.save_as_mainfile(filepath=out+'/aktor_besar.blend')
+    # kecil: kamera, matahari, dan langit dari adegan jalan; trotoar hanya menangkap bayangan
+    import jalan as J
+    bpy.ops.wm.read_factory_settings(use_empty=True); mk._m.clear(); mk.SKALA = J.SM; J.panggung((1080, 700), 6); m = bangun(tex); J.tempatkan(m); bpy.ops.mesh.primitive_plane_add(size=1, location=(-1.5, -3.55, .14)); p = bpy.context.object; p.scale = (9, 4.7, 1); p.is_shadow_catcher = True; mt = bpy.data.materials.new('trotoar'); mt.use_nodes = True; mt.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.42, .40, .38, 1); p.data.materials.append(mt)
+    setelan(bpy.context.scene); r = bpy.context.scene.render; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = KECIL[0]/1080, KECIL[2]/1080, 1-KECIL[3]/700, 1-KECIL[1]/700; bpy.ops.wm.save_as_mainfile(filepath=out+'/aktor_kecil.blend')
+def setelan(sc):
+    r, c = sc.render, sc.cycles; r.use_persistent_data = True; c.use_denoising = True; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.max_bounces = 3; r.film_transparent = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; r.image_settings.compression = 25
+class Aktor:
+    def __init__(s, berkas):
+        bpy.ops.wm.open_mainfile(filepath=berkas); s.N = N = json.loads(bpy.context.scene['nama']); O = bpy.data.objects; s.o = O
+    def pose(s, q):
+        O, N = s.o, s.N
+        for i, g in enumerate(N['mulut']):
+            for n in g: O[n].hide_render = i != q.get('m', 0)
+        for n in N['lid']: O[n].rotation_euler[0] = rad(67*q.get('k', 0))
+        g = q.get('g', [0, 0])
+        for n in N['bola']: O[n].rotation_euler = (rad(g[0]), 0, rad(g[1]))
+        for n in N['alis']: O[n].location.z = q.get('al', 0)
+        a, t, r = q.get('kp', [0, 0, 0]); O[N['kepala']].rotation_euler = (rad(a), rad(r), rad(t)); b = q.get('b', [0, 0, 0]); O[N['badan']].rotation_euler = (rad(b[2] if len(b) > 2 else 0), rad(b[0]), rad(b[1]))
+        for k, sd, sudut, jari in (('kanan', -1, q['ka'], q.get('ba', 'santai')), ('kiri', 1, q['ki'], q.get('bi', 'santai'))):
+            for n, v in zip(N[k], sudut): O[n].rotation_euler = (rad(v[0]), -sd*rad(v[1]), sd*rad(v[2]))
+            for j, L in N['jari '+k].items():
+                for n in L: O[n].hide_render = j != jari
+    def simpan(s, p): bpy.context.scene.render.filepath = p; bpy.ops.render.render(write_still=True)
 if __name__ == '__main__':
-    tex, out, ukuran, daftar = sys.argv[1:5]; D = json.load(open(daftar)); bg, jb = (int(sys.argv[5]), int(sys.argv[6])) if len(sys.argv) > 6 else (0, 1); D = D[bg::jb]
-    if ukuran == 'kecil':
-        import anim_jalan as A, jalan as J
-        A.siap(tex, 12); luar = list(bpy.data.objects); B = Boneka(tex, True); J.tempatkan(B.m); A.potong(*KECIL)
-        for o in luar: o.visible_camera = False
-    else:
-        bpy.ops.wm.read_factory_settings(use_empty=True); B = Boneka(tex, False); sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = BESAR; r.use_persistent_data = True; sc.cycles.samples = 8; sc.cycles.use_denoising = True; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .03; sc.cycles.max_bounces = 5; sc.view_settings.look = 'AgX - Medium High Contrast'
-        W = bpy.data.worlds.new('w'); sc.world = W; W.use_nodes = True; b = W.node_tree.nodes['Background']; b.inputs[0].default_value = (.70, .86, 1, 1); b.inputs[1].default_value = .62
-        from mathutils import Vector
-        def area(p, uk, e, c, ke): l = bpy.data.lights.new('a', 'AREA'); l.size = uk; l.energy = e; l.color = c; o = bpy.data.objects.new('a', l); sc.collection.objects.link(o); o.location = p; o.rotation_euler = (Vector(ke)-Vector(p)).to_track_quat('-Z', 'Y').to_euler()
-        area((-90, -120, 170), 70, 470000, (1, .95, .88), (0, 0, 65)); area((120, -90, 90), 90, 130000, (.82, .92, 1), (0, 0, 60)); area((40, 130, 150), 60, 330000, (1, 1, 1), (0, 0, 75))
-        c = bpy.data.cameras.new('k'); o = bpy.data.objects.new('k', c); sc.collection.objects.link(o); sc.camera = o; c.sensor_fit = 'VERTICAL'; c.sensor_height = 36; c.lens = 80; o.location = (12, -92/36*80, 62); o.rotation_euler = (math.pi/2, 0, 0); c.clip_end = 5000
-    if sys.argv[-1] == 'kaki':                    # sambungan bawah: kamera sama, bidang gambar diperpanjang ke bawah
-        r = bpy.context.scene.render; w, h = BESAR[0], KAKI[1]; r.resolution_y = h; c.sensor_height = 36*h/BESAR[1]; c.shift_y = -(h-BESAR[1])/2/h; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, 0, 1-KAKI[0]/h; os.makedirs(out+'/kaki', exist_ok=True)
-        for q in D:
-            p = f"{out}/kaki/{q['n']}.png"
-            if os.path.exists(p): continue
-            t = time.time(); B.pose(q); o.location.x = 12+q.get('kx', 0); simpan(p); print('KAKI', q['n'], round(time.time()-t, 1), flush=True)
-        sys.exit()
-    if sys.argv[-1] == 'mulut':
-        w, h, ox, oy = (1080, 700, KECIL[0], KECIL[1]) if ukuran == 'kecil' else (*BESAR, 0, 0); r = bpy.context.scene.render; r.use_border = r.use_crop_to_border = True; os.makedirs(out+'/mulut', exist_ok=True)
-        for q in D:
-            f = f"{out}/mulut/{q['n']}"
-            if os.path.exists(f+'.json'): continue
-            t = time.time(); B.pose(q)
-            if ukuran == 'besar': o.location.x = 12+q.get('kx', 0)
-            k = kotak_mulut(B, w, h); r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = (k[0]+.01)/w, (k[2]+.01)/w, 1-(k[3]-.01)/h, 1-(k[1]-.01)/h
-            for m in range(5): B.pose(dict(q, m=m)); simpan(f'{f}_{m}.png')
-            json.dump([k[0]-ox, k[1]-oy], open(f+'.json', 'w')); print('MULUT', q['n'], round(time.time()-t, 1), flush=True)
-        sys.exit()
-    for q in D:
+    if sys.argv[2] == 'siapkan': siapkan(sys.argv[1], sys.argv[3]); sys.exit()
+    fol, out, daftar = sys.argv[1:4]; D = json.load(open(daftar)); bg, jb = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (0, 1); os.makedirs(out, exist_ok=True)
+    A = Aktor(f"{fol}/aktor_{D['ukuran']}.blend"); r = bpy.context.scene.render; r.resolution_percentage = round(100*D.get('skala', 1)); r.threads_mode = 'FIXED'; r.threads = max(1, (os.cpu_count() or 4)//jb)
+    c = bpy.context.scene.cycles; c.denoising_prefilter = 'FAST'; c.denoising_quality = 'BALANCED'                                                   # separuh waktu, tanpa beda yang terlihat
+    if 'sampel' in D: bpy.context.scene.cycles.samples = D['sampel']
+    for q in D['gambar'][bg::jb]:
         p = f"{out}/{q['n']}.png"
         if os.path.exists(p): continue
-        t = time.time(); B.pose(q)
-        if ukuran == 'besar': o.location.x = 12+q.get('kx', 0)
-        simpan(p); print('MASKOT', q['n'], round(time.time()-t, 1), flush=True)
+        t = time.time(); A.pose(q); A.simpan(p); print('MASKOT', q['n'], round(time.time()-t, 2), flush=True)

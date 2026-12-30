@@ -62,9 +62,11 @@ def dasar_kepala(p):
     d = smin(ell(p, (0, .6, 83), (11.0, 11.6, 11.2)), ell(p, (0, -1.9, 75.8), (9.3, 8.9, 8.9)), 5)
     d = smin(d, ell(p, (0, -7.6, 69.3), (3.6, 2.9, 2.5)), 3.2); d = smin(d, ell(q, (5.5, -7.3, 75.6), (3.3, 2.7, 2.8)), 2.4)
     return d
+JENGGOT = 1.0                                    # 0 = dagu bersih (dipakai santri.py)
+LEBAR, BULAT = ME, 0.0                           # setengah lebar mulut; bulat 0 = senyum D, 1 = lonjong (O, U). Diatur oleh wajah()
 def mulut2d(p, buka, senyum):
-    x, z = p[0], p[2]; t = np.clip(1-(x/ME)**2, 0, 1); atas = 73.0+senyum*x*x; bawah = atas-buka*np.sqrt(t)
-    return np.maximum(np.maximum(z-atas, bawah-z)*.85, np.abs(x)-ME)
+    x, z = p[0], p[2]; t = np.sqrt(np.clip(1-(x/LEBAR)**2, 0, 1)); g = 73.0+senyum*x*x; atas = g+BULAT*.36*buka*t; bawah = g-(1-BULAT*.36)*buka*t
+    return np.maximum(np.maximum(z-atas, bawah-z)*.85, np.abs(x)-LEBAR)
 def kepala_sdf(p, buka=3.0, senyum=.07):
     x, y, z = p; a = np.abs(x); q = [a, y, z]; d = dasar_kepala(p)
     d = smin(d, kapsul(p, (0, 1.6, 74), (0, 2.2, 58), 5.3), 2.2)
@@ -73,7 +75,8 @@ def kepala_sdf(p, buka=3.0, senyum=.07):
     h = smin(kapsul(p, (0, -10.3, 82), (0, -12.3, 77.8), .95, 1.35), ell(p, (0, -12.9, 77.0), (1.95, 1.75, 1.6)), 1.0); h = smin(h, ell(q, (1.75, -11.7, 76.6), (1.05, 1.35, 1.05)), .7)
     d = smin(d, h, 1.5); d = smax(d, -ell(q, (.85, -12.6, 75.45), (.5, .7, .35)), .3)
     m = mulut2d(p, max(buka, .12), senyum); d0 = d
-    if buka > .3: bibir = np.sqrt(m*m+(d0+.05)**2)-.52; d = smin(d, bibir, .7); return smax(d, -np.maximum(m, y+7.2), .22)
+    if buka > .3 and BULAT > .4: d = smin(d, ell(p, (0, -9.4, 73-.14*buka), (LEBAR+1.3, 2.0+.5*BULAT, buka*.55+1.2)), 1.6); d0 = d   # bibir maju saat O dan U
+    if buka > .3: bibir = np.sqrt(m*m+(d0+.05)**2)-(.52+.16*BULAT); d = smin(d, bibir, .7); return smax(d, -np.maximum(m, y+7.2), .22)
     return smax(d, -(np.sqrt(np.maximum(m, 0)**2+d0*d0)-.3), .3)
 def permukaan(x, z, luar=0):
     """y permukaan muka pada (x, z)"""
@@ -83,17 +86,19 @@ def warna_kepala(buka, senyum):
         x, y, z = P; a = np.abs(x); n = len(x); c = np.tile(np.array(KULIT), (n, 1)); mer = np.array(MERAH)
         def campur(w, t): w = np.clip(w, 0, 1)[:, None]; c[:] = c*(1-w)+np.array(t)*w
         campur(.50*np.exp(-(((a-6.3)/2.4)**2+((z-75.8)/1.9)**2))*(y < -4), mer); campur(.42*np.exp(-((x/2)**2+((z-76.8)/1.6)**2))*(y < -11), mer); campur(.45*(a > 11.0), mer)
-        m = mulut2d(P, max(buka, .12), senyum); d = dasar_kepala(P); campur(np.where((y < -7) & (d > -.7), np.clip((1.0-m)/(.45 if buka > .3 else 1.0), 0, 1), 0)*(.75 if buka > .3 else .5*np.exp(-(x/3.7)**6)), L(198, 92, 84)); campur(np.where((m < .08) & (d < -.45) & (y > -12.5), 1, 0) if buka > .3 else 0*x, L(92, 18, 26))
-        jg = np.exp(-((x/2.3)**4+((z-68.6)/1.7)**4))*(y < -5.5)+.8*np.exp(-((x/.9)**2+((z-(73-max(buka, .7)-.95))/.45)**2))*(y < -8); rb = np.sin(x*23+z*3)*np.sin(z*17+x*5)*.12+.62; campur(jg*rb, L(52, 36, 30)); return c
+        m = mulut2d(P, max(buka, .12), senyum); d = dasar_kepala(P); campur(np.where((y < -7) & (d > -.7), np.clip((1.0-m)/(.45 if buka > .3 else 1.0), 0, 1), 0)*(.75 if buka > .3 else .5*np.exp(-(x/3.7)**6)), L(198, 92, 84)); campur(np.where((m < .08) & (d < -.45) & (y > -12.5-BULAT), 1, 0) if buka > .3 else 0*x, L(92, 18, 26))
+        jg = np.exp(-((x/2.3)**4+((z-68.6)/1.7)**4))*(y < -5.5)+.8*np.exp(-((x/.9)**2+((z-(73-max(buka, .7)-.95))/.45)**2))*(y < -8); rb = np.sin(x*23+z*3)*np.sin(z*17+x*5)*.12+.62; campur(jg*rb*JENGGOT, L(52, 36, 30)); return c
     return f
-def wajah(r, buka, senyum):
+def wajah(r, buka, senyum, lebar=ME, bulat=0.0):
     """kulit muka + gigi + lidah untuk satu bentuk mulut; dipakai lagi untuk gerak bicara"""
+    global LEBAR, BULAT
+    LEBAR, BULAT = lebar, bulat
     kl = _m['kulit']; ada = set(bpy.data.objects)
     mesh('muka', lambda p: kepala_sdf(p, buka, senyum), ((-14, 14), (-15.5, 13.2), (58, 95)), .17, kl, warna_kepala(buka, senyum), r)
-    if buka > .8:
+    if buka > .8 and bulat < .8:
         mesh('gigi', lambda p: smax(smax(np.abs(np.sqrt(p[0]**2*.9+(p[1]+1.2)**2)-8.35)-.35, np.maximum(p[2]-74.6-.05*p[0]**2, 71.75+senyum*p[0]**2-p[2]), .25), np.maximum(np.abs(p[0])-4.4, p[1]+4), .2), ((-5, 5), (-11, -4), (70, 77)), .12, bahan('gigi', L(250, 248, 242), .2, lapis=.6), None, r)
-        mesh('lidah', lambda p: ell(p, (0, -7.6, 73-buka+.15), (2.7, 2.6, .95)), ((-3.5, 3.5), (-11, -4), (66, 75)), .16, bahan('lidah', L(226, 104, 106), .35, sss=.2), None, r)
-    return [o for o in bpy.data.objects if o not in ada]
+        if buka > 1.5: mesh('lidah', lambda p: ell(p, (0, -7.6, 73-buka+.15), (2.7, 2.6, .95)), ((-3.5, 3.5), (-11, -4), (66, 75)), .16, bahan('lidah', L(226, 104, 106), .35, sss=.2), None, r)
+    LEBAR, BULAT = ME, 0.0; return [o for o in bpy.data.objects if o not in ada]
 def kepala(d, buka=3.0, senyum=.07, alis=0, kelopak=.0):
     g = kosong('kepala', (0, 1.8, 66)); r = kosong('isi kepala', (0, -1.8, -64.5), g); kl = bahan('kulit', KULIT, .46, attr=True, sss=.28, skala=1.4, lapis=.06)
     wajah(r, buka, senyum)
@@ -193,13 +198,15 @@ def tangan_sdf(pose, s):
         x = p[0]*s; q = [x, p[1], p[2]]; d = balok(q, (0, 0, -2.9), (2.15, .85, 2.3), .8); d = smin(d, kapsul(q, (0, 0, 1.5), (0, 0, -1.2), 1.75, 1.6), 1.2)
         jr = 99
         for i, (jx, pj, r) in enumerate(J):
-            a = (jx, 0, -4.8); lurus = pose == 'buka' or (pose == 'tunjuk' and i == 0)
-            if lurus: b = (jx*1.18, -.1, -4.8-pj*.55); c = (jx*1.28, -.2, -4.8-pj)
+            a = (jx, 0, -4.8); lurus = pose == 'buka' or (pose == 'tunjuk' and i == 0) or (pose == 'dua' and i < 2)
+            k = (0, 1.5)[i > 0]*(1 if i else -1) if pose == 'dua' else 0
+            if lurus: b = (jx*1.18+(k-.6)*.5*(pose == 'dua'), -.1, -4.8-pj*.55); c = (jx*1.28+(k-.6)*(pose == 'dua'), -.2, -4.8-pj)
             elif pose == 'santai': b = (jx*1.05, -.5, -4.8-pj*.5); c = (jx*.98, -1.6, -4.8-pj*.88)
             else: b = (jx, -1.9, -5.5); c = (jx*.95, -2.4, -3.7)
             jr = np.minimum(jr, np.minimum(kapsul(q, a, b, r*1.04, r), kapsul(q, b, c, r, r*.84)))
         d = smin(d, jr, .4)
-        if pose == 'tunjuk': t = ((-1.9, -.5, -1.8), (-1.9, -2.3, -3.6), (-.3, -3.1, -4.6))
+        if pose == 'jempol': t = ((-1.9, -.3, -1.2), (-3.9, -.6, -1.6), (-6.6, -.7, -1.2))
+        elif pose in ('tunjuk', 'dua'): t = ((-1.9, -.5, -1.8), (-1.9, -2.3, -3.6), (-.3, -3.1, -4.6))
         elif pose == 'buka': t = ((-1.8, -.2, -1.6), (-3.4, -.6, -3.2), (-4.3, -.8, -4.8))
         else: t = ((-1.8, -.3, -1.6), (-2.9, -1.0, -3.4), (-2.9, -1.5, -5.0))
         return smin(d, np.minimum(kapsul(q, t[0], t[1], .95, .82), kapsul(q, t[1], t[2], .82, .7)), .6)

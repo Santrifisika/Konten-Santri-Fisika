@@ -19,7 +19,7 @@ def pantul(x, s=1.7): x = klem(x); return 1+(s+1)*(x-1)**3+s*(x-1)**2
 def koma(x, n=2): return f'{x:.{n}f}'.replace('.', ',')
 
 # ================= garis waktu (detik) =================
-WT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'audio', 'waktu.json'))); T, C, KATA, BENTUK = WT['T'], WT['C'], WT['kata'], WT['mulut']   # dari narasi.py
+WT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'audio', 'waktu.json'))); T, C, KATA = WT['T'], WT['C'], WT['kata']   # dari narasi.py
 def kapan(kata, sejak): return next(a for k, a, _ in KATA if a >= sejak-.01 and k.strip('.,!?:').lower() == kata)
 LANGKAH = {'kuning': 25/3.6*.5/FPS, 'merah': 60/3.6*.5/FPS}; X0 = -8.7; NFR = {'kuning': 151, 'merah': 63}
 F_S1 = {w: (-2.5-2.06-X0)/v for w, v in LANGKAH.items()}; F_S2 = {w: (2.5-2.06-X0)/v for w, v in LANGKAH.items()}   # frame saat moncong tepat di sensor
@@ -27,6 +27,7 @@ F_FOTO = 37                                                                     
 TAHAP = [('breadboard', 9, 'Breadboard'), ('esp', 9, 'ESP32-CAM: otak + kamera'), ('lcd', 9, 'LCD 16x2: menampilkan laju'), ('sensor', 9, '2 sensor ultrasonik HC-SR04'), ('kecil', 9, 'Resistor + kapasitor'), ('baterai', 9, '2 baterai 18650 = 7,4 V'), ('stepdown', 9, 'Step-down: 7,4 V jadi 5 V'),
     ('daya', 14, 'Kabel 5 V dan GND'), ('klcd', 14, 'LCD: SDA ke IO14, SCL ke IO15'), ('ks1', 14, 'Sensor 1: TRIG IO13, ECHO IO2'), ('ks2', 14, 'Sensor 2: TRIG IO13, ECHO IO12')]
 MULAI = [C[n]-d for n, d in (('pertama', -.5), ('esp', .1), ('lcd', .1), ('sensor', .1), ('kecil', .1), ('baterai', .1), ('stepdown', .1), ('daya', .12), ('klcd', .12), ('ks1', .12), ('ks2', .12))]   # tiap komponen masuk saat namanya disebut
+BUKA_LAGI = C['unggah']+.12+2.35-.1             # pop-up kode selesai, jalan tampak lagi (sama dengan gerak_maskot.py)
 MOBIL = {'kait': -.52, 'kuning': kapan('stop', C['dua'])+.05-F_S2['kuning']/FPS, 'merah': C['nah']+.42}   # detik mobil masuk layar
 
 MENDARAT = dict(breadboard=[290, 390, 800, 740], esp=[420, 465, 670, 640], lcd=[300, 25, 785, 255], sensor=[35, 40, 1045, 200], kecil=[340, 380, 750, 570], baterai=[0, 325, 290, 810], stepdown=[865, 450, 1020, 725])   # letak akhir di panel
@@ -92,26 +93,42 @@ def kilat(im, x, y, r, kuat):
 
 # ================= panel =================
 PT = json.load(open(f'{LP}/jalan/titik.json'))
-JML = {'jalan': 40, 'bawah': 40, 'santai': 30, 'rumus': 60, 'sapa': 24, 'adab': 40}
-def bibir(t): return BENTUK[min(len(BENTUK)-1, max(0, int(t*15)))]
-@functools.lru_cache(400)
-def boneka(klip, i, b):
-    """maskot pose ke-i dengan bentuk mulut b (0-4)"""
-    n = f'{klip}_{i:02d}'; m = buka(f'mk/{n}.png', 'RGBA').copy(); q = buka(f'mk/mulut/{n}_{b}.png', 'RGBA'); x, y = json.load(open(f'{LP}/mk/mulut/{n}.json')); m.paste(q, (x, y), bulu(q.width, q.height, True, True, True, True, 7 if klip in ('jalan', 'bawah', 'santai') else 14)); return m
-def kecil(im, klip, t, kuat=1): m = boneka(klip, int(t*15) % JML[klip], bibir(t)); im.paste(m, (24, 372), m)
-def panel_jalan(t, lcd=None, mobil=None, klip='jalan', tk=None):
+DEPAN = WT['depan']                              # lama thumbnail di awal video (detik)
+@functools.lru_cache(40)
+def aktor(berkas):
+    """gambar maskot atau santri; saat pratinjau memakai gambar terdekat yang sudah dirender"""
+    p = f'{LP}/aktor/{berkas}.png'
+    if not os.path.exists(p) and '--t' in sys.argv: d, n = berkas.split('/'); a = [q[:-4] for q in os.listdir(f'{LP}/aktor/{d}') if q.endswith('.png')]; p = f'{LP}/aktor/{d}/'+min(a, key=lambda q: abs(int(q)-int(n)))+'.png'
+    return Image.open(p).convert('RGBA')
+nomor = lambda t: f'{int(t*15+1e-6):04d}'           # gambar tokoh: 15 per detik, bernomor menurut waktu narasi
+SANTRI = (360, 230)
+@functools.lru_cache(80)
+def badan_mobil(warna, f):
+    """topeng mobil di daerah santri, supaya santri yang menunggu di seberang tertutup mobil yang lewat"""
+    from scipy import ndimage as nd
+    k = (SANTRI[0], 354, SANTRI[0]+500, 585); a = np.asarray(buka(f'jalan/{warna}_{f:03d}.png').crop((k[0], 0, k[2], 231))).astype(int); b = np.asarray(buka('jalan/latar.png').crop(k)).astype(int); m = nd.binary_opening(np.abs(a-b).sum(2) > 42, iterations=2); m = nd.binary_fill_holes(nd.binary_closing(np.pad(m, 9), iterations=7))[9:-9, 9:-9]; e, n = nd.label(m)
+    if n: u = nd.sum(m, e, range(1, n+1)); m = np.isin(e, [i+1 for i in range(n) if u[i] > 1500])
+    o = Image.new('L', (500, 470), 0); o.paste(Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.GaussianBlur(1)), (0, 354-SANTRI[1])); return o
+def santri(im, t, mobil):
+    if T['rakit']+10.4 < t < BUKA_LAGI-.1: return
+    m = aktor('santri/'+nomor(t))
+    if mobil and 0 <= mobil[1] < NFR[mobil[0]] and (t < T['rakit'] or t < T['merah']): m = m.copy(); m.putalpha(ImageChops.multiply(m.getchannel('A'), ImageChops.invert(badan_mobil(mobil[0], int(mobil[1])))))
+    im.paste(m, SANTRI, m)
+def kecil(im, t):
+    if not T['kode']+.55 < t < BUKA_LAGI: m = aktor('jalan/'+nomor(t)); im.paste(m, (0, 340), m)
+def panel_jalan(t, lcd=None, mobil=None):
     """mobil = (warna, frame)"""
     im = buka('jalan/latar.png').copy()
     if lcd: tempel(im, f'jalan/lcd_{lcd}.png', 850, 270, (W, HA))
     else: m = Image.new('L', (400, 320), 0); ImageDraw.Draw(m).polygon([(x*4-3480, y*4-1260) for x, y in ((880.8, 327), (954.6, 333), (952.8, 350.3), (879.3, 344.5))], fill=235); im.paste(Image.new('RGB', (100, 80), (14, 22, 62)), (870, 315), m.resize((100, 80), Image.LANCZOS))   # belum ada daya: layar gelap
     if mobil and 0 <= mobil[1] < NFR[mobil[0]]: tempel(im, f'jalan/{mobil[0]}_{int(mobil[1]):03d}.png', 0, 354, (W, HA))
     elif mobil != 0: tempel(im, f'jalan/siaga_{int(t*15) % 12:02d}.png', 0, 354, (W, HA))
-    b = buka('jalan/bayang.png'); q = im.crop((0, 500, 640, 700)); im.paste(ImageChops.multiply(q, b), (0, 500)); kecil(im, klip, t if tk is None else tk); return im
+    santri(im, t, mobil); kecil(im, t); return im
 def label_jalan(g, a=1.0):
-    P = lambda n: (PT[n][0]*W, YA+PT[n][1]*HA); a, b = P('s1'), P('s2'); y = a[1]-24; x0, x1 = a[0]+66, b[0]-66; g.d.line((x0, y, x1, y), fill=KUNING, width=5)
+    P = lambda n: (PT[n][0]*W, YA+PT[n][1]*HA); a, b = P('s1'), P('s2'); y = a[1]-56; x0, x1 = a[0]+66, b[0]-66; g.d.line((x0, y, x1, y), fill=KUNING, width=5)
     for x, q in ((x0, 1), (x1, -1)): g.d.polygon([(x, y), (x+q*18, y-11), (x+q*18, y+11)], fill=KUNING)
     g.pil((x0+x1)/2, y, '5 meter', 27, KUNING, NAVY)
-    for n, s in (('s1', 'Sensor 1'), ('s2', 'Sensor 2'), ('kam', 'Kamera + LCD')): x, y = P(n); g.pil(min(x, W-112), y-24, s, 25)
+    for n, s in (('s1', 'Sensor 1'), ('s2', 'Sensor 2'), ('kam', 'Kamera + LCD')): x, y = P(n); g.pil(min(x, W-112), y-(24 if n == 'kam' else 56), s, 25)   # cukup tinggi supaya tidak menutupi kepala santri
 def panel_rkt(t, lcd='siaga', daya=.35, trig=.8, e1=0, e2=0, tl=0):
     im = dasar_rakit(11).copy()
     if lcd: tempel(im, f'rkt/lcd_{lcd}.png', LB[0], LB[1], (W, HB))
@@ -219,15 +236,11 @@ def latar_rumus():
 def bingkai(judul, sub):
     g = Gambar(REPO); g.kepala(judul, sub); g.kaki(); return g.im.crop((0, 0, W, YA)), g.im.crop((0, YK, W, H))
 def berbingkai(im, judul, sub): a, b = bingkai(judul, sub); im.paste(a, (0, 0)); im.paste(b, (0, YK)); return im
-@functools.lru_cache(200)
-def utuh(klip, i, b):
-    """maskot besar dari kopiah sampai sandal: gambar atas + sambungan bawah (anim_maskot.py ... kaki)"""
-    m = Image.new('RGBA', (720, 1104), (0, 0, 0, 0)); k = buka(f'mk/kaki/{klip}_{i:02d}.png', 'RGBA'); a = boneka(klip, i, b); m.paste(k, (0, 880)); m.paste(a.crop((0, 0, 720, 880)), (0, 0)); q = np.asarray(a.crop((0, 880, 720, 896))).astype(float); r = np.asarray(k.crop((0, 0, 720, 16))).astype(float); v = np.linspace(0, 1, 16)[:, None, None]; m.paste(Image.fromarray((q*(1-v)+r*v).round().astype('uint8')), (0, 880)); return m
-TAPAK = 1090                                     # baris sandal pada gambar utuh; badan berpusat di x = 243
-def maskot_besar(im, klip, t, x, y, sk, b=0):
-    """(x, y) = titik di antara kedua sandal"""
+TAPAK = 1090; PUSAT = 451                        # baris sandal dan sumbu badan pada gambar maskot besar skala 1
+def maskot_besar(im, klip, t, x, y, sk):
+    """(x, y) = titik di antara kedua sandal; gambarnya sudah dirender pada skala sk"""
     s = Image.new('L', (int(460*sk), int(120*sk)), 0); ImageDraw.Draw(s).ellipse((60*sk, 34*sk, 400*sk, 86*sk), fill=150); s = s.filter(ImageFilter.GaussianBlur(15*sk)); im.paste(Image.new('RGB', s.size, (8, 18, 38)), (int(x-230*sk), int(y-66*sk)), s)
-    m = utuh(klip, int(t*15) % JML[klip], b); m = m.resize((int(m.width*sk), int(m.height*sk)), Image.LANCZOS); im.paste(m, (int(x-243*sk), int(y-TAPAK*sk)), m)
+    m = aktor(f'{klip}/{nomor(t)}'); im.paste(m, (int(x-PUSAT*sk), int(y-TAPAK*sk)), m)
 def adegan_rumus(u):
     im = latar_rumus().copy(); g = Gambar(REPO); g.im = im; g.d = ImageDraw.Draw(im); k = pantul(ramp(u, 0, .45), 1.1); x0, y0, x1, y1 = 50, 200, 1030, 950; m = Image.new('RGBA', (x1-x0, y1-y0), (0, 0, 0, 0)); d = ImageDraw.Draw(m); w, h = m.size
     d.rounded_rectangle((0, 0, w-1, h-1), 34, fill=(252, 253, 255, 255), outline=(*KUNING, 255), width=9); d.rounded_rectangle((40, 34, w-40, 118), 22, fill=NAVY); d.text((w/2, 77), 'Dari mana alat tahu lajunya?', font=F(50, 800), fill='white', anchor='mm')
@@ -246,7 +259,7 @@ def adegan_rumus(u):
         s *= .92+.08*q; f = F(int(58*s)+1, 800); hw, hh = 395*s, 47*s; d.rounded_rectangle((w/2-hw, 668-hh, w/2+hw, 668+hh), 26*s, fill=MERAH if u >= j else NAVY); kiri, kanan = '16,7 × 3,6', '60 km/jam' if u >= j else '?'; e = 74*s; lw = d.textlength(kiri, font=f); x = w/2-(lw+e+d.textlength(kanan, font=f))/2; d.text((x, 668), kiri, font=f, fill='white', anchor='lm'); d.text((x+lw+e, 668), kanan, font=f, fill='white', anchor='lm')
         for y in (-9, 9): d.line([(x+lw+e/2+v*19*s, 668+y*s-(4*s*math.sin(v*math.pi) if u >= j else 0)) for v in np.linspace(-1, 1, 17)], fill='white', width=max(1, int(7*s)), joint='curve')   # font tidak punya tanda 'kira-kira sama', jadi digambar
     if k < .999: m = m.resize((max(2, int(w*k)), max(2, int(h*k))), Image.BICUBIC)
-    lapis(im, m, (x0+x1)/2-m.width/2, (y0+y1)/2-m.height/2, 24); maskot_besar(im, 'rumus', u, 430-(1-keluar(ramp(u, 0, .5)))*800, YK-14, .67, bibir(u+T['rumus'])); return berbingkai(im, 'Rumus di Balik Alatnya', 'laju, jarak, dan waktu')
+    lapis(im, m, (x0+x1)/2-m.width/2, (y0+y1)/2-m.height/2, 24); maskot_besar(im, 'rumus', u+T['rumus'], 430-(1-keluar(ramp(u, 0, .5)))*800, YK-14, .67); return berbingkai(im, 'Rumus di Balik Alatnya', 'laju, jarak, dan waktu')
 def pudar(im, m, x, y, k):
     if k > .01: im.paste(m, (int(x), int(y)), m.getchannel('A').point(lambda v: int(v*klem(k))))
 @functools.lru_cache(None)
@@ -271,7 +284,7 @@ def adegan_renungan(t):
         q = naik(awal, .5)*(1-halus(ramp(t, usai-.35, usai)))
         if q <= .01: continue
         p, ar, tr, s, ya, yt, h = k; x = (W-p.width)//2; y = y0+int((1-naik(awal, .5))*36); pudar(im, p, x, y, q); pudar(im, ar, (W-ar.width)//2, y+ya, q*naik(awal+.35, .8)); pudar(im, tr, (W-tr.width)//2, y+yt, q*naik(tr0-.2)); pudar(im, s, x, y+h-42, q*naik(sm0-.1, .45))
-    maskot_besar(im, 'adab', u, 250-(1-keluar(ramp(u, 0, .6)))*600, YK-14, .64, bibir(t)); q = naik(C['jalan0']-.12, .4); pudar(im, balon(), 392, 1036+int((1-q)*24), q); return berbingkai(im, 'Renungan', 'ayat dan hadis')
+    maskot_besar(im, 'ayat', t, 250-(1-keluar(ramp(u, 0, .6)))*600, YK-14, .64); q = naik(C['jalan0']-.12, .4); pudar(im, balon(), 392, 1036+int((1-q)*24), q); return berbingkai(im, 'Renungan', 'ayat dan hadis')
 def tombol(im, x, y, sk, sudah, tekan):
     """tombol Follow yang berubah jadi Mengikuti"""
     if sk <= .02: return
@@ -287,10 +300,10 @@ def adegan_tutup(u):
         k = keluar(ramp(u, klik-.55, klik-.05)); x, y = W/2+150+(1-k)*170, 742+(1-k)*150; o = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o); a = 1-ramp(u, klik+.2, klik+.5); r = 34-7*math.exp(-((u-klik)/.09)**2); d.ellipse((x-r, y-r, x+r, y+r), fill=(255, 255, 255, int(215*a)), outline=(*NAVY, int(255*a)), width=6)
         if u > klik: v = ramp(u, klik, klik+.45); e = 34+90*v; d.ellipse((x-e, y-e, x+e, y+e), outline=(255, 255, 255, int(230*(1-v))), width=8)
         im.paste(o, (0, 0), o)
-    b = bibir(t); maskot_besar(im, 'sapa', u, 500, 1872, 1.0, b if t < C['tutup:Pencipta']+.9 else 2); return im
+    maskot_besar(im, 'tutup', t, 500, 1872, 1.0); return im
 
 # ================= frame =================
-def lewat(g, t, u, warna, klip):
+def lewat(g, t, u, warna):
     """satu mobil lewat; u detik lokal. Kembalikan panel atas+bawah siap label"""
     f = u*FPS; ft = None
     if warna == 'merah':
@@ -298,26 +311,30 @@ def lewat(g, t, u, warna, klip):
         if u > TF: ft = u-TF; f = F_FOTO if ft < TAHAN else F_FOTO+(ft-TAHAN)*FPS
     s1, s2 = F_S1[warna], F_S2[warna]; fl = {'kuning': 25, 'merah': 60}[warna]; total = 5/(fl/3.6); lewat2 = f >= s2; tt = klem((f-s1)/(s2-s1))*total; ada = lambda s: s <= f <= s+4.1/LANGKAH[warna]
     lcd = str(fl) if f >= s2+1.5 else 'siaga'; sejak = (f-s2)/FPS if ft is None else (F_FOTO-s2)/FPS+ft
-    a = panel_jalan(t, lcd, (warna, f), klip); b = panel_rkt(t, lcd, e1=1 if ada(s1) else 0, e2=1 if ada(s2) else 0, tl=1 if 0 <= sejak < .7 else 0); susun(g, a, b); return f, ft, lewat2, tt, sejak, total, fl
+    a = panel_jalan(t, lcd, (warna, f)); b = panel_rkt(t, lcd, e1=1 if ada(s1) else 0, e2=1 if ada(s2) else 0, tl=1 if 0 <= sejak < .7 else 0); susun(g, a, b); return f, ft, lewat2, tt, sejak, total, fl
 def hud(g, u, tt, lewat2, sejak, fl, total, aktif):
     if not aktif: return
     x, y = W/2, YA+52; k = keluar(ramp(sejak, 0, .3)) if lewat2 else 0
     if not lewat2: tag(g, x, y, f'Waktu tempuh  {koma(tt)} s', 42, NAVY)
     else: tag(g, x, y, f'v = 5 m ÷ {koma(total)} s = {fl} km/jam', 42, NAVY, .7+.3*pantul(k))
+def gambar(t):
+    """video utuh: thumbnail dahulu, lalu adegan"""
+    if t >= DEPAN: return frame(t-DEPAN)
+    import sampul; return sampul.gerak(sys.modules[__name__], t)
 def frame(t):
     if t >= T['tutup']: return adegan_tutup(t-T['tutup'])
     if t >= T['ayat']: return adegan_renungan(t)
     if t >= T['rumus']: return adegan_rumus(t-T['rumus'])
     g = rangka()
     if t < T['rakit']:                                                       # kait: langsung aksi
-        u = t-MOBIL['kait']; f, ft, l2, tt, sj, tot, fl = lewat(g, t, u, 'merah', 'jalan') 
+        u = t-MOBIL['kait']; f, ft, l2, tt, sj, tot, fl = lewat(g, t, u, 'merah') 
         if ft is not None: efek_foto(g, ft); s = pantul(ramp(ft, .28, .62)); r = 5; q = polaroid(); 
         if ft is not None and s > .02: m = q.resize((int(q.width*s), int(q.height*s)), Image.BICUBIC).rotate(r, expand=True, resample=Image.BICUBIC); lapis(g.im, m, W/2-m.width/2, 1290-m.height/2)
         if ft is not None: besar(g.im, 'Ngebut?', W/2, 880, 118, 'white', NAVY, 13, pantul(ramp(ft, .7, 1.0)), 3); besar(g.im, 'Langsung kefoto!', W/2, 985, 96, KUNING, NAVY, 12, pantul(ramp(t, C['langsung']-.1, C['langsung']+.2)), 3)
         k = ramp(t, T['rakit']-.18, T['rakit'])
         if k > 0: samar(g.im, k)
     elif t < T['kode']:                                                      # merakit
-        i = max([j for j in range(11) if t >= MULAI[j]], default=-1); a = panel_jalan(t, None, 0, 'bawah')
+        i = max([j for j in range(11) if t >= MULAI[j]], default=-1); a = panel_jalan(t, None, 0)
         if i < 0: b = dasar_rakit(0).copy()
         else:
             n, nf, ket = TAHAP[i]; fr = int((t-MULAI[i])*FPS)
@@ -336,7 +353,7 @@ def frame(t):
         k = 1-ramp(t, T['rakit'], T['rakit']+.25)
         if k > 0: samar(g.im, k)
     elif t < T['kuning']:                                                    # unggah kode
-        u = t-T['kode']; tutup = UNGGAH+2.35; hidup = u > tutup+.1; a = panel_jalan(t, 'siaga' if hidup else None, None if hidup else 0, 'bawah')
+        u = t-T['kode']; tutup = UNGGAH+2.35; hidup = u > tutup+.1; a = panel_jalan(t, 'siaga' if hidup else None, None if hidup else 0)
         if hidup: b = panel_rkt(t, 'siaga', .35, .8 if u > tutup+.35 else 0, tl=1 if u < tutup+.6 else 0)
         else: b = dasar_rakit(11).copy()
         susun(g, a, b); ex, ey = JL['titik']['esp'][0], YB+JL['titik']['esp'][1]; k = pantul(ramp(u, .0, .4), .9) if u < tutup else 1-halus(ramp(u, tutup, tutup+.3))
@@ -346,10 +363,10 @@ def frame(t):
             m = popup(u); cx, cy = W/2, 205+PH/2; m = m if k == 1 else m.resize((max(2, int(PW*k)), max(2, int(PH*k))), Image.BICUBIC); c = klem(k); lapis(g.im, m, ex+(cx-ex)*c-m.width/2, ey+(cy-ey)*c-m.height/2, 28)
         if hidup: g.d = ImageDraw.Draw(g.im); tag(g, W/2, YB+2, 'Alat siap!', 50, HIJAU, pantul(ramp(u, tutup+.25, tutup+.5)))
     elif t < T['merah']:                                                     # mobil 25 km/jam
-        u = t-MOBIL['kuning']; f, ft, l2, tt, sj, tot, fl = lewat(g, t, u, 'kuning', 'santai' if t < C['kmj25'] else 'jalan'); hud(g, u, tt, l2, sj, fl, tot, f >= F_S1['kuning']); pelan(g)
+        u = t-MOBIL['kuning']; f, ft, l2, tt, sj, tot, fl = lewat(g, t, u, 'kuning'); hud(g, u, tt, l2, sj, fl, tot, f >= F_S1['kuning']); pelan(g)
         if l2: tag(g, W/2, YB+2, 'NORMAL', 58, HIJAU, pantul(ramp(sj, .15, .45)))
     else:                                                                    # mobil 60 km/jam
-        u = t-MOBIL['merah']; f, ft, l2, tt, sj, tot, fl = lewat(g, t, u, 'merah', 'santai' if t < C['kmj60'] else 'jalan'); hud(g, u, tt, l2, sj, fl, tot, f >= F_S1['merah']); pelan(g)
+        u = t-MOBIL['merah']; f, ft, l2, tt, sj, tot, fl = lewat(g, t, u, 'merah'); hud(g, u, tt, l2, sj, fl, tot, f >= F_S1['merah']); pelan(g)
         if ft is not None:
             efek_foto(g, ft); tag(g, 360, YB+2, 'NGEBUT! DIFOTO', 41, MERAH, pantul(ramp(ft, .15, .45))); k = pantul(ramp(t, C['foto']-.15, C['foto']+.3), .8); k *= 1-halus(ramp(t, T['rumus']-.35, T['rumus']-.05))
             if k > .01: m = hp(); lapis(g.im, m, W+20-(m.width+50)*k, 764, 26)
@@ -361,11 +378,11 @@ def efek_foto(g, ft):
 if __name__ == '__main__':
     out = sys.argv[3]
     if '--t' in sys.argv:
-        ts = [float(x) for x in sys.argv[sys.argv.index('--t')+1].split(',')]; ims = [frame(x) for x in ts]
+        ts = [float(x) for x in sys.argv[sys.argv.index('--t')+1].split(',')]; ims = [(gambar if '--utuh' in sys.argv else frame)(x) for x in ts]
         if len(ims) == 1: ims[0].save(out)
         else: k = .42; n = len(ims); kol = min(5, n); br = -(-n//kol); c = Image.new('RGB', (int(W*k)*kol, int(H*k)*br)); [c.paste(m.resize((int(W*k), int(H*k)), Image.LANCZOS), (int(W*k)*(i % kol), int(H*k)*(i//kol))) for i, m in enumerate(ims)]; c.save(out)
         sys.exit()
-    b, n = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (0, 1); tot = int(round(T['akhir']*FPS)); a0, a1 = tot*b//n, tot*(b+1)//n
+    b, n = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (0, 1); tot = int(round((T['akhir']+DEPAN)*FPS)); a0, a1 = tot*b//n, tot*(b+1)//n
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-g', '60', out], stdin=subprocess.PIPE)
-    for i in range(a0, a1): p.stdin.write(frame(i/FPS).tobytes())
+    for i in range(a0, a1): p.stdin.write(gambar(i/FPS).tobytes())
     p.stdin.close(); p.wait(); print('BAGIAN', b, a1-a0)

@@ -5,13 +5,16 @@
 | 1 | Rangkaian 3D dan kode program | Disetujui |
 | 2 | Adegan jalan 3D di bagian atas dan maskot 3D | Disetujui |
 | 3 | Animasi mobil, LCD, arus di kabel, pop-up kode saat upload | Disetujui |
-| 4 | Narasi, musik, efek suara, gerak bibir maskot, ayat + hadis, bingkai merek | Menunggu persetujuan |
+| 4 | Narasi, musik, efek suara, gerak bibir dan tangan maskot, santri menyeberang, ayat + hadis, thumbnail, bingkai merek | Menunggu persetujuan |
 | 5 | Render akhir 1080×1920 dan sampul | Belum |
 
 ## Berkas
 - `kode/kamera_kecepatan/`: program Arduino. Papan "AI Thinker ESP32-CAM", pustaka LiquidCrystal I2C.
 - `3d/`: model dan render Blender. `rangkaian.py` memeriksa kecocokan kabel dengan pin sebelum merender.
 - `3d/video.py`: menyusun lapisan 3D menjadi video (urutan adegan, pop-up kode, arus di kabel, papan rumus).
+- `3d/gerak_maskot.py`: koreografi maskot. Tiap isyarat tangan, tolehan, dan bentuk mulut ditambatkan ke kata di `waktu.json`.
+- `3d/santri.py`: santri yang menyeberang di depan pesantren (model, jalur, dan waktunya).
+- `3d/sampul.py`: thumbnail di awal video, sekaligus bahan sampul.
 - `pratinjau/`: gambar dan video untuk persetujuan tiap langkah.
 
 ## Catu daya
@@ -34,7 +37,8 @@ Ini alat peraga, bukan alat tilang. Sensor membaca tiap 25–50 ms, jadi hasilny
 ## Suara
 Narasi, musik, dan efek mobil/kamera dari ElevenLabs (suara "Bangnik - Indonesia"). Bunyi lain dibuat di `3d/suara.py`.
 - `audio/`: rekaman asli, waktu tiap kata, dan `waktu.json`.
-- `3d/narasi.py`: naskah + potongan narasi. Menghasilkan `waktu.json`, yang menentukan awal adegan, kemunculan tiap komponen, dan bentuk mulut maskot. Ubah jeda di sini, lalu gambar dan efek ikut menyesuaikan.
+- `3d/narasi.py`: naskah + potongan narasi. Menghasilkan `waktu.json`, yang menentukan awal adegan, kemunculan tiap komponen, dan bentuk mulut maskot. Ubah jeda di sini, lalu gambar dan efek ikut menyesuaikan. `depan` adalah lama thumbnail di awal video.
+- `3d/selaras_huruf.py`: mencari letak tiap huruf dalam rekaman (`audio/huruf.json`), supaya potongan tidak memotong kata dan mulut maskot cocok. Hanya perlu dijalankan lagi kalau rekamannya diganti.
 
 ## Merender ulang
 ```
@@ -49,21 +53,24 @@ python kamera-kecepatan/3d/susun.py . jalan hasil tampilan.png
 ```
 
 ## Merender video
-`L` adalah folder lapisan dengan subfolder `jalan`, `rkt`, `mk`, dan `ayat`. Tiap baris bisa dijalankan terpisah, dan gambar yang sudah ada dilewati untuk mobil dan maskot. Tanpa GPU, 4 inti, totalnya sekitar satu jam.
+`L` adalah folder lapisan dengan subfolder `jalan`, `rkt`, `aktor`, `sampul`, dan `ayat`. Gambar mobil, maskot, dan santri yang sudah ada dilewati, jadi hapus dulu kalau geraknya berubah. Baris maskot dan santri bisa dibagi ke beberapa proses dengan menambah `0 4`, `1 4`, `2 4`, `3 4` di belakangnya.
 ```
 A=kamera-kecepatan/3d
-for m in latar bayangan "kuning 0 999" "merah 0 999" foto; do python $A/anim_jalan.py TEX L/jalan $m; done
+mkdir -p L/vo L/aktor L/sampul && python $A/narasi.py L/vo
+for m in latar "kuning 0 999" "merah 0 999" foto; do python $A/anim_jalan.py TEX L/jalan $m; done
 for m in jalur layar "pasang 0 7" "pasang 7 11"; do python $A/anim_rangkaian.py TEX L/rkt $m; done
-python $A/gerak_maskot.py L
-python $A/anim_maskot.py TEX L/mk kecil L/kecil.json
-python $A/anim_maskot.py TEX L/mk besar L/besar.json
-python $A/anim_maskot.py TEX L/mk kecil L/kecil.json 0 1 mulut
-python $A/anim_maskot.py TEX L/mk besar L/besar.json 0 1 mulut
-python $A/anim_maskot.py TEX L/mk besar L/besar.json 0 1 kaki
+python $A/anim_maskot.py TEX siapkan L/aktor
+python $A/gerak_maskot.py L/aktor
+for n in jalan rumus ayat tutup; do python $A/anim_maskot.py L/aktor L/aktor/$n L/aktor/$n.json; done
+python $A/santri.py TEX siapkan L/aktor
+python $A/santri.py gerak L/aktor
+python $A/santri.py L/aktor L/aktor/santri L/aktor/santri.json
+python $A/sampul.py mobil TEX L/sampul/mobil.png
+python $A/sampul.py esp TEX L/sampul/esp.png
+python $A/anim_maskot.py L/aktor L/sampul L/aktor/sampul.json
 node $A/ayat/kartu.js . L/ayat
-mkdir -p L/vo && python $A/narasi.py L/vo
 $A/render_video.sh . L bisu.mp4
 python $A/suara.py . L L/vo L/vo/mix.wav
 $A/gabung.sh bisu.mp4 L/vo/mix.wav hasil.mp4
 ```
-Satu gambar pada detik tertentu: `python $A/video.py . L cek.png --t 12.5`
+Satu gambar pada detik tertentu: `python $A/video.py . L cek.png --t 12.5`. Thumbnail saja: `python $A/video.py . L sampul.png --utuh --t 0`.
