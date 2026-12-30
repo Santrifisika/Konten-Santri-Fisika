@@ -27,6 +27,8 @@ TAHAP = [('breadboard', 9, 'Breadboard'), ('esp', 9, 'ESP32-CAM: otak + kamera')
     ('daya', 14, 'Kabel 5 V dan GND'), ('klcd', 14, 'LCD: SDA ke IO14, SCL ke IO15'), ('ks1', 14, 'Sensor 1: TRIG IO13, ECHO IO2'), ('ks2', 14, 'Sensor 2: TRIG IO13, ECHO IO12')]
 LAMA = [.8, 1.0, 1.0, 1.0, .85, .95, .95, 1.0, 1.05, 1.05, 1.05]; MULAI = [T['rakit']+.35+sum(LAMA[:i]) for i in range(11)]
 
+MENDARAT = dict(breadboard=[290, 390, 800, 740], esp=[420, 465, 670, 640], lcd=[300, 25, 785, 255], sensor=[35, 40, 1045, 200], kecil=[340, 380, 750, 570], baterai=[0, 325, 290, 810], stepdown=[865, 450, 1020, 725])   # letak akhir di panel
+
 # ================= lapisan =================
 @functools.lru_cache(None)
 def bulu(w, h, kiri, atas, kanan, bawah, r=8):
@@ -91,6 +93,7 @@ def panel_jalan(t, lcd=None, mobil=None, klip='jalan', tk=None):
     """mobil = (warna, frame)"""
     im = buka('jalan/latar.png').copy()
     if lcd: tempel(im, f'jalan/lcd_{lcd}.png', 850, 270, (W, HA))
+    else: m = Image.new('L', (400, 320), 0); ImageDraw.Draw(m).polygon([(x*4-3480, y*4-1260) for x, y in ((880.8, 327), (954.6, 333), (952.8, 350.3), (879.3, 344.5))], fill=235); im.paste(Image.new('RGB', (100, 80), (14, 22, 62)), (870, 315), m.resize((100, 80), Image.LANCZOS))   # belum ada daya: layar gelap
     if mobil and 0 <= mobil[1] < NFR[mobil[0]]: tempel(im, f'jalan/{mobil[0]}_{int(mobil[1]):03d}.png', 0, 354, (W, HA))
     elif mobil != 0: tempel(im, f'jalan/siaga_{int(t*15) % 12:02d}.png', 0, 354, (W, HA))
     kecil(im, klip, t if tk is None else tk); return im
@@ -134,17 +137,18 @@ def lapis(im, m, x, y, bayang=26):
 # ================= foto =================
 @functools.lru_cache(None)
 def foto(): 
-    im = buka('jalan/foto.png').copy(); a = np.asarray(im).astype(float); r = np.random.default_rng(3); a = a*1.04+r.normal(0, 5, a.shape); yy, xx = np.mgrid[-1:1:600j, -1:1:800j]; a *= (1-.28*(xx**2+yy**2)/2)[..., None]; return Image.fromarray(np.clip(a, 0, 255).astype('uint8'))
+    im = buka('jalan/foto.png').crop((40, 30, 800, 600)).resize((800, 600), Image.LANCZOS); a = np.asarray(im).astype(float); r = np.random.default_rng(3); a = a*1.04+r.normal(0, 5, a.shape); yy, xx = np.mgrid[-1:1:600j, -1:1:800j]; a *= (1-.28*(xx**2+yy**2)/2)[..., None]; return Image.fromarray(np.clip(a, 0, 255).astype('uint8'))
 @functools.lru_cache(None)
 def polaroid():
     w, h = 640, 480; m = Image.new('RGBA', (w+40, h+116), (250, 250, 247, 255)); m.paste(foto().resize((w, h), Image.LANCZOS), (20, 20)); d = ImageDraw.Draw(m); d.text((m.width/2, h+64), 'Terfoto: 60 km/jam!', font=F(46, 800), fill=MERAH, anchor='mm'); return m
 @functools.lru_cache(None)
 def hp():
-    w, h = 470, 900; m = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(m); d.rounded_rectangle((0, 0, w-1, h-1), 58, fill=(18, 20, 26, 255), outline=(96, 104, 118, 255), width=4); d.rounded_rectangle((16, 16, w-17, h-17), 44, fill=(244, 247, 251, 255)); d.rounded_rectangle((w/2-56, 28, w/2+56, 52), 12, fill=(18, 20, 26, 255))
-    d.text((44, 44), '13.05', font=F(22, 700), fill=NAVY, anchor='lm'); d.rounded_rectangle((36, 74, w-36, 122), 24, fill=(222, 230, 240, 255)); d.text((w/2, 99), '192.168.4.1', font=F(27, 700), fill=NAVY, anchor='mm'); fw = w-60; fh = int(fw*.75); m.paste(foto().resize((fw, fh), Image.LANCZOS), (30, 142)); y = 142+fh
-    d.text((w/2, y+38), 'Pelat nomor', font=F(29, 700), fill=(70, 86, 112), anchor='mm'); m.paste(pelat_zoom().resize((fw, 170), Image.LANCZOS), (30, y+64)); d.rounded_rectangle((30, y+64, 30+fw, y+234), 6, outline=MERAH, width=5); d.rounded_rectangle((30, y+258, w-30, y+334), 20, fill=MERAH); d.text((w/2, y+297), '60 km/jam  NGEBUT!', font=F(35, 800), fill='white', anchor='mm'); d.rounded_rectangle((w/2-70, h-34, w/2+70, h-27), 4, fill=(120, 130, 146)); return m
-KOTAK_PELAT = [250, 330, 410, 396]
-def pelat_zoom(): return foto().crop(KOTAK_PELAT)
+    """HP: hanya foto, persis yang dikirim program. Kartu pelat di bawahnya adalah keterangan video."""
+    w, h = 470, 690; m = Image.new('RGBA', (540, 900), (0, 0, 0, 0)); d = ImageDraw.Draw(m); x = 35; d.rounded_rectangle((x, 0, x+w-1, h-1), 58, fill=(18, 20, 26, 255), outline=(96, 104, 118, 255), width=4); d.rounded_rectangle((x+16, 16, x+w-17, h-17), 44, fill=(8, 10, 14, 255)); d.rounded_rectangle((x+w/2-56, 28, x+w/2+56, 52), 12, fill=(38, 42, 50, 255))
+    d.text((x+44, 44), '13.05', font=F(22, 700), fill='white', anchor='lm'); d.rounded_rectangle((x+36, 74, x+w-36, 122), 24, fill=(44, 50, 62, 255)); d.text((x+w/2, 99), '192.168.4.1', font=F(27, 700), fill='white', anchor='mm'); fw = w-34; fh = int(fw*.75); m.paste(foto().resize((fw, fh), Image.LANCZOS), (x+17, 176))
+    y = 560; d.rounded_rectangle((0, y, 539, 899), 30, fill=(252, 253, 255, 255), outline=(*KUNING, 255), width=8); d.text((270, y+46), 'Pelatnya terbaca!', font=F(42, 800), fill=NAVY, anchor='mm'); q = pelat_zoom().resize((484, 184), Image.LANCZOS); m.paste(q, (28, y+84)); d.rectangle((28, y+84, 511, y+267), outline=NAVY, width=4); d.text((270, y+302), 'foto diperbesar', font=F(28, 600), fill=(84, 100, 128), anchor='mm'); return m
+SUDUT_PELAT = [(270, 330), (270, 377), (364, 415), (364, 366)]    # kiri atas, kiri bawah, kanan bawah, kanan atas pada foto asli
+def pelat_zoom(): return foto().transform((820, 300), Image.QUAD, [q for x, y in SUDUT_PELAT for q in ((x-40)*800/760, (y-30)*600/570)], Image.BICUBIC)
 
 # ================= pop-up kode =================
 KODE = open(REPO+'/kamera-kecepatan/kode/kamera_kecepatan/kamera_kecepatan.ino').read().split('\n'); PW, PH, LH, FS = 1020, 1130, 33, 21; UKURAN = 1051334   # byte, hasil kompilasi core 3.3.13
@@ -261,7 +265,7 @@ def frame(t):
         if i >= 0:
             u = t-MULAI[i]
             if TAHAP[i][1] == 9 and .28 < u < .75:                            # riak saat komponen mendarat
-                q = (u-.28)/.47; k = pasang_info()[n]['kotak']; o = Image.new('RGBA', g.im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o); e = 26*q; d.rounded_rectangle((k[0]+10-e, YB+k[1]+14-e, k[2]-14+e, YB+k[3]-14+e), 30, outline=(255, 205, 40, int(235*(1-q))), width=7); g.im.paste(o, (0, 0), o)
+                q = (u-.28)/.47; k = MENDARAT[n]; o = Image.new('RGBA', g.im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o); e = 26*q; d.rounded_rectangle((k[0]+10-e, YB+k[1]+14-e, k[2]-14+e, YB+k[3]-14+e), 30, outline=(255, 205, 40, int(235*(1-q))), width=7); g.im.paste(o, (0, 0), o)
             if n in ('sensor', 'ks1', 'ks2', 'esp', 'lcd', 'klcd'):           # tunjukkan letaknya di jalan
                 d = ImageDraw.Draw(g.im); q = .5+.5*math.sin(u*14)
                 for s in {'sensor': ('s1', 's2'), 'ks1': ('s1',), 'ks2': ('s2',)}.get(n, ('kam',)): x, y = PT[s][0]*W, YA+PT[s][1]*HA+(26 if s != 'kam' else 62); r = (46 if s != 'kam' else 74)+7*q; d.ellipse((x-r, y-r, x+r, y+r), outline=KUNING, width=7)
@@ -285,8 +289,8 @@ def frame(t):
     else:                                                                    # mobil 60 km/jam
         u = t-T['merah']; f, ft, l2, tt, sj, tot, fl = lewat(g, t, u, 'merah', 'santai' if u < F_FOTO/FPS+2 else 'jalan'); hud(g, u, tt, l2, sj, fl, tot, f >= F_S1['merah']); pelan(g)
         if ft is not None:
-            efek_foto(g, ft); tag(g, 330, YB+2, 'NGEBUT! DIFOTO', 54, MERAH, pantul(ramp(ft, .15, .45))); k = pantul(ramp(ft, 1.25, 1.7), .8); k *= 1-halus(ramp(ft, 5.1, 5.4))
-            if k > .01: m = hp(); lapis(g.im, m, W+20-(m.width+60)*k, 770, 26)
+            efek_foto(g, ft); tag(g, 288, YB+2, 'NGEBUT! DIFOTO', 52, MERAH, pantul(ramp(ft, .15, .45))); k = pantul(ramp(ft, 1.25, 1.7), .8); k *= 1-halus(ramp(ft, 5.1, 5.4))
+            if k > .01: m = hp(); lapis(g.im, m, W+20-(m.width+50)*k, 790, 26)
     return g.im
 def pelan(g): g.pil(W-112, YA+110, 'gerak lambat', 22, (70, 86, 112))
 def efek_foto(g, ft):

@@ -13,10 +13,15 @@ def poligon(x, z, P):
     return s*np.sqrt(d)
 XR, XF, RB = -1.27, 1.30, .315      # sumbu roda belakang, depan, jari-jari
 PROFIL = [(-1.98, .30), (-2.05, .42), (-2.06, .66), (-2.00, .92), (-1.93, 1.02), (-1.70, 1.38), (-1.52, 1.475), (-.9, 1.52), (-.1, 1.515), (.30, 1.45), (1.02, 1.03), (1.50, .955), (1.86, .84), (2.02, .68), (2.06, .48), (2.02, .30), (1.9, .22), (-1.86, .22)]
-PROFIL = [tuple(p) for p in mk.halus(PROFIL[:-1], 6)]+PROFIL[-1:]
+KENDALI = PROFIL; PROFIL = [tuple(p) for p in mk.halus(KENDALI[:-1], 6)]+KENDALI[-1:]
+_peta = None                          # peta jarak profil halus, diisi perhalus()
+def profil(x, z):
+    if _peta is None: return poligon(x, z, PROFIL)
+    from scipy.ndimage import map_coordinates
+    a, x0, z0, h = _peta; return map_coordinates(a, [(np.asarray(x)-x0)/h, (np.asarray(z)-z0)/h], order=1, mode='nearest', prefilter=False)
 KACA_S = [(-1.52, 1.035), (-1.45, 1.27), (-1.22, 1.405), (-.1, 1.43), (.27, 1.375), (.86, 1.035)]
 def bodi_sdf(p):
-    x, y, z = p; a = np.abs(y); d1 = poligon(x, z, PROFIL)-.03
+    x, y, z = p; a = np.abs(y); d1 = profil(x, z)-.03
     w = np.where(z < .98, .845-.16*np.clip((.45-z)/.3, 0, 1)**2-.03*np.clip((z-.72)/.26, 0, 1)**2, .815-.235*np.clip((z-.98)/.5, 0, 1)**1.15)
     w = w+.016*np.exp(-((z-.80)/.035)**2)-.012*np.exp(-((z-.56)/.10)**2)*np.exp(-(x/1.0)**4); u = np.clip(np.abs(x+.02)/2.06, 0, 1); w = w*(1-.20*u**6-.05*u**3)
     for cx in (XR, XF): w = w+.028*np.exp(-((np.sqrt((x-cx)**2+(z-RB)**2)-.395)/.05)**2)*(z < .85)          # bibir spatbor
@@ -51,6 +56,15 @@ def roda(x, y, s, induk):
             P.append([(rr*math.cos(a)-q*w*math.sin(a), s*(h-dz), rr*math.sin(a)+q*w*math.cos(a)) for q, dz in ((-1, .03), (-.75, 0), (.75, 0), (1, .03))])
         o = loft('jari', P, vl, g, tutup=False)
     return g
+def perhalus(g, xmin=-.2, kali=2):
+    """bagi segitiga bodi di depan xmin menjadi lebih kecil lalu paskan ke bentuk asli; untuk foto dari dekat"""
+    o = next(c for c in g.children if c.name.startswith('bodi')); me = o.data; n = len(me.vertices); v = np.empty(n*3, np.float32); me.vertices.foreach_get('co', v); v = v.reshape(-1, 3).astype(float); t = np.empty(len(me.polygons)*3, np.int32); me.loops.foreach_get('vertex_index', t); t = t.reshape(-1, 3)
+    for _ in range(kali):
+        pilih = v[t].mean(1)[:, 0] > xmin; f = t[pilih]; e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1); u, inv = np.unique(e, axis=0, return_inverse=True); a, b, c = inv.reshape(3, -1)+len(v); v = np.concatenate([v, v[u].mean(1)])
+        t = np.concatenate([t[~pilih], np.stack([f[:, 0], a, c], 1), np.stack([a, f[:, 1], b], 1), np.stack([c, b, f[:, 2]], 1), np.stack([a, b, c], 1)])
+    global _peta; hh = .005; gx, gz = np.meshgrid(np.arange(xmin-.1, 2.3, hh), np.arange(.05, 1.7, hh), indexing='ij'); _peta = (poligon(gx, gz, [tuple(q) for q in mk.halus(KENDALI[:-1], 40)]+KENDALI[-1:]), xmin-.1, .05, hh)
+    k = np.where(v[:, 0] > xmin+.03)[0]; p = v[k].T; h = .002; d = bodi_sdf(p); G = np.stack([bodi_sdf(p+h*q[:, None])-bodi_sdf(p-h*q[:, None]) for q in np.eye(3)])/(2*h); v[k] = (p-np.clip(d/np.maximum((G**2).sum(0), .2), -.006, .006)*G).T
+    _peta = None; b = dari_array('bodi halus', v, t, [m for m in me.materials], None, g, bagian); bpy.data.objects.remove(o); return b
 _mesh = {}
 def mobil(nama, warna, tex, plat, res=.012):
     g = mk.kosong(nama, (0, 0, 0)); cat = mk.bahan('cat '+nama, warna, .32, logam=.25, lapis=1); kc = mk.bahan('kaca mobil', (.010, .014, .018), .06, lapis=1); ht = mk.bahan('hitam mobil', (.010, .010, .011), .4)

@@ -25,7 +25,10 @@ class Sinar:
         pj = 2.05*s.t; ujung = (J.YT-.36)-(J.JALUR+.84); a = .16*(1-.35*s.t)+.78*np.maximum(0, np.cos((pj/.30-fase)*2*math.pi))**12*(1-.45*s.t); a = np.where(pj > ujung, 0, a) if kena else a*np.clip((2.05-pj)/.7, 0, 1)
         s.em.inputs['Color'].default_value = (1, .30, .01, 1) if kena else (.02, .50, 1, 1); c = np.ones((a.size, 4), np.float32); c[:, :3] = np.clip(a, 0, 1).reshape(-1, 1); s.o.data.color_attributes['Col'].data.foreach_set('color', c.ravel()); s.o.data.update()
 def lcd(tex, a, b):
-    layar.layar([a, b], tex+'/layar_jalan.png'); im = k._m['layar'].node_tree.nodes['GAMBAR'].image; im.filepath = tex+'/layar_jalan.png'; im.reload()
+    p = f'{tex}/layar_jalan_{len(bpy.data.images)}.png'; layar.layar([a, b], p); k._m['layar'].node_tree.nodes['GAMBAR'].image = bpy.data.images.load(p)   # gambar baru, sebab Cycles menyimpan yang lama
+def lcd_semua(tex, out):
+    potong(850, 270, 1000, 380)
+    for q, a, b in (('siaga', 'Tidak ada mobil', 'Batas 30 km/jam'), ('25', 'Laju: 25 km/jam', 'NORMAL'), ('60', 'Laju: 60 km/jam', 'NGEBUT! DIFOTO')): lcd(tex, a, b); simpan(f'{out}/lcd_{q}.png')
 def siap(tex, sampel):
     bpy.ops.wm.read_factory_settings(use_empty=True); k.TEX = tex; mk.SKALA = J.SM; J.lingkungan(tex); a = J.alat(tex); J.panggung((W, H), sampel); return a
 PITA = (0, 354, W, 585)                          # pita layar yang dilalui mobil
@@ -48,12 +51,12 @@ if __name__ == '__main__':
     tex, out, mode = sys.argv[1:4]; n = [int(q) for q in sys.argv[4:6]]
     if mode in LAJU: mode_mobil(tex, out, mode, *n)
     elif mode == 'foto':                          # hasil jepretan ESP32-CAM dari sudut kotak kamera
-        siap(tex, 40); v = mb.mobil('merah', (.42, .006, .008), tex, 'SF 60 GAS'); v['akar'].location = (float(sys.argv[4]) if len(sys.argv) > 4 else 1.35, J.JALUR, 0); s = bpy.context.scene; s.render.resolution_x, s.render.resolution_y = 800, 600; o = s.camera; o.data.lens = 40; o.data.shift_y = 0; o.location = (J.XK-.1, J.YT-.75, 2.0); q = J.Vector((v['akar'].location.x+1.75, J.JALUR, .62)); o.rotation_euler = (q-o.location).to_track_quat('-Z', 'Y').to_euler()
+        siap(tex, 24); v = mb.mobil('merah', (.42, .006, .008), tex, 'SF 60 GAS'); mb.perhalus(v['akar']); v['akar'].location = (float(sys.argv[4]) if len(sys.argv) > 4 else 1.35, J.JALUR, 0); s = bpy.context.scene; s.render.resolution_x, s.render.resolution_y = 800, 600; o = s.camera; o.data.lens = 46; o.data.shift_y = 0; o.location = (J.XK-.1, J.YT-.75, 2.0); q = J.Vector((v['akar'].location.x+1.72, J.JALUR+.02, .58)); o.rotation_euler = (q-o.location).to_track_quat('-Z', 'Y').to_euler()
         l = bpy.data.lights.new('kilat', 'POINT'); l.energy = 260; l.shadow_soft_size = .08; p = bpy.data.objects.new('kilat', l); s.collection.objects.link(p); p.location = o.location+J.Vector((.25, -.1, .1)); simpan(out+'/foto.png')
+    elif mode == 'lcd': siap(tex, 48); lcd_semua(tex, out)
     elif mode == 'latar':
         siap(tex, 48); m = mk.maskot(tex, 'santai', 'tunjuk'); J.tempatkan(m); [setattr(o, 'visible_camera', False) for o in m['akar'].children_recursive]; lcd(tex, '', ''); simpan(out+'/latar.png')
         json.dump(J.proyeksi({'s1': (J.X1, J.YT, J.ZS+.35), 's2': (J.X2, J.YT, J.ZS+.35), 'kam': (J.XK, J.YT, 2.7), 'flash': tuple(bpy.data.objects['flash'].matrix_world.translation)}), open(out+'/titik.json', 'w'))
-        potong(850, 270, 1000, 380)
-        for q, a, b in (('siaga', 'Tidak ada mobil', 'Batas 30 km/jam'), ('25', 'Laju: 25 km/jam', 'NORMAL'), ('60', 'Laju: 60 km/jam', 'NGEBUT! DIFOTO')): lcd(tex, a, b); simpan(f'{out}/lcd_{q}.png')
+        lcd_semua(tex, out)
         potong(*PITA); S = [Sinar(J.X1), Sinar(J.X2)]; bpy.context.scene.cycles.samples = 24
         for i in range(12): sensor(S, i/12); simpan(f'{out}/siaga_{i:02d}.png')

@@ -34,7 +34,7 @@ def potong(b):
     r = bpy.context.scene.render; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = b[0]/W, b[2]/W, 1-b[3]/H, 1-b[1]/H
 def simpan(p): r = bpy.context.scene.render; r.image_settings.color_mode = 'RGB'; r.image_settings.compression = 30; r.filepath = p; bpy.ops.render.render(write_still=True)
 def lcd(tex, a, b, mati=False):
-    p = f'{tex}/layar_r_{os.getpid()}.png'; layar.layar([a, b], p); im = k._m['layar'].node_tree.nodes['GAMBAR'].image; im.filepath = p; im.reload()
+    p = f'{tex}/layar_r_{os.getpid()}_{len(bpy.data.images)}.png'; layar.layar([a, b], p); k._m['layar'].node_tree.nodes['GAMBAR'].image = bpy.data.images.load(p)   # gambar baru, sebab Cycles menyimpan yang lama
     k._m['layar'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = .012 if mati else .95
     n = k._m['layar'].node_tree; h = n.nodes.get('GELAP') or n.nodes.new('ShaderNodeHueSaturation'); h.name = 'GELAP'; h.inputs['Value'].default_value = .10 if mati else 1; b = n.nodes['Principled BSDF']; g = n.nodes['GAMBAR']; n.links.new(g.outputs[0], h.inputs['Color']); n.links.new(h.outputs[0], b.inputs['Base Color'])
 def siap(tex, sampel):
