@@ -153,13 +153,14 @@ HR. Abu Dawud no. 5003, dinilai hasan oleh Al-Albani. Diriwayatkan juga oleh At-
 ## Kredit produksi
 
 - Narasi: ElevenLabs Eleven v4, suara "Alqis". Musik dan efek suara: ElevenLabs, ditambah efek buatan `mix.py`.
-- Sandal dan kunci: model 3D (three.js) di `model3d/`. Maskot: `template/lib/maskot2.mjs`.
+- Sandal dan kunci: model 3D (three.js) di `model3d/`. Maskot: `template/lib/maskot3.mjs`. Gerak bibir: `template/lib/bibir.mjs`, dari waktu tiap bunyi di `audio/fonem.json`.
 
 ## Membuat ulang video
 
 ```bash
 cd template && npm install && cd ../sandal-akting
-python3 prep_vo.py                        # potong narasi, waktu tiap kata, gerak mulut
+python3 prep_vo.py                        # potong narasi, waktu tiap kata
+python3 selaras.py                        # hanya kalau narasi berubah (butuh: pip install pocketsphinx)
 node model3d/render3d.mjs sprit           # gambar sandal kecil (build/sprit)
 node model3d/render3d.mjs semua 4         # bingkai 3D (build/3d), bagian paling lama
 node render.mjs all 4                     # gambar video

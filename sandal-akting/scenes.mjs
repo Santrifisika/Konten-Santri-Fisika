@@ -8,6 +8,6 @@ export function drawFrame(g, t) {
   g.save(); g.fillStyle = '#fff'; g.fillRect(0, 0, U.W, U.H); const i = Math.max(0, U.TL.scenes.findIndex(s => t >= s.start && t < s.stop)), sc = t >= T_END ? U.TL.scenes.at(-1) : U.TL.scenes[i];
   if (S[sc.id]) { g.save(); S[sc.id](g, t); g.restore(); } g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
   if (t >= COVER) { U.jejak(g, t); U.subtitle(g, t); }
-  if (sc.id !== 's10') watermark(g, 1); U.TL.scenes.slice(1).forEach((s, j) => U.sapuSandal(g, t, s.start, j)); g.restore();
+  if (sc.id !== 's10') watermark(g, 1, { pos: 'tengah' }); U.TL.scenes.slice(1).forEach((s, j) => U.sapuSandal(g, t, s.start, j)); g.restore();
 }
-export async function thumbnail(g) { await siapkan(0); S.sampul(g, 0, { diam: true }); watermark(g, 1); }
+export async function thumbnail(g) { await siapkan(0); S.sampul(g, 0, { diam: true }); watermark(g, 1, { pos: 'tengah' }); }

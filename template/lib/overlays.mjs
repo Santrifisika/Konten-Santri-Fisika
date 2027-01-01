@@ -154,15 +154,14 @@ export function stopwatch(g, cx, cy, r, secs, k = 1) {
 let logoImg = null;
 export async function loadBrand() { logoImg = await loadImage(path.join(ASSETS, 'logo-santri-fisika.png')); return logoImg; }
 export function getLogo() { return logoImg; }
-export function watermark(g, alpha = 1) {
+/** pos 'tengah' = paling atas di tengah layar (dipakai video baru); 'kiri' = pojok kiri atas (gaya lama). */
+export function watermark(g, alpha = 1, { pos = 'kiri', y = pos === 'tengah' ? 12 : 26, d = pos === 'tengah' ? 104 : 112 } = {}) {
   if (!logoImg || alpha <= 0) return;
-  g.save(); g.globalAlpha *= alpha;
-  const x = 26, y = 26;
-  g.font = font(38); // lebar kapsul mengikuti lebar teks
-  rrect(g, x + 50, y + 26, 70 + g.measureText('@santrifisika').width + 28, 62, 31); g.fillStyle = 'rgba(20,12,8,0.62)'; g.fill();
-  g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle';
-  g.fillText('@santrifisika', x + 120, y + 59);
-  ellipse(g, x + 56, y + 56, 56, 56); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
-  g.drawImage(logoImg, x - 4, y - 4, 120, 120);
+  g.save(); g.globalAlpha *= alpha; const k = d / 112; g.font = font(38 * k); // lebar kapsul mengikuti lebar teks
+  const r = d / 2, tw = g.measureText('@santrifisika').width, lebar = d + 8 * k + tw + 28 * k, x = pos === 'tengah' ? (W - lebar) / 2 : 26;
+  rrect(g, x + r, y + 26 * k, lebar - r, 62 * k, 31 * k); g.fillStyle = 'rgba(20,12,8,0.62)'; g.fill();
+  g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('@santrifisika', x + d + 8 * k, y + 59 * k);
+  ellipse(g, x + r, y + r, r, r); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
+  g.drawImage(logoImg, x - 4 * k, y - 4 * k, d + 8 * k, d + 8 * k);
   g.restore();
 }

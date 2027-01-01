@@ -1,20 +1,24 @@
 // Alat bersama: timeline narasi, gerak bibir, gambar 3D per frame, sprite, kamera, label, transisi sandal, subtitle.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { loadImage } from '../template/node_modules/@napi-rs/canvas/index.js';
 import * as K from '../template/lib/core.mjs';
-import { aktor, gambarMaskot, langkah } from '../template/lib/maskot2.mjs';
+import { aktor, gambarMaskot, langkah } from '../template/lib/maskot3.mjs';
+import { buatUcap } from '../template/lib/bibir.mjs';
 import { drawChicken, chickenBubble } from '../template/lib/chicken.mjs';
 import { buildChunks, drawSubtitles } from '../template/lib/overlays.mjs';
 import { SC, cue } from './model3d/bidikan.mjs';
 const { W, H, INK, clamp, lerp, ramp, smooth, easeOut, easeIn, easeOutBack, easeInOut, ellipse, rrect, ink, font, textW, strokeText } = K;
 const here = path.dirname(fileURLToPath(import.meta.url)), B = path.join(here, 'build');
 export { SC, cue, aktor, gambarMaskot, langkah };
-export const TL = JSON.parse(fs.readFileSync(path.join(B, 'timeline.json'))), T_END = TL.total; const ENV = JSON.parse(fs.readFileSync(path.join(B, 'env.json')));
-export const mouth = (t) => { const v = ENV[Math.round(t * 60)] ?? 0; return v < .1 ? 0 : clamp(v); };
-const VK = TL.words.map(w => ({ s: w.s, e: w.e, v: (w.w.toLowerCase().match(/[aiueo]/g) || ['a']) }));
-export function vokal(t) { const w = VK.find(w => t >= w.s && t <= w.e + .04); return w ? w.v[Math.min(w.v.length - 1, Math.floor((t - w.s) / (w.e - w.s + 1e-3) * w.v.length))] : 'a'; }
+export const TL = JSON.parse(fs.readFileSync(path.join(B, 'timeline.json'))), T_END = TL.total;
+/** Gerak bibir & ketukan tubuh dari waktu tiap bunyi narasi (audio/fonem.json, dibuat selaras.py). */
+export const ucap = buatUcap(JSON.parse(fs.readFileSync(path.join(here, 'audio/fonem.json'))));
 
 /** Tokoh: kunci = [[t,pose,ekspresi,{}]...] (harus konstanta). bicara:true → bibir ikut narasi. */
-export function orang(g, t, kunci, o) { const A = aktor(t, kunci, { bicara: o.bicara ? mouth(t) : 0, vokal: vokal(t), acak: o.acak ?? 0, energi: o.bicara ? mouth(t) * .8 + .15 : o.energi ?? 0 }); if (o.jalan !== undefined) langkah(A, o.jalan, { arah: 1, panjang: o.panjang || 30, k: o.kJalan ?? 1 }); o.ubah && o.ubah(A); return gambarMaskot(g, A, { t, belakang: o.jalan !== undefined ? ['R'] : undefined, ...o }); }
+export function orang(g, t, kunci, o) { const A = aktor(t, kunci, { ucap: o.bicara ? ucap(t) : null, acak: o.acak ?? 0, energi: o.energi ?? 0 }); if (o.jalan !== undefined) langkah(A, o.jalan, { arah: 1, panjang: o.panjang || 30, k: o.kJalan ?? 1 }); o.ubah && o.ubah(A); return gambarMaskot(g, A, { t, belakang: o.jalan !== undefined && (o.kJalan ?? 1) > .5 && A.GR < .5 ? ['R'] : undefined, ...o }); }
+/** Waktu isyarat: tangan mulai bergerak sedikit sebelum kata n diucapkan supaya sampai tepat di suku kata yang ditekan. */
+export const saat = (sc, w, n = 0, d = -.2) => cue(sc, w, n) + d;
+/** Meja kerja di depan maskot (maskot tampak setengah badan, bibir & tangan jelas). */
+export function meja(g, y = 1398, c = ['#F7C98B', '#E29A55', '#B8713A']) { g.save(); g.fillStyle = c[1]; g.fillRect(-60, y + 30, W + 120, H); g.fillStyle = c[0]; g.fillRect(-60, y, W + 120, 34); g.strokeStyle = c[2]; g.globalAlpha = .45; g.lineWidth = 5; for (let i = 0; i < 6; i++) { const q = y + 92 + i * 78; g.beginPath(); g.moveTo(-60, q); g.bezierCurveTo(300, q - 18, 640, q + 22, W + 60, q - 4); g.stroke(); } g.globalAlpha = 1; g.fillStyle = INK; g.fillRect(-60, y - 4, W + 120, 8); g.fillRect(-60, y + 31, W + 120, 5); g.restore(); }
 export const ayam = (g, t, o) => drawChicken(g, { t, blink: ((t + 1.3) % 3.1) < .12, ...o }); export { chickenBubble as balon };
 
 // ---------- 3D & sprite ----------
