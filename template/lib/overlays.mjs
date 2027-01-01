@@ -158,8 +158,9 @@ export function watermark(g, alpha = 1) {
   if (!logoImg || alpha <= 0) return;
   g.save(); g.globalAlpha *= alpha;
   const x = 26, y = 26;
-  rrect(g, x + 50, y + 26, 300, 62, 31); g.fillStyle = 'rgba(20,12,8,0.62)'; g.fill();
-  g.font = font(38); g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.font = font(38); // lebar kapsul mengikuti lebar teks
+  rrect(g, x + 50, y + 26, 70 + g.measureText('@santrifisika').width + 28, 62, 31); g.fillStyle = 'rgba(20,12,8,0.62)'; g.fill();
+  g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle';
   g.fillText('@santrifisika', x + 120, y + 59);
   ellipse(g, x + 56, y + 56, 56, 56); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
   g.drawImage(logoImg, x - 4, y - 4, 120, 120);

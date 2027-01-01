@@ -5,7 +5,8 @@ Mesin animasi 9:16 (1080×1920, 30 fps) untuk TikTok, Reels, dan Shorts. Gaya ka
 | Berkas | Isi |
 |---|---|
 | `lib/core.mjs` | Font, easing, garis tinta, chip, panah, teks bergaris tepi |
-| `lib/mascot.mjs` | Maskot: pose, ekspresi, gerak mulut, `pal` (warna baju), `noPeci`, `foam`, `towel` |
+| `lib/maskot2.mjs` | **Maskot versi baru (pakai ini untuk video baru).** Gerak berpegas, lutut dan siku menekuk, jari lengkap, 26 pose, 17 ekspresi, 4 tokoh |
+| `lib/mascot.mjs` | Maskot versi lama: pose, ekspresi, gerak mulut, `pal` (warna baju), `noPeci`, `foam`, `towel` |
 | `lib/chicken.mjs` | Ayam figuran |
 | `lib/latar.mjs` | Latar cerah: koridor, kamar mandi, halaman, tempat wudu, fajar, papan, sinar |
 | `lib/air.mjs` | Air, aliran, keran, pancuran, botol, tandon, pompa, bebek |
@@ -13,11 +14,24 @@ Mesin animasi 9:16 (1080×1920, 30 fps) untuk TikTok, Reels, dan Shorts. Gaya ka
 | `lib/overlays.mjs` | Subtitle per kata |
 | `lib/apparatus.mjs`, `lib/background.mjs` | Alat dan latar dari video lama |
 
+## Maskot versi baru
+```js
+import { aktor, gambarMaskot } from '../template/lib/maskot2.mjs';
+const KUNCI = [[0, 'santai', 'senang'], [1.2, 'tunjukAtas', 'girang', { toleh: .3 }]];   // [detik, pose, ekspresi, {penyesuaian}]
+const A = aktor(t, KUNCI, { bicara: bukaanMulut });
+const r = gambarMaskot(g, A, { x: 540, y: 1330, s: 2, tokoh: 'santri' });                  // r.R dan r.L = posisi tangan
+```
+- Tulis `KUNCI` sebagai konstanta di luar fungsi gambar. Perpindahan pose dihitung otomatis, termasuk ancang-ancang dan ayunan susulannya.
+- Tokoh: `santri` (maskot utama), `ucup`, `dul`, `ipin`. Daftar pose ada di `POSE`, ekspresi di `EKSPRESI`.
+
+## Benda 3D
+`sandal-akting/model3d/` memakai three.js di browser tanpa layar. Bingkai dirender sekali ke `build/3d/`, lalu ditempel di adegan 2D dengan `foto()`. Titik pada model bisa dipakai untuk label lewat `titik(nama)`.
+
 ## Video baru
-1. Salin folder `air-asrama/` sebagai contoh, lalu ganti isi `audio/` dan daftar adegan di `prep_vo.py`.
+1. Salin folder `sandal-akting/` (ada 3D) atau `air-asrama/` (2D saja) sebagai contoh, lalu ganti isi `audio/` dan daftar adegan di `prep_vo.py`.
 2. Tulis adegan di `adegan/`. Pakai `cue(adegan, kata, urutan)` supaya gambar muncul tepat saat kata diucapkan.
 3. Cek dengan `node render.mjs lembar cek.png 5 1 2 3 4 5` (lembar kontak) atau `still`.
-4. Ikuti langkah "Membuat ulang video" di `air-asrama/NASKAH.md`.
+4. Ikuti langkah "Membuat ulang video" di `NASKAH.md` folder tersebut.
 
 ## Patokan
 - Gambar penting: y 180–1300. Hindari x > 940 pada y 850–1500 (tombol TikTok). Subtitle: y 1440.
