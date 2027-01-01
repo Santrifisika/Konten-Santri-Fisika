@@ -10,7 +10,7 @@ const DASAR = {
   kulit: '#F5C7A4', kulitD: '#E3A17C', kulitG: '#B8704F', garisM: '#54271F',
   baju: '#2A5CA8', bajuD: '#1F4784', bajuL: '#3F76C6', manset: '#5C8AD6', garisB: '#122E5C', kancing: '#DCE8FA',
   sarung: '#8C2443', sarungD: '#631430', kotak: '#B34A68', kotakL: '#E7A0B0', peci: '#1D1A20', peciL: '#3E3945', emas: '#D9A441', emasD: '#5A3A16',
-  rambut: '#221A1B', pulpen: '#22B8CF', sandal: '#2F86EA', sandalL: '#FFF6E6', kepala: 'peci', kacamata: true, janggut: false, jam: true, saku: true, lengan: 'gulung', lebar: 1, tinggi: 1, kepalaS: 1.56, pendek: 48, mudaan: 0,
+  rambut: '#221A1B', pulpen: '#22B8CF', sandal: '#2F86EA', sandalL: '#FFF6E6', kepala: 'peci', kacamata: true, janggut: false, jam: true, saku: true, lengan: 'gulung', lebar: 1, tinggi: 1, kepalaS: 1.56, pendek: 119, mudaan: 0,
 };
 export const TOKOH = {
   santri: DASAR,
@@ -26,7 +26,7 @@ const JARI = {
   rapat:  [[18, -4.6, 28, -5], [19.5, -1.2, 31, -1.2], [18.5, 2.2, 28.5, 2.6], [15.5, 5.3, 23, 6.2], [9, -8.4, 17, -10.5]],
   kepal:  [[17, -4.6, 11, -2], [18, -.8, 11, 1], [17, 3, 10.5, 4.5], [14.6, 6.2, 9.5, 7], [9, -7, 16, -3.4]],
   tunjuk: [[19, -5, 31, -5.6], [17.6, -.4, 11, 1.4], [16.6, 3.2, 10.5, 4.8], [14.4, 6.4, 9.5, 7], [9, -7, 15.6, -2.6]],
-  depan:  [[17, -5.4, 19.5, -6.4], [17.2, -.4, 11, 1.4], [16.4, 3.2, 10.5, 4.8], [14.2, 6.4, 9.5, 7], [9, -7, 15, -2.6]],
+  depan:  [[14.5, -4.2, 13, -4.2], [18.6, .6, 12, 2.2], [17.2, 4.4, 11.4, 5.6], [14.6, 7.6, 9.8, 8], [6.5, -8, 8.5, -3.4]],
   dua:    [[18.5, -5.6, 30.5, -9.6], [19.5, -1, 32.5, 1.4], [16.6, 3.4, 10.5, 4.8], [14.4, 6.4, 9.5, 7], [10, -5.6, 16, 1.6]],
   empat:  [[18, -6.2, 28.5, -9.4], [19.5, -2, 32, -2.8], [18.5, 2.4, 30, 3.8], [15.5, 6.4, 24, 9.8], [9.5, -5.2, 15, 1]],
   jempol: [[16.6, -4.2, 10.5, -2], [17.6, -.6, 11, 1], [16.6, 3, 10.5, 4.5], [14.4, 6.2, 9.5, 7], [6.5, -11, 6.5, -21]],
@@ -35,15 +35,16 @@ const JARI = {
 };
 
 // ---------- kerangka ----------
-const BH = { x: 44, y: -326.5 }, L1 = 70, L2 = 59, PINGGUL = -214, LEHER = -349, PK = -380; // bahu, lengan atas, lengan bawah, sendi pinggul, pangkal leher, pusat kepala
+const BH = { x: 44, y: -326.5 }, L1 = 53, L2 = 47, PINGGUL = -214, LEHER = -349, PK = -380; // bahu, lengan atas, lengan bawah, sendi pinggul, pangkal leher, pusat kepala
+const TB = .65, yk = (y) => y > BH.y ? BH.y + (y - BH.y) * TB : y;   // badan dipendekkan: semua ketinggian di bawah bahu dirapatkan
 const P = (R_, L_, b = {}) => ({ R: R_, L: L_, b });
 /** Sudut sendi dari titik tujuan pergelangan (x ke arah luar badan). arah = arah tangan mutlak (0 bawah, 90 luar, 180 atas). a,b = pemendekan perspektif. */
 export function ke(tx, ty, arah, jari, a = 1, b = 1, balik = 0) {
-  const A1 = L1 * a, B1 = L2 * b, dx = tx - BH.x, dy = ty - BH.y, d = clamp(Math.hypot(dx, dy), Math.abs(A1 - B1) + .5, A1 + B1 - .5); let f = Math.atan2(dx, dy) / D; if (f < -110) f += 360;
+  ty = yk(ty); const A1 = L1 * a, B1 = L2 * b, dx = tx - BH.x, dy = ty - BH.y, d = clamp(Math.hypot(dx, dy), Math.abs(A1 - B1) + .5, A1 + B1 - .5); let f = Math.atan2(dx, dy) / D; if (f < -110) f += 360;
   const q = Math.acos(clamp((A1 * A1 + d * d - B1 * B1) / (2 * A1 * d), -1, 1)) / D, sg = (f > 100 ? -1 : 1) * (balik ? -1 : 1), t0 = f + sg * q, ex = BH.x + Math.sin(t0 * D) * A1, ey = BH.y + Math.cos(t0 * D) * A1; let t1 = Math.atan2(tx - ex, ty - ey) / D; while (t1 - t0 > 180) t1 -= 360; while (t1 - t0 < -180) t1 += 360; let w = arah - t1; while (w > 180) w -= 360; while (w < -180) w += 360; return [t0, t1 - t0, w, jari, a, b];
 }
 /** Lengan lewat titik siku (ex,ey) ke pergelangan (tx,ty): untuk siku yang tertekuk ke arah penonton. */
-export function lewat(ex, ey, tx, ty, arah, jari) { const d = (x, y) => Math.atan2(x, y) / D, t0 = d(ex - BH.x, ey - BH.y); let t1 = d(tx - ex, ty - ey); while (t1 - t0 > 200) t1 -= 360; while (t1 - t0 < -160) t1 += 360; let w = arah - t1; while (w > 180) w -= 360; while (w < -180) w += 360; return [t0, t1 - t0, w, jari, Math.hypot(ex - BH.x, ey - BH.y) / L1, Math.hypot(tx - ex, ty - ey) / L2]; }
+export function lewat(ex, ey, tx, ty, arah, jari) { ey = yk(ey); ty = yk(ty); const d = (x, y) => Math.atan2(x, y) / D, t0 = d(ex - BH.x, ey - BH.y); let t1 = d(tx - ex, ty - ey); while (t1 - t0 > 200) t1 -= 360; while (t1 - t0 < -160) t1 += 360; let w = arah - t1; while (w > 180) w -= 360; while (w < -180) w += 360; return [t0, t1 - t0, w, jari, Math.hypot(ex - BH.x, ey - BH.y) / L1, Math.hypot(tx - ex, ty - ey) / L2]; }
 const SANTAI = [7, -12, 3, 'rileks'], SANTAI2 = [9, -17, 2, 'rileks'];
 const ATAS = (j) => lewat(66, -268, 76, -324, 176, j);                     // tangan terangkat di samping bahu (menghitung, menunjuk ke atas)
 export const POSE = {
@@ -52,11 +53,11 @@ export const POSE = {
   tunjuk: P([64, 22, 2, 'tunjuk'], SANTAI2, { condong: 2, toleh: .4 }), tunjukL: P(SANTAI2, [64, 22, 2, 'tunjuk'], { condong: -2, toleh: -.4 }),
   tunjukAtas: P(ATAS('tunjuk'), SANTAI2, { toleh: .1, angguk: -.12, bahuR: 3 }),
   tunjukBawah: P([34, 10, -4, 'tunjuk'], SANTAI2, { condong: 3, toleh: .3, angguk: .45 }),
-  sorak: P(ke(80, -410, 174, 'kepal'), ke(76, -402, 170, 'kepal'), { angguk: -.3, bahuR: 7, bahuL: 7 }),
+  sorak: P(ke(78, -396, 174, 'kepal'), ke(75, -392, 170, 'kepal'), { angguk: -.3, bahuR: 7, bahuL: 7 }),
   angkatBahu: P([16, 72, 42, 'buka'], [16, 72, 42, 'buka'], { bahuR: 9, bahuL: 9, miring: 6, angguk: -.05 }),
   mikir: P(lewat(64, -284, 27, -333, 192, 'kepal'), ke(-16, -262, -96, 'rileks', .78, 1.04), { miring: 5, toleh: .15, angguk: .08, lx: .5, ly: -.8 }),
-  tepokJidat: P(ke(50, -424, 238, 'rapat', .86, 1), SANTAI2, { angguk: .5, miring: -4, condong: -1 }),
-  kagetPipi: P(ke(60, -420, 222, 'rapat', .92, 1), ke(60, -420, 222, 'rapat', .92, 1), { bahuR: 5, bahuL: 5, condong: -2, angguk: -.1 }),
+  tepokJidat: P(ke(54, -408, 232, 'rapat'), SANTAI2, { angguk: .5, miring: -4, condong: -1 }),
+  kagetPipi: P(ke(62, -402, 212, 'rapat'), ke(62, -402, 212, 'rapat'), { bahuR: 5, bahuL: 5, condong: -2, angguk: -.1 }),
   pinggang: P(ke(45, -224, -40, 'kepal', .88, .9), ke(45, -224, -40, 'kepal', .88, .9), { angguk: -.05, pinggul: 4 }),
   pegang: P(ke(18, -258, -60, 'genggam', .78, .9), ke(18, -254, -60, 'genggam', .78, .9), { angguk: .15 }),
   tunjukkan: P(lewat(66, -268, 92, -312, 168, 'genggam'), SANTAI2, { toleh: .3 }), tunjukkanL: P(SANTAI2, lewat(66, -268, 92, -312, 168, 'genggam'), { toleh: -.3 }),
@@ -65,30 +66,30 @@ export const POSE = {
   dada: P(ke(8, -287, -102, 'rapat', .74, .96), SANTAI2, { angguk: .2 }),
   doa: P(ke(17, -288, 172, 'rapat', .72, .8), ke(17, -288, 172, 'rapat', .72, .8), { angguk: .35 }),
   lambai: P(ke(80, -372, 172, 'buka', .96, 1), SANTAI2, { miring: -3 }),
-  jempol: P(lewat(60, -262, 88, -284, 98, 'jempol'), SANTAI2, { miring: -4, condong: 1 }),
-  garuk: P(ke(60, -424, 224, 'rileks', .9, 1), ke(45, -224, -40, 'kepal', .88, .9), { miring: 7, lx: -.4, ly: -.7 }),
+  jempol: P(lewat(60, -262, 95, -288, 98, 'jempol'), SANTAI2, { miring: -4, condong: 1 }),
+  garuk: P(ke(60, -408, 220, 'rileks'), ke(45, -224, -40, 'kepal', .88, .9), { miring: 7, lx: -.4, ly: -.7 }),
   mengendap: P(ke(6, -276, -84, 'genggam', .76, .96), ke(6, -270, -84, 'genggam', .76, .96), { condong: 8, bahuR: 7, bahuL: 7, angguk: .15 }),
   jatuh: P([104, 30, 20, 'buka'], [84, 44, 20, 'buka'], { condong: 14, angguk: -.2, bahuR: 6, bahuL: 6 }),
-  saku: P(lewat(70, -274, 42, -292, -110, 'cubit'), SANTAI2, { toleh: -.15, angguk: .35 }),
+  saku: P(lewat(78, -280, 45, -298, -112, 'cubit'), SANTAI2, { toleh: -.15, angguk: .35 }),
   jalan: P([7, -12, 3, 'genggam'], [7, -12, 3, 'genggam'], { badan: .62, toleh: .25, condong: 2 }),
   // --- isyarat saat berbicara ---
   jelas: P(lewat(58, -262, 96, -282, 122, 'buka'), SANTAI2, { toleh: -.05 }),               // satu telapak terbuka
   jelasL: P(SANTAI2, lewat(58, -262, 96, -282, 122, 'buka'), { toleh: .05 }),
-  jelas2: P(lewat(56, -264, 84, -286, 128, 'buka'), lewat(56, -264, 84, -282, 128, 'buka'), {}),   // dua telapak terbuka di depan perut
+  jelas2: P(lewat(56, -264, 90, -290, 128, 'buka'), lewat(56, -264, 90, -286, 128, 'buka'), {}),   // dua telapak terbuka di depan perut
   satu: P(ATAS('tunjuk'), SANTAI2, { angguk: -.05 }), dua: P(ATAS('dua'), SANTAI2, { angguk: -.05 }), empat: P(ATAS('empat'), SANTAI2, { angguk: -.05 }),
-  kamu: P(lewat(66, -272, 50, -302, 172, 'depan'), SANTAI2, { angguk: .08, condong: 1 }),      // menunjuk penonton
+  kamu: P(lewat(62, -258, 96, -292, 116, 'buka'), SANTAI2, { angguk: .08, condong: 1 }),      // telapak terbuka mempersilakan penonton
   kecil: P(ATAS('cubit'), SANTAI2, { miring: 4, angguk: .1 }),        // "cuma segini"
-  potong: P(lewat(68, -274, 42, -284, -30, 'rapat'), lewat(62, -262, 22, -246, -88, 'rapat'), { angguk: .25 }),
+  potong: P(lewat(70, -274, 28, -282, -66, 'rapat'), lewat(62, -262, 22, -246, -88, 'rapat'), { angguk: .25 }),
   putar: P(ke(34, -276, -50, 'cubit', .74, .8), ke(22, -262, -60, 'genggam', .76, .84), { angguk: .3 }),
   dorong: P(ke(6, -258, -84, 'genggam', .74, .92), ke(16, -250, -50, 'buka', .76, .84), { angguk: .25 }),
   tarik: P(lewat(66, -268, 114, -280, 96, 'genggam'), ke(22, -250, -50, 'genggam', .76, .84), { condong: 3, toleh: .2 }),
-  hidung: P(lewat(70, -316, 29, -370, 212, 'tunjuk'), SANTAI2, { miring: 4, angguk: .1 }),
-  setop: P(lewat(62, -268, 66, -306, 176, 'rapat'), SANTAI2, { angguk: -.05 }),
-  kepal2: P(lewat(64, -268, 40, -298, 158, 'kepal'), lewat(64, -268, 40, -296, 158, 'kepal'), {}),
+  hidung: P(lewat(68, -332, 31, -366, 218, 'tunjuk'), SANTAI2, { miring: 4, angguk: .1 }),
+  setop: P(lewat(64, -268, 72, -322, 176, 'rapat'), SANTAI2, { angguk: -.05 }),
+  kepal2: P(lewat(66, -266, 44, -312, 170, 'kepal'), lewat(66, -266, 44, -309, 170, 'kepal'), {}),
   lima: P(ATAS('buka'), SANTAI2, { angguk: -.05 }), salam: P(ke(6, -286, 178, 'rapat', .74, .84), ke(6, -286, 178, 'rapat', .74, .84), { angguk: .3 }),
-  telinga: P(lewat(76, -304, 58, -350, 192, 'rapat'), SANTAI2, { miring: 6, toleh: -.2 }), dahi: P(lewat(86, -350, 52, -402, 224, 'tunjuk'), SANTAI2, { angguk: .1, miring: 3 }),
+  telinga: P(lewat(76, -304, 58, -350, 192, 'rapat'), SANTAI2, { miring: 6, toleh: -.2 }), dahi: P(lewat(86, -348, 55, -392, 222, 'tunjuk'), SANTAI2, { angguk: .1, miring: 3 }),
   kutip: P(ATAS('dua'), ATAS('dua'), { angguk: .05, miring: 3 }), sepuluh: P(ATAS('buka'), ATAS('buka'), { angguk: -.05 }), angkat: P(lewat(66, -270, 74, -326, 176, 'kepal'), SANTAI2, { bahuR: 4 }),
-  tulisL: P(SANTAI2, lewat(66, -268, 88, -306, 150, 'cubit'), { toleh: -.3 }), bisik: P(lewat(78, -310, 60, -356, 206, 'rapat'), SANTAI2, { miring: 5, toleh: .15, condong: 3 }), sedekap: P(ke(0, -280, -96, 'rapat', .74, .96), ke(4, -272, -96, 'rapat', .74, .96), { angguk: .3 }),
+  tulisL: P(SANTAI2, lewat(66, -268, 92, -312, 150, 'cubit'), { toleh: -.3 }), bisik: P(lewat(78, -310, 60, -356, 206, 'rapat'), SANTAI2, { miring: 5, toleh: .15, condong: 3 }), sedekap: P(ke(0, -280, -96, 'rapat', .74, .96), ke(4, -272, -96, 'rapat', .74, .96), { angguk: .3 }),
   satukan: P(ke(12, -268, -80, 'kepal', .74, .92), ke(12, -268, -80, 'kepal', .74, .92), { angguk: .1 }),
 };
 // ---------- ekspresi (angka semua supaya bisa dicampur) ----------
@@ -112,7 +113,7 @@ function respons(u, [w, d, l]) { const a = halus3((u - d) * w); return l ? a * (
 function rata(pose, expr, x = {}) {
   const p = POSE[pose], q = EKSPRESI[expr]; if (!p) throw new Error('pose ' + pose); if (!q) throw new Error('ekspresi ' + expr);
   const o = { condong: 0, pinggul: 0, badan: 0, bahuR: 0, bahuL: 0, toleh: 0, angguk: 0, miring: 0, lx: 0, ly: 0, ...E0, ...p.b, ...q, ...x }; if (p.b.lx !== undefined && x.lx === undefined) { o.lx = p.b.lx; o.ly = p.b.ly; }
-  for (const s of ['R', 'L']) { const a = x[s] || p[s]; o[s + '0'] = a[0]; o[s + '1'] = a[1]; o[s + '2'] = a[2]; o[s + '3'] = a[4] ?? 1; o[s + '4'] = a[5] ?? 1; const wy = BH.y + Math.cos(a[0] * D) * L1 * (a[4] ?? 1) + Math.cos((a[0] + a[1]) * D) * L2 * (a[5] ?? 1); o['G' + s] = wy < -226 ? 1 : .12; { let h = a[0] + a[1] + a[2]; h = ((h + 180) % 360 + 360) % 360 - 180; o['V' + s] = a[6] ?? (h > -140 && h < 48 ? -1 : 1); } o['D' + s] = a[3] === 'depan' ? 1 : 0; JARI[a[3]].forEach((f, i) => f.forEach((v, j) => { o[`j${s}${i}${j}`] = v; })); delete o[s]; }
+  for (const s of ['R', 'L']) { const a = x[s] || p[s]; o[s + '0'] = a[0]; o[s + '1'] = a[1]; o[s + '2'] = a[2]; o[s + '3'] = a[4] ?? 1; o[s + '4'] = a[5] ?? 1; const wy = BH.y + Math.cos(a[0] * D) * L1 * (a[4] ?? 1) + Math.cos((a[0] + a[1]) * D) * L2 * (a[5] ?? 1); o['G' + s] = wy < -232 ? 1 : .12; { let h = a[0] + a[1] + a[2]; h = ((h + 180) % 360 + 360) % 360 - 180; o['V' + s] = a[6] ?? (h > -140 && h < 48 ? -1 : 1); } o['D' + s] = a[3] === 'depan' ? 1 : 0; JARI[a[3]].forEach((f, i) => f.forEach((v, j) => { o[`j${s}${i}${j}`] = v; })); delete o[s]; }
   return o;
 }
 const acakF = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };
@@ -171,54 +172,67 @@ function tulang(A, s) { // posisi sendi lengan di kerangka dada
   const k = s === 'R' ? 1 : -1, c = Math.cos(A.badan * .95), bx = BH.x * C.lebar * k * lerp(1, c, .9) - A.badan * 2, by = BH.y - A['bahu' + s], t0 = A[s + '0'] * D, t1 = t0 + A[s + '1'] * D, t2 = t1 + A[s + '2'] * D, a1 = L1 * A[s + '3'], b1 = L2 * A[s + '4'];
   const E = [bx + Math.sin(t0) * a1 * k, by + Math.cos(t0) * a1]; return { k, bx, by, t0, t1, t2, E, W: [E[0] + Math.sin(t1) * b1 * k, E[1] + Math.cos(t1) * b1] };
 }
-function sumbu([x0, y0], E, W) { // garis tengah lengan: lurus, siku melengkung pendek, lurus
-  const Q = [], a = [lerp(x0, E[0], .8), lerp(y0, E[1], .8)], b = [lerp(E[0], W[0], .2), lerp(E[1], W[1], .2)];
-  for (let i = 0; i <= 9; i++) Q.push([lerp(x0, a[0], i / 9), lerp(y0, a[1], i / 9), lerp(0, .4, i / 9)]); for (let i = 1; i <= 9; i++) { const u = i / 9, v = 1 - u; Q.push([v * v * a[0] + 2 * u * v * E[0] + u * u * b[0], v * v * a[1] + 2 * u * v * E[1] + u * u * b[1], lerp(.4, .6, u)]); } for (let i = 1; i <= 10; i++) Q.push([lerp(b[0], W[0], i / 10), lerp(b[1], W[1], i / 10), lerp(.6, 1, i / 10)]);
-  return Q.map((q, i) => { const A_ = Q[Math.max(0, i - 1)], B_ = Q[Math.min(Q.length - 1, i + 1)], dx = B_[0] - A_[0], dy = B_[1] - A_[1], d = Math.hypot(dx, dy) || 1; return { x: q[0], y: q[1], u: q[2], nx: -dy / d, ny: dx / d }; });
-}
-const kulitR = (u) => u < .5 ? 11.2 : u < .68 ? lerp(10.4, 10.6, (u - .5) / .18) : lerp(10.6, 6.3, Math.pow((u - .68) / .32, .85));   // lengan bawah berisi dekat siku, ramping di pergelangan
-const bajuR = (u) => u < .18 ? lerp(15, 14.8, u / .18) : u < .5 ? lerp(14.8, 12.8, (u - .18) / .32) : lerp(12.8, 12.4, (u - .5) / .2);
-const sisi = (g, T, r, sg, u0, u1, mulai = true) => { let m = mulai; for (const q of T) { if (q.u < u0 - 1e-6 || q.u > u1 + 1e-6) continue; const R = r(q.u); m ? g.moveTo(q.x + q.nx * R * sg, q.y + q.ny * R * sg) : g.lineTo(q.x + q.nx * R * sg, q.y + q.ny * R * sg); m = false; } };
-const sisiBalik = (g, T, r, sg, u0, u1) => { for (let i = T.length - 1; i >= 0; i--) { const q = T[i]; if (q.u < u0 - 1e-6 || q.u > u1 + 1e-6) continue; const R = r(q.u); g.lineTo(q.x + q.nx * R * sg, q.y + q.ny * R * sg); } };
-function tangan(g, A, s, prop) { // asal = pergelangan, +x arah lengan
+function tangan(g, A, s, prop, sambung) { // asal = pergelangan, +x arah lengan
   const F = [0, 1, 2, 3, 4].map(i => [0, 1, 2, 3].map(j => A[`j${s}${i}${j}`])), lb = [5.8, 6.1, 5.8, 5, 6.2], pk = [[12.5, -4.6], [13.4, -1.2], [12.8, 2.4], [11, 5.4], [3.5, -4.4]];
   const jari = (i, w, c) => { const f = F[i]; g.beginPath(); g.moveTo(...pk[i]); g.lineTo(f[0], f[1]); g.lineTo(f[2], f[3]); g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.stroke(); };
   const telapak = () => mulus(g, [[-3, -5.9], [3, -6.6], [9, -7.6], [14, -6.2], [15.6, -1], [14.4, 5], [10, 8], [3, 6.8], [-3, 5.9]], true, .9);
   const T_ = (d) => { telapak(); if (d) { g.strokeStyle = GARIS; g.lineWidth = LW * 2; g.lineJoin = 'round'; g.stroke(); } isi(g, d ? GARIS : C.kulit); };
-  if (prop) { T_(1); T_(0); prop(g); for (const i of [0, 1, 2, 3, 4]) { jari(i, lb[i] + LW * 2, GARIS); jari(i, lb[i], C.kulit); } }
-  else { const ur = [3, 2, 1, 0, 4]; T_(1); for (const i of ur) jari(i, lb[i] + LW * 2, GARIS); T_(0); for (const i of ur) jari(i, lb[i], C.kulit); }
-  jalur(g, [[-8, -5.9], [1, -6.1], [6, -5.8], [6, 5.8], [1, 6.1], [-8, 5.9]]); isi(g, C.kulit); // pergelangan menyambung tanpa garis
+  const sendi = (d) => { elips(g, 0, 0, 6.1, 6.1); if (d) garis(g, LW * 2); isi(g, d ? GARIS : C.kulit); };
+  if (prop) { sendi(1); T_(1); sambung(); sendi(0); T_(0); prop(g); for (const i of [0, 1, 2, 3, 4]) { jari(i, lb[i] + LW * 2, GARIS); jari(i, lb[i], C.kulit); } }
+  else { const ur = [3, 2, 1, 0, 4]; sendi(1); T_(1); for (const i of ur) jari(i, lb[i] + LW * 2, GARIS); sambung(); sendi(0); T_(0); for (const i of ur) jari(i, lb[i], C.kulit); }
   g.beginPath(); for (let i = 0; i < 3; i++) { const a = F[i], b = F[i + 1], u = .86; g.moveTo((pk[i][0] + pk[i + 1][0]) / 2, (pk[i][1] + pk[i + 1][1]) / 2); g.lineTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); if (Math.hypot(a[2] - b[2], a[3] - b[3]) < 7) g.lineTo(lerp(a[0] + b[0], a[2] + b[2], u) / 2, lerp(a[1] + b[1], a[3] + b[3], u) / 2); } garis(g, 1.3, C.kulitG); // sela jari
-  if (A['D' + s] > .4) { elips(g, 15.5, -4.4, 5.4, 5.4); isi(g, C.kulit); garis(g, LW); elips(g, 16.4, -5, 2.5, 2.2); isi(g, '#FBE0CD'); } // ujung telunjuk ke arah penonton
+  if (A['D' + s] > .4) { elips(g, 13, -4.6, 6.9, 6.7); isi(g, C.kulit); garis(g, LW); elips(g, 12.2, -4.2, 4.3, 4.1); isi(g, '#FBDCC6'); g.beginPath(); g.arc(13, -4.6, 5, -.75, .75); garis(g, 1.2, 'rgba(184,112,79,.6)'); } // ujung telunjuk ke arah penonton
   g.beginPath(); g.moveTo(1, 4.6); g.quadraticCurveTo(7, 6.8, 11.4, 5.2); garis(g, 1.1, 'rgba(184,112,79,.55)');
 }
+// Lengan dua ruas: lengan atas → lengan bawah di depannya → manset → tangan. Siku selalu membulat, jadi lipatan sekecil apa pun tetap utuh.
 function lengan(g, A, s, o) {
-  const B = tulang(A, s), { k, bx, by, t0, t1, t2, E, W } = B, T = sumbu([bx, by], E, W), kaus = C.lengan === 'kaus', ub = kaus ? .36 : .62, luar = -k, rb = (u) => bajuR(u) * (C.mudaan ? .92 : 1) * (kaus && u > .2 ? 1 + (u - .2) * .6 : 1);
+  const { k, bx, by, t0, t1, t2, E, W } = tulang(A, s), kaus = C.lengan === 'kaus', gk = C.mudaan ? .94 : 1, r0 = 15 * gk, r1 = 12.8 * gk, luar = -k, garisL = (lw = LW * 2) => garis(g, lw);
+  const u = [Math.sin(t0) * k, Math.cos(t0)], f = [Math.sin(t1) * k, Math.cos(t1)], nu = [-u[1], u[0]], nf = [-f[1], f[0]], a1 = Math.hypot(E[0] - bx, E[1] - by), b1 = Math.max(12, Math.hypot(W[0] - E[0], W[1] - E[1]));
+  const pu = (t, r) => [bx + u[0] * t + nu[0] * r, by + u[1] * t + nu[1] * r], pf = (t, r) => [E[0] + f[0] * t + nf[0] * r, E[1] + f[1] * t + nf[1] * r];   // t = jarak dari pangkal ruas, r = jarak ke samping
+  const kanan = (n) => n[0] > 0 ? 1 : -1, tek = clamp((Math.abs(A[s + '1']) - 14) / 70);
+  const atas = (ra, rb, ujung) => { // ruas atas: bahu menyatu dengan badan (tanpa garis di sendi bahu)
+    const naik = clamp(t0 / D / 90, 0, 1.4), aL = Math.atan2(nu[1] * luar, nu[0] * luar), aP = k > 0 ? -Math.PI / 2 - .1 : -Math.PI / 2 + .1, rt = (t) => lerp(ra, rb, t / a1); let dA = aL - aP; while (dA > Math.PI) dA -= Math.PI * 2; while (dA < -Math.PI) dA += Math.PI * 2;
+    g.beginPath(); if (dA * k > 0) g.arc(bx, by, ra, aP, aL, k < 0); else g.moveTo(...pu(0, ra * luar)); g.lineTo(...pu(ujung, rt(ujung) * luar));
+    if (ujung >= a1) g.arc(E[0], E[1], rb, aL, aL + Math.PI, k < 0); else g.moveTo(...pu(ujung, -rt(ujung) * luar)); { const q = a1 * lerp(.62, 0, clamp(naik)), e = .85 * clamp((naik - .7) / .4); g.lineTo(...pu(q, -rt(q) * luar)); if (e > 0) { const z = aL + Math.PI; g.lineTo(...pu(0, -ra * luar)); g.arc(bx, by, ra, z, z + e * k, k < 0); } } garisL(); // ketiak ikut bergaris saat lengan terangkat
+    const isiU = () => { g.beginPath(); g.moveTo(...pu(0, ra * luar)); g.lineTo(...pu(ujung, rt(ujung) * luar)); if (ujung >= a1) g.arc(E[0], E[1], rb, aL, aL + Math.PI, k < 0); else g.lineTo(...pu(ujung, -rt(ujung) * luar)); g.lineTo(...pu(0, -ra * luar)); g.closePath(); }; return isiU;
+  };
+  const strip = (p, a, b, r, lw, c, al) => { const d = Math.sign(r), i = r - d * lw / 2, u = r + d * (lw / 2 + 6), L = Math.min(14, (b - a) * .45); g.globalAlpha = al; g.beginPath(); g.moveTo(...p(a, u)); g.quadraticCurveTo(...p(a + L * .25, i + d * 1.5), ...p(a + L, i)); g.lineTo(...p(b, i)); g.lineTo(...p(b, u)); g.closePath(); isi(g, c); g.globalAlpha = 1; };
+  const rk = (v) => (v < .3 ? lerp(10.9, 11, v / .3) : lerp(11, 6.3, Math.pow((v - .3) / .7, .9))) * gk; // lengan bawah berisi dekat siku, ramping di pergelangan
+  const sisiKulit = (a, dua) => { const N = 8; g.beginPath(); for (let i = 0; i <= N; i++) { const t = lerp(a, b1, i / N), q = pf(t, rk(t / b1)); i ? g.lineTo(...q) : g.moveTo(...q); } for (let i = N; i >= 0; i--) { const t = lerp(a, b1, i / N), q = pf(t, -rk(t / b1)); i === N && dua ? g.moveTo(...q) : g.lineTo(...q); } if (!dua) g.closePath(); };
+  const kulit = (a) => { sisiKulit(a, true); garisL(); sisiKulit(a, false); isi(g, C.kulit); g.save(); sisiKulit(a, false); g.clip(); strip(pf, a, b1, 7.5 * kanan(nf), 8, C.kulitD, .5); g.restore(); };
+  let mansetT = 0;
   g.save();
-  // lengan bawah (kulit)
-  const uk = kaus ? .2 : .5; g.beginPath(); sisi(g, T, kulitR, luar, uk, 1); sisiBalik(g, T, kulitR, -luar, uk, 1); g.closePath(); garis(g, LW * 2); isi(g, C.kulit); g.save(); g.clip(); g.beginPath(); sisi(g, T, () => 6.5, k > 0 ? -luar : luar, uk, 1); g.strokeStyle = C.kulitD; g.lineWidth = 7.5; g.globalAlpha = .55; g.stroke(); g.restore();
-  // lengan baju: ujung atas menyatu dengan bahu (tanpa garis bulat di sendi)
-  const ng0 = (k > 0 ? t0 : Math.PI * 2 - t0), a0 = Math.PI / 2 - ng0; // arah lengan atas di kanvas
-  // garis tepi luar: dari puncak bahu melingkar ke sisi luar; garis dalam mulai dari ketiak
-  const naik = clamp(t0 / D / 90, 0, 1.4), q0 = T[0], aL = Math.atan2(q0.ny * luar, q0.nx * luar), aP = k > 0 ? -Math.PI / 2 - .1 : -Math.PI / 2 + .1; g.beginPath(); let dA = aL - aP; while (dA > Math.PI) dA -= Math.PI * 2; while (dA < -Math.PI) dA += Math.PI * 2; if (dA * k > 0) g.arc(bx, by, rb(0), aP, aL, k < 0); else g.moveTo(q0.x + q0.nx * rb(0) * luar, q0.y + q0.ny * rb(0) * luar); sisi(g, T, rb, luar, 0, ub, dA * k <= 0); sisi(g, T, rb, -luar, lerp(.3, .07, clamp(naik)), ub); garis(g, LW * 2);
-  g.beginPath(); sisi(g, T, rb, luar, 0, ub); sisiBalik(g, T, rb, -luar, 0, ub); g.closePath(); isi(g, C.baju); elips(g, bx, by, rb(0), rb(0)); isi(g, C.baju);
-  g.save(); g.beginPath(); sisi(g, T, rb, luar, 0, ub); sisiBalik(g, T, rb, -luar, 0, ub); g.closePath(); g.clip(); g.beginPath(); sisi(g, T, (u) => rb(u) - 3, k > 0 ? luar : -luar, .1, ub); g.strokeStyle = C.bajuD; g.lineWidth = 10; g.globalAlpha = .75; g.stroke(); g.globalAlpha = .9; g.beginPath(); sisi(g, T, (u) => rb(u) - 5, k > 0 ? -luar : luar, .12, ub - .2); garis(g, 2.6, C.bajuL); g.globalAlpha = 1;
-  // kerutan: makin menekuk makin jelas, memancar dari lipatan siku
-  const tek = clamp((Math.abs(A[s + '1']) - 14) / 70), sg = A[s + '1'] * k > 0 ? 1 : -1, I = T.find(q => q.u >= .47); if (!kaus && tek > .05) { const dal = -Math.sign(A[s + '1']) * 1, R_ = rb(.5); for (const [dx, dy, l] of [[-7, -5, .9], [0, -1, 1.1], [7, 4, .8]]) { const ix = I.x + I.nx * R_ * dal * -1 * k * (k > 0 ? 1 : 1), iy = I.y + I.ny * R_ * dal * -1 * k, tx = -I.ny, ty = I.nx; g.beginPath(); g.moveTo(ix + tx * dx * .5, iy + ty * dx * .5); g.quadraticCurveTo(I.x + tx * dx, I.y + ty * dx, I.x + tx * dx * 1.7 + (I.x - ix) * .25 * l, I.y + ty * dx * 1.7 + (I.y - iy) * .25 * l); g.globalAlpha = .35 + .65 * tek; garis(g, 1.7, C.garisB); } g.globalAlpha = 1; }
-  { const q = T.find(v => v.u >= .2), R_ = rb(.2), d = -luar; g.globalAlpha = .6; g.beginPath(); g.moveTo(q.x + q.nx * R_ * d, q.y + q.ny * R_ * d); g.quadraticCurveTo(q.x + q.nx * 4 * d, q.y + q.ny * 4 * d - 2, q.x + q.nx * -3 * d, q.y + q.ny * -3 * d - 7); garis(g, 1.6, C.garisB); g.globalAlpha = 1; } g.restore();
-  // manset digulung
-  const M = T.filter(q => q.u >= ub - (kaus ? .09 : .085) && q.u <= ub + .025); if (M.length > 1) { const a = M[0], b = M[M.length - 1], ra = rb(ub) + .8, r2 = rb(ub) + (kaus ? .8 : 2.2); jalur(g, [[a.x + a.nx * ra, a.y + a.ny * ra], [b.x + b.nx * r2, b.y + b.ny * r2], [(b.x + (b.x - a.x) * .12), (b.y + (b.y - a.y) * .12), b.x - b.nx * r2, b.y - b.ny * r2], [a.x - a.nx * ra, a.y - a.ny * ra]]); isi(g, C.manset); garis(g); }
-  // tangan & jam paling depan
-  const arah = Math.atan2(Math.cos(t2), Math.sin(t2) * k), vb = clamp(A['V' + s], -1, 1), cer = (k > 0 ? 1 : -1) * (vb < 0 ? -1 : 1) * Math.max(.7, Math.abs(vb)) * (o.balikTangan?.[s] ? -1 : 1); g.save(); g.translate(W[0], W[1]); g.rotate(arah); g.scale(1, cer); tangan(g, A, s, o['prop' + s] && ((h) => { h.save(); h.scale(1, 1 / cer); o['prop' + s](h, arah); h.restore(); })); const m = g.getTransform(); g.restore();
+  if (kaus) {
+    const iu = atas(11.6 * gk, 10.9 * gk, a1), dl = -Math.sign(A[s + '1']) * k; sisiKulit(0, true); garisL(); iu(); isi(g, C.kulit); g.save(); iu(); g.clip(); strip(pu, 0, a1 + 8, 7.5 * kanan(nu), 8, C.kulitD, .5); g.restore(); elips(g, E[0], E[1], 10.7 * gk, 10.7 * gk); isi(g, C.kulit); sisiKulit(0, false); isi(g, C.kulit); g.save(); sisiKulit(0, false); g.clip(); strip(pf, tek > .25 ? 0 : -14, b1, 7.5 * kanan(nf), 8, C.kulitD, .5); g.restore();
+    if (tek > .25) { g.beginPath(); for (let i = 0; i <= 6; i++) { const t = lerp(5, b1, i / 6), q = pf(t, rk(t / b1) * dl); i ? g.lineTo(...q) : g.moveTo(...q); } garis(g, LW); }
+    const uj = a1 * .66, is = atas(r0, r1 * 1.12, uj); is(); isi(g, C.baju); elips(g, bx, by, r0, r0); isi(g, C.baju); g.save(); is(); g.clip(); strip(pu, a1 * .1, uj, (r0 - 4) * kanan(nu), 10, C.bajuD, .75); g.restore();
+    const ra = r1 * 1.12 + 1.6, c = [pu(uj - 6, ra), pu(uj, ra + .4), pu(uj, -ra - .4), pu(uj - 6, -ra)], m = pu(uj + 2.2, 0); jalur(g, [c[0], c[1], [...m, ...c[2]], c[3]]); isi(g, C.manset); garis(g);
+  } else {
+    const iu = atas(r0, r1, a1); iu(); isi(g, C.baju); elips(g, bx, by, r0, r0); isi(g, C.baju);
+    g.save(); iu(); g.clip(); strip(pu, a1 * .12, a1 + 14, (r0 - 4) * kanan(nu), 10, C.bajuD, .7); g.globalAlpha = .9; g.beginPath(); g.moveTo(...pu(a1 * .2, -(r0 - 5.5) * kanan(nu))); g.lineTo(...pu(a1 * .78, -(r1 - 5) * kanan(nu))); garis(g, 2.6, C.bajuL); g.globalAlpha = .6; { const d = -luar; g.beginPath(); g.moveTo(...pu(a1 * .5, r0 * d)); g.quadraticCurveTo(...pu(a1 * .46, 4 * d), ...pu(a1 * .28, -3 * d)); garis(g, 1.6, C.garisB); } g.globalAlpha = 1; g.restore();
+    // lengan baju melewati siku, lalu digulung jadi manset
+    const lf = clamp(b1 * .26, 6, 13), cw = 7.6, c1 = lf + cw, rf = r1 - .2, badanF = () => jalur(g, [pf(-1, rf), pf(lf + 1, rf), pf(lf + 1, -rf), pf(-1, -rf)]); mansetT = c1; kulit(c1 - 3);
+    g.beginPath(); g.moveTo(...pf(0, rf)); g.lineTo(...pf(lf, rf)); g.moveTo(...pf(0, -rf)); g.lineTo(...pf(lf, -rf)); garisL(); elips(g, E[0], E[1], r1 - .3, r1 - .3); isi(g, C.baju); badanF(); isi(g, C.baju);
+    g.save(); g.beginPath(); { const q = [pf(0, rf), pf(lf + 1, rf), pf(lf + 1, -rf), pf(0, -rf)]; g.moveTo(...q[0]); for (const z of q.slice(1)) g.lineTo(...z); g.closePath(); g.moveTo(E[0] + r1, E[1]); g.arc(E[0], E[1], r1 - .3, 0, Math.PI * 2); } g.clip(); strip(pf, 0, lf + 2, (rf - 3.5) * kanan(nf), 8, C.bajuD, .7); g.restore();
+    // kerutan memancar dari lipatan siku
+    if (tek > .05) { const dl = -Math.sign(A[s + '1']) * k, ix = pf(1.5, rf * .94 * dl); g.globalAlpha = .3 + .6 * tek; for (const [w, l] of [[-.62, 9], [-.05, 11], [.5, 8]]) { const a = Math.atan2(E[1] - ix[1], E[0] - ix[0]) + w * k * dl; g.beginPath(); g.moveTo(ix[0] + Math.cos(a) * 2, ix[1] + Math.sin(a) * 2); g.quadraticCurveTo(ix[0] + Math.cos(a + .12) * l * .6, ix[1] + Math.sin(a + .12) * l * .6, ix[0] + Math.cos(a) * l, ix[1] + Math.sin(a) * l); garis(g, 1.5, C.garisB); } g.globalAlpha = 1; }
+    // tepi lengan bawah yang menumpuk di atas lengan atas
+    { const dl = -Math.sign(A[s + '1']) * k; if (tek > .05) { g.beginPath(); g.moveTo(...pf(2, rf * dl)); g.lineTo(...pf(lf, rf * dl)); garis(g, LW); } }
+    const ra = rf + 1.5, rb_ = rf + 2.4, m = pf(c1 + 3, 0), m2 = pf(lf + 2, 0); jalur(g, [pf(lf, ra), pf(c1, rb_), [...m, ...pf(c1, -rb_)], pf(lf, -ra), [...m2, ...pf(lf, ra)]]); isi(g, C.manset); garis(g); g.globalAlpha = .55; g.beginPath(); g.moveTo(...pf(lf + 4, ra)); g.quadraticCurveTo(...pf(lf + 6.5, 0), ...pf(lf + 4, -ra)); garis(g, 1.2, C.bajuD); g.globalAlpha = 1;
+  }
+  // tangan: garis tepinya dulu, lalu kulit pergelangan menutup sambungan, lalu isi tangan
+  const arah = Math.atan2(Math.cos(t2), Math.sin(t2) * k), vb = clamp(A['V' + s], -1, 1), cer = (k > 0 ? 1 : -1) * (vb < 0 ? -1 : 1) * Math.max(.7, Math.abs(vb)) * (o.balikTangan?.[s] ? -1 : 1), dekat = 1 + .16 * clamp((.9 - A[s + '4']) / .45), mT = g.getTransform();
+  const sambung = () => { g.save(); g.setTransform(mT); const a = Math.min(b1 - 2, mansetT + 4); sisiKulit(a, false); isi(g, C.kulit); g.save(); sisiKulit(a, false); g.clip(); strip(pf, a, b1, 7.5 * kanan(nf), 8, C.kulitD, .5); g.restore(); g.restore(); };
+  g.save(); g.translate(W[0], W[1]); g.rotate(arah); g.scale(dekat, cer * dekat); tangan(g, A, s, o['prop' + s] && ((h) => { h.save(); h.scale(1 / dekat, 1 / (cer * dekat)); o['prop' + s](h, arah); h.restore(); }), sambung); const m = g.getTransform(); g.restore();
   // jam tangan hitam di pergelangan kiri layar (seperti logo)
-  if (C.jam && s === 'L') { const q = T[T.length - 2], a = Math.atan2(q.ny, q.nx), r = kulitR(.94); g.save(); g.translate(q.x, q.y); g.rotate(a); jalur(g, [[-r - 1, -3.6], [r + 1, -3.6], [r + 1, 3.6], [-r - 1, 3.6]]); isi(g, '#23222A'); garis(g, 1.8); elips(g, 0, 0, 6.2, 6.2); isi(g, '#2C2B34'); garis(g, 2); elips(g, 0, 0, 3.9, 3.9); isi(g, '#56616E'); g.beginPath(); g.moveTo(0, -2.6); g.lineTo(0, 0); g.lineTo(2, 1); garis(g, 1, '#F3F7FB'); g.restore(); }
+  if (C.jam && s === 'L') { const t = Math.max(b1 - 5, mansetT + 5), q = pf(t, 0), r = rk(Math.min(1, t / b1)); g.save(); g.translate(...q); g.rotate(Math.atan2(nf[1], nf[0])); jalur(g, [[-r - 1, -3.6], [r + 1, -3.6], [r + 1, 3.6], [-r - 1, 3.6]]); isi(g, '#23222A'); garis(g, 1.8); elips(g, 0, 0, 6.2, 6.2); isi(g, '#2C2B34'); garis(g, 2); elips(g, 0, 0, 3.9, 3.9); isi(g, '#56616E'); g.beginPath(); g.moveTo(0, -2.6); g.lineTo(0, 0); g.lineTo(2, 1); garis(g, 1, '#F3F7FB'); g.restore(); }
   g.restore(); return { x: m.e, y: m.f, a: arah, m };
 }
 
 // ---------- sarung & kaki ----------
 function petaSarung(A) { // u -1..1 (kiri-kanan), v 0..1 (pinggang-ujung)
   const K = A.kaki, c = lerp(1, Math.cos(A.badan * .95), .55), hp = A.pinggul, kiri = K ? Math.min(K[0].x, K[1].x) : 0, kanan = K ? Math.max(K[0].x, K[1].x) : 0, ar = A.arahJalan || 1, jk = A.jalanK || 0;
-  return (u, v) => { const e = v * v * (3 - 2 * v), at = 36.5 * C.lebar * c * u + hp, lt = 41 * C.lebar * c * u + hp * .5, bw = (36.5 * C.lebar * c) * u + (u < 0 ? kiri * -u : kanan * u) * .62 - ar * jk * 2.5, x = v < .32 ? lerp(at, lt, v / .32) : lerp(lt, bw, smoothK((v - .32) / .68)); return [x + Math.sin(v * 4 + u * 2.4 + (A.fase || 0) * 12.566) * jk * 1.3 * v, lerp(-206 + C.pendek, -17 - u * u * 3 - (K ? 1.5 : 0), v) + 4.5 * (1 - u * u) * v]; };
+  return (u, v) => { const e = v * v * (3 - 2 * v), at = 36.5 * C.lebar * c * u + hp, lt = 41 * C.lebar * c * u + hp * .5, bw = (36.5 * C.lebar * c) * u + (u < 0 ? kiri * -u : kanan * u) * .62 - ar * jk * 2.5, x = v < .32 ? lerp(at, lt, v / .32) : lerp(lt, bw, smoothK((v - .32) / .68)); return [x + Math.sin(v * 4 + u * 2.4 + (A.fase || 0) * 12.566) * jk * 1.3 * v, lerp(yk(-206) + C.pendek, -17 - u * u * 3 - (K ? 1.5 : 0), v) + 4.5 * (1 - u * u) * v]; };
 }
 const smoothK = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 function kakiGambar(g, A, o) {
@@ -240,7 +254,7 @@ function sarung(g, A) {
   const f = petaSarung(A), b = []; for (let i = 0; i <= 14; i++) b.push(f(-1, i / 14)); for (let i = 1; i <= 16; i++) b.push(f(-1 + i / 8, 1)); for (let i = 13; i >= 0; i--) b.push(f(1, i / 14)); const bentuk = () => { g.beginPath(); b.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); };
   bentuk(); isi(g, C.sarung); garis(g, LW * 1.1); g.save(); bentuk(); g.clip(); const tl = A.badan * .3 + A.toleh * .03;
   const pita = (u0, u1, c) => { g.beginPath(); for (let i = 0; i <= 12; i++) { const p = f(u0, i / 12); i ? g.lineTo(...p) : g.moveTo(...p); } for (let i = 12; i >= 0; i--) g.lineTo(...f(u1, i / 12)); g.closePath(); isi(g, c); }, baris = (v0, v1, c) => { g.beginPath(); for (let i = 0; i <= 10; i++) { const p = f(-1 + i / 5, v0); i ? g.lineTo(...p) : g.moveTo(...p); } for (let i = 10; i >= 0; i--) g.lineTo(...f(-1 + i / 5, v1)); g.closePath(); isi(g, c); };
-  g.globalAlpha = .9; for (const u of [-1.3, -.93, -.56, -.19, .18, .55, .92]) { pita(u + tl, u + tl + .12, C.kotak); pita(u + tl + .045, u + tl + .075, C.kotakL); } g.globalAlpha = .75; for (let v = .13; v < 1; v += .118) { baris(v, v + .03, C.kotak); baris(v + .011, v + .018, C.kotakL); } g.globalAlpha = 1;
+  g.globalAlpha = .9; for (const u of [-1.3, -.93, -.56, -.19, .18, .55, .92]) { pita(u + tl, u + tl + .12, C.kotak); pita(u + tl + .045, u + tl + .075, C.kotakL); } g.globalAlpha = .75; for (let v = .13; v < 1; v += .136) { baris(v, v + .03, C.kotak); baris(v + .011, v + .018, C.kotakL); } g.globalAlpha = 1;
   // wiru depan & bayangan kain
   const w = .24 + tl; g.globalAlpha = .5; pita(.58, 1.02, C.sarungD); g.globalAlpha = .6; pita(w, w + .13, C.sarungD); g.globalAlpha = .28; pita(-.62 + tl, -.5 + tl, C.sarungD); pita(-.05 + tl, .03 + tl, C.sarungD); g.globalAlpha = .16; pita(-.95, -.78, '#fff'); pita(w - .14, w - .05, '#fff'); g.globalAlpha = .45; baris(0, .15, '#2A0614'); g.globalAlpha = .25; baris(.965, 1, '#2A0614'); g.globalAlpha = 1; g.restore();
   g.beginPath(); for (let i = 1; i <= 12; i++) { const p = f(w - .02 * i / 12, i / 12); i > 1 ? g.lineTo(...p) : g.moveTo(...p); } garis(g, 1.8, 'rgba(38,6,16,.75)'); bentuk(); garis(g, LW * 1.1);
@@ -282,8 +296,8 @@ function kepala(g, A, o) {
   const telinga = (s) => { const p = pr(s * 29.4, 1, s * T > 0 ? -3 - 16 * clamp(s * T * 1.4) : -3), v = clamp(1 - s * T * .5, .35, 1.25); g.save(); g.translate(...p); g.rotate(s * .14); mulus(g, [[0, -9], [s * 5.2 * v, -7.4], [s * 6.2 * v, -1], [s * 3.6 * v, 5.4], [0, 8.6], [-s * 3, 4], [-s * 3, -5]], true, 1); isi(g, C.kulit); garis(g, LW * .95); g.beginPath(); g.moveTo(s * .6, -5); g.quadraticCurveTo(s * 4.6 * v, -4.6, s * 3 * v, 1); g.quadraticCurveTo(s * 1.2, 3, s * 1.4, 4.6); garis(g, 1.3, C.kulitG); g.restore(); };
   const sDekat = T < 0 ? 1 : -1; telinga(-sDekat);
   // wajah
-  const t3 = []; for (const [x, y, zj, zd] of [[17, -42, 14, 8], [26.4, -33, 8, 1], [28.2, -14, 9, 2], [28.8, 0, 11, 2], [28.2, 10 + jw * .2, 11, 3], [23.6, 20 + jw * .7, 14, 8], [12.6, 26.6 + jw * .95, 19, 18]]) t3.push([x, y, zj, zd]);
-  const wajah = [...t3.map(([x, y, a, b]) => pr(-x, y, zS(-1, a, b))), pr(0, 28.9 + jw, 20), ...t3.reverse().map(([x, y, a, b]) => pr(x, y, zS(1, a, b)))], bentuk = () => mulus(g, wajah, true, .95);
+  const t3 = []; for (const [x, y, zj, zd] of [[17, -42, 14, 8], [26.4, -33, 8, 1], [28.2, -14, 9, 2], [28.8, 0, 11, 2], [28.2, 10 + jw * .2, 11, 3], [23.6, 20 + jw * .7, 14, 8], [12.6 + Math.max(0, sp) * 9, 26.6 + jw * .95 - Math.max(0, sp) * 3, 19, 18]]) t3.push([x, y, zj, zd]);
+  const wajah = [...t3.map(([x, y, a, b]) => pr(-x, y, zS(-1, a, b))), pr(0, 28.9 + jw - Math.max(0, sp) * 11, 20), ...t3.reverse().map(([x, y, a, b]) => pr(x, y, zS(1, a, b)))], bentuk = () => mulus(g, wajah, true, .95);
   bentuk(); isi(g, C.kulit); g.save(); bentuk(); g.clip();
   { const s = 1; g.beginPath(); const a = pr(17, -34, 20), b = pr(19, -8, 18), c = pr(15, 12, 20), d = pr(5, 36 + jw, 18); g.moveTo(...a); g.quadraticCurveTo(...b, ...c); g.quadraticCurveTo(...pr(11, 26 + jw, 18), ...d); g.lineTo(60, PK + 60); g.lineTo(60, PK - 60); g.closePath(); g.globalAlpha = .42; isi(g, C.kulitD); g.globalAlpha = .5; const q = pr(0, -33, 16); elips(g, q[0], q[1] - 2, 34, 9); isi(g, C.kulitD); g.globalAlpha = 1; }
   // janggut tipis di dagu, bergerak bersama rahang
@@ -346,15 +360,15 @@ function tutup(g, A, pr, T, zS) {
  * Mengembalikan {R:{x,y,a}, L:{...}, kepala:{x,y}} dalam koordinat kanvas saat ini.
  */
 export function gambarMaskot(g, A, o) {
-  C = typeof o.tokoh === 'object' ? { ...DASAR, ...o.tokoh } : TOKOH[o.tokoh || 'santri']; if (o.sandal) C = { ...C, sandal: o.sandal }; const s = (o.s || 1) * .965 * C.tinggi, lp = o.lompat || 0, m0 = g.getTransform().inverse(), dunia = (q) => { const p = m0.multiply(q.m); return { x: p.e, y: p.f, a: q.a }; };
+  C = typeof o.tokoh === 'object' ? { ...DASAR, ...o.tokoh } : TOKOH[o.tokoh || 'santri']; if (o.sandal) C = { ...C, sandal: o.sandal }; const s = (o.s || 1) * 1.1 * C.tinggi, lp = o.lompat || 0, m0 = g.getTransform().inverse(), dunia = (q) => { const p = m0.multiply(q.m); return { x: p.e, y: p.f, a: q.a }; };
   g.save(); g.globalAlpha *= o.alpha ?? 1; if (o.bayangan !== false) { elips(g, o.x + (A.badan || 0) * 6 * s, o.y + 3 * s, 56 * s * (1 - clamp(lp / 300, 0, .5)), 9 * s); isi(g, 'rgba(60,28,12,.22)'); }
   g.translate(o.x, o.y); const q = o.gepeng || 0; g.scale(s * (o.hadap || 1) * (1 + q * .05), s * (1 - q * .07)); g.translate(0, -lp); g.rotate((o.putar || 0) * D);
   kakiGambar(g, A, o); g.translate(0, -(A.naik || 0)); sarung(g, A);
   g.translate(0, C.pendek);
   // tulang punggung dua ruas: panggul berlawanan sedikit dengan dada, jadi badan melengkung, bukan miring kaku
   const cd = A.condong * D, pd = -A.pinggul * .35 * D + cd * .18, np = A.napas * .5, rot = (x, y, ox, oy, a) => [ox + (x - ox) * Math.cos(a) - (y - oy) * Math.sin(a), oy + (x - ox) * Math.sin(a) + (y - oy) * Math.cos(a)];
-  const pv = (x, y) => { const p = rot(x, y, 0, PINGGUL, pd); return [p[0] + A.pinggul, p[1]]; }, ch = (x, y) => { const p = rot(x, y, 0, PINGGUL - 14, cd); return [p[0] + A.pinggul, p[1] - np * clamp((-240 - y) / 60)]; };
-  const H = {}, bl = o.belakang || [], lg = (k) => { g.save(); g.translate(A.pinggul, 0); g.translate(0, PINGGUL - 14); g.rotate(cd); g.translate(0, -(PINGGUL - 14) - np); H[k] = dunia(lengan(g, A, k, o)); g.restore(); };
+  const pv = (x, y) => { const p = rot(x, yk(y), 0, yk(PINGGUL), pd); return [p[0] + A.pinggul, p[1]]; }, ch = (x, y) => { const p = rot(x, yk(y), 0, yk(PINGGUL - 14), cd); return [p[0] + A.pinggul, p[1] - np * clamp((-240 - y) / 60)]; };
+  const H = {}, bl = o.belakang || [], lg = (k) => { g.save(); g.translate(A.pinggul, 0); g.translate(0, yk(PINGGUL - 14)); g.rotate(cd); g.translate(0, -yk(PINGGUL - 14) - np); H[k] = dunia(lengan(g, A, k, o)); g.restore(); };
   for (const k of ['L', 'R']) if (bl.includes(k)) lg(k); badan(g, A, ch, pv);
   const kepalaNya = () => { g.save(); const lh = ch(Math.sin(A.badan * .95) * 3, LEHER - 2); g.translate(...lh); g.rotate((A.miring + A.condong * .35) * D); g.translate(A.toleh * 1.5, A.angguk * 1.5); const ks = (o.kepalaS || 1) * C.kepalaS; g.scale(ks, ks); g.translate(0, -LEHER - 1); kepala(g, A, o); const mk = m0.multiply(g.getTransform()); H.kepala = { x: mk.a * 0 + mk.c * -420 + mk.e, y: mk.d * -420 + mk.f, mx: mk.c * -380 + mk.e, my: mk.d * -380 + mk.f }; o.diKepala && o.diKepala(g); g.restore(); };
   kepalaNya(); for (const k of ['L', 'R']) if (!bl.includes(k)) lg(k); g.restore(); return H;

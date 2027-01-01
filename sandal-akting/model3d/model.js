@@ -135,13 +135,20 @@ const gPen = new THREE.CylinderGeometry(1.15, 1.05, .32, 30); const pentol = new
 const besi = logam(), besiGelap = logam(0xaeb7c2, .34), kuningan = logam(0xf1c24a, .3); const bautMata = new THREE.Group(); ujung.add(bautMata);
 function ulir(r, y0, y1, pit = .11) { const pts = []; for (let y = y0; y <= y1; y += .012) { const a = (y - y0) / pit * Math.PI * 2; pts.push(V(Math.cos(a) * r, y, Math.sin(a) * r)); } return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 2, .032, 5); }
 { const mata = benda(new THREE.TorusGeometry(.46, .155, 16, 40), besi, { tinta: .045 }); mata.position.y = -2.75; const b = benda(new THREE.CylinderGeometry(.19, .19, 2.75, 18).translate(0, -.95, 0), besi, { tinta: .04 }); const ul = new THREE.Mesh(ulir(.19, -2.1, .42), besiGelap); bautMata.add(mata, b, ul); }
-const ring = benda(new THREE.CylinderGeometry(.82, .82, .1, 32), besi, { tinta: .04 }); ring.position.y = .44;
+const ring = benda(new THREE.CylinderGeometry(.82, .82, .1, 32), mat(0x8f9baa, { metalness: .3, roughness: .55 }), { tinta: .11 }); ring.position.y = .44;
 const mur = new THREE.Group(); { const h = benda(new THREE.CylinderGeometry(.44, .44, .3, 6).translate(0, .15, 0), kuningan, { tinta: .045 }), d = benda(new THREE.SphereGeometry(.36, 24, 14, 0, 7, 0, Math.PI / 2).translate(0, .29, 0), kuningan, { tinta: .045 }); mur.add(h, d); mur.position.y = .5; } ujung.add(ring, mur);
 
+// pangkal tali: seperti sandal jepit asli, kedua ujung masuk ke lubang di permukaan sol (di dalam tepi), berbantalan karet, dan dikunci pentol di bawah
+const PANGKAL = [{ s: -1, x: -2.72, z: -2.1 }, { s: 1, x: 3.0, z: -2.1 }], pangkal = new THREE.Group(); A.add(pangkal); const mLubang = new THREE.MeshBasicMaterial({ color: INK, clippingPlanes: [bidang] }); const mPentol = mat(0x1f6fcb); clipM.push(mLubang, mPentol);
+for (const q of PANGKAL) {
+  const lb = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .03, 32), mLubang); lb.scale.set(.66, 1, 1.12); lb.position.set(q.x, U.tebal + .03, q.z);
+  const gB = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2); gB.scale(.56, .34, 1.0); const bt = benda(gB, mTali, { clip: true, tinta: .05 }); bt.position.set(q.x, U.tebal + .03, q.z);
+  const pt = benda(new THREE.CylinderGeometry(.6, .56, .16, 30), mPentol, { clip: true, tinta: .07 }); pt.position.set(q.x, -.07, q.z); pangkal.add(lb, bt, pt);
+}
 function bangunTali(r, J) {
   const key = [r, J.x, J.y, J.z].map(v => v.toFixed(3)).join(); if (key === taliKey) return; taliKey = key; for (const o of [...tali.children]) { o.geometry?.dispose(); o.traverse?.(q => q.geometry?.dispose()); tali.remove(o); }
-  for (const s of [-1, 1]) {
-    const akhir = V(s * 4.35 + .1, 1.75, -1.7), p = [J.clone(), V(J.x + s * lerp(1.15, 1.0, r), J.y + lerp(.42, .5, r), J.z - lerp(1.25, .7, r)), V(s * lerp(3.0, 2.7, r), lerp(4.75, 5.15, r), lerp(3.9, 2.4, r)), V(s * 4.45, lerp(3.9, 4.0, r), lerp(.9, .35, r)), akhir];
+  for (const { s, x, z } of PANGKAL) {
+    const p = [J.clone(), V(J.x + s * lerp(1.15, 1.0, r), J.y + lerp(.08, .4, r), J.z - lerp(1.25, .7, r)), V(lerp(s * 2.6, x * .86, r), lerp(4.7, 5.1, r), lerp(3.9, 2.4, r)), V(x + s * .5, lerp(3.75, 3.95, r), lerp(.95, .45, r)), V(x + s * .22, 2.72, z + .75), V(x, 1.5, z)];
     const geo = pita(p), b = benda(geo, mTali, { clip: true, tinta: .06 }); tali.add(b, new THREE.Mesh(geo, mTaliDlm));
   }
 }
@@ -194,7 +201,7 @@ window.gambar = (st) => {
   solA.visible = solB.visible = kulitSol.visible = dSol.visible = st.sol !== false; for (const o of sol.children) if (o.name === 'alur') o.visible = st.sol !== false; if (st.sol === false) iris.visible = false;
   polos.visible = !!st.polos; if (st.polos) sol.visible = false; else sol.visible = true;
   // tali & ujungnya
-  const r = st.lepas || 0, J = V(lerp(pos0.x, .35, r) + (st.ayun || 0) * .5 * r, lerp(pos0.y, 5.6, r) + (st.angkat || 0), lerp(pos0.z, 4.4, r)); tali.visible = ujung.visible = st.tali !== false; if (st.tali !== false) { bangunTali(r, J.clone().add(V(0, -(st.angkat || 0) * 0, 0))); ujung.position.copy(J); ujung.rotation.set(lerp(0, 1.05, r), 0, (st.ayun || 0) * .5 * r + lerp(0, .12, r)); }
+  const r = st.lepas || 0, J = V(lerp(pos0.x, .35, r) + (st.ayun || 0) * .5 * r, lerp(pos0.y, 5.6, r) + (st.angkat || 0), lerp(pos0.z, 4.4, r)); tali.visible = ujung.visible = pangkal.visible = st.tali !== false; if (st.tali !== false) { bangunTali(r, J.clone().add(V(0, -(st.angkat || 0) * 0, 0))); ujung.position.copy(J); ujung.rotation.set(lerp(0, 1.05, r), 0, (st.ayun || 0) * .5 * r + lerp(0, .12, r)); }
   for (const o of tali.children) { const d = o.userData?.inti ? o : null; if (!d) o.visible = potong; }
   const lama = st.lama || 0; // 1 = pos karet asli berpentol
   posPanjang.visible = lama > 0; posPanjangD.visible = lama > 0 && potong; pentol.visible = lama > 0; pentol.position.set(0, -3.93 - (st.pentolJatuh || 0) * 5, 0); pentol.rotation.set((st.pentolJatuh || 0) * 2.2, 0, (st.pentolJatuh || 0) * 1.1); pentol.scale.setScalar(st.pentolSkala ?? 1); if (st.pentolPotong) posPanjang.visible = posPanjangD.visible = false;

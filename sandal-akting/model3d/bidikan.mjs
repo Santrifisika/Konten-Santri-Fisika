@@ -24,7 +24,7 @@ export function adegan3D(t) {
   }
   // ---- S1: nama di tapak
   if (t >= SC.s1.start && t < SC.s1.stop) {
-    const tB = c('s1', 'Budi'), tE = c('s1', 'Besoknya'), tK = c('s1', 'ketemu'), tJ = c('s1', 'Budidaya'), L = c('s1', 'Lele'); const nama = []; const n = Math.ceil(ramp(t, tB - .12, tB + .4) * 4); if (n) nama.push({ t: 'BUDI'.slice(0, n), s: 2.85, c: '#1F4FB8', y: 9.3, r: Math.PI }); if (t > tJ - .5) { nama.push({ t: 'DAYA', s: 2.85, c: '#E6392F', y: 6.2, r: Math.PI + .05 }, { t: 'LELE', s: 2.85, c: '#E6392F', y: 3.1, r: Math.PI - .04 }); }
+    const tB = c('s1', 'Budi'), tE = c('s1', 'Besoknya'), tK = c('s1', 'ketemu'), tJ = c('s1', 'Budidaya'), L = c('s1', 'Lele'); const nama = []; const n = Math.ceil(ramp(t, tB - .12, tB + .4) * 4); if (n) nama.push({ t: 'BUDI'.slice(0, n), s: 2.6, c: '#1F4FB8', y: 10.1, r: Math.PI }); if (t > tJ - .5) { nama.push({ t: 'DAYA', s: 2.6, c: '#E6392F', y: 7.35, r: Math.PI + .05 }, { t: 'LELE', s: 2.6, c: '#E6392F', y: 4.6, r: Math.PI - .04 }); }
     const ry = t < tE ? 0 : t < tK - .05 ? 0 : kg(t, [[tK, Math.PI], [tJ - .28, Math.PI + .25], [tJ + .05, Math.PI * 2, (x) => balik(x, 1.1)]]); if (t > tE + .1 && t < tK - .12) return null;
     const y = t < tE ? 0 : kg(t, [[tK - .12, -26], [tK + .35, 0, (x) => balik(x, 1.4)]]); const hil = t < tK - .12 ? masuk(ramp(t, tE - .12, tE + .1)) : 0;
     return { cam: TEGAK, rot: berdiri(Math.sin(t * 3) * .03 - .03, ry), pos: [hil * 30, y, 0], tanah: false, nama, namaY: 0 };
