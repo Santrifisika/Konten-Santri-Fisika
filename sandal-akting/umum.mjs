@@ -20,6 +20,8 @@ export const saat = (sc, w, n = 0, d = -.2) => cue(sc, w, n) + d;
 /** Meja kerja di depan maskot (maskot tampak setengah badan, bibir & tangan jelas). */
 export function meja(g, y = 1398, c = ['#F7C98B', '#E29A55', '#B8713A']) { g.save(); g.fillStyle = c[1]; g.fillRect(-60, y + 30, W + 120, H); g.fillStyle = c[0]; g.fillRect(-60, y, W + 120, 34); g.strokeStyle = c[2]; g.globalAlpha = .45; g.lineWidth = 5; for (let i = 0; i < 6; i++) { const q = y + 92 + i * 78; g.beginPath(); g.moveTo(-60, q); g.bezierCurveTo(300, q - 18, 640, q + 22, W + 60, q - 4); g.stroke(); } g.globalAlpha = 1; g.fillStyle = INK; g.fillRect(-60, y - 4, W + 120, 8); g.fillRect(-60, y + 31, W + 120, 5); g.restore(); }
 export const ayam = (g, t, o) => drawChicken(g, { t, blink: ((t + 1.3) % 3.1) < .12, ...o }); export { chickenBubble as balon };
+/** Kunci sandal menggantung di paruh ayam: talinya terjepit, batangnya ke bawah. w = lebar sprite, ayun = radian. */
+export const gigitKunci = (w, ayun = 0) => (g) => { g.rotate(ayun - 1.95); g.drawImage(SPR.kunci, -w * .955, -w * .7, w, w); };
 
 // ---------- 3D & sprite ----------
 let F3 = null, T3 = null; const adaF = (f) => path.join(B, '3d', String(f).padStart(5, '0'));

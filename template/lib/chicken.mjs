@@ -5,7 +5,8 @@ const C = { body: '#B8743A', bodyD: '#8A5226', belly: '#E3A866', wing: '#9A5B2A'
 
 /**
  * st: {x, y (kaki), s, t, flip (hadap kiri), hop (px ke atas), headTilt (derajat), peck (0..1),
- *      wings (0..1 kepak), eye: 'open'|'wide'|'happy', squash, feathers (0..1 progres bulu beterbangan)}
+ *      wings (0..1 kepak), eye: 'open'|'wide'|'happy', squash, feathers (0..1 progres bulu beterbangan),
+ *      gigit: (g) => gambar benda yang dijepit paruh. Titik (0,0) = celah paruh, sumbu tetap tegak & tidak tercermin}
  */
 export function drawChicken(g, st) {
   const s = st.s || 1, t = st.t || 0;
@@ -59,8 +60,12 @@ export function drawChicken(g, st) {
   g.beginPath(); g.moveTo(14, 12); g.quadraticCurveTo(24, 30, 12, 32); g.quadraticCurveTo(4, 26, 8, 14); g.closePath(); ink(g, C.comb, 4);
   // paruh
   const open = st.beakOpen || 0;
+  if (st.gigit) { // paruh bawah → benda → paruh atas, supaya bendanya benar-benar terjepit
+    g.beginPath(); g.moveTo(20, 2); g.lineTo(37, 7); g.lineTo(19, 11); g.closePath(); ink(g, C.beak, 4);
+    g.save(); g.translate(32, 3); g.rotate(-((st.headTilt || 0) + peck * 40) * Math.PI / 180); if (st.flip) g.scale(-1, 1); st.gigit(g); g.restore();
+  }
   g.beginPath(); g.moveTo(20, -6); g.lineTo(42, -1 - open * 4); g.lineTo(21, 4); g.closePath(); ink(g, C.beak, 4);
-  if (open > 0) { g.beginPath(); g.moveTo(21, 4); g.lineTo(38, 8 + open * 6); g.lineTo(20, 9); g.closePath(); ink(g, C.beak, 4); }
+  if (open > 0 && !st.gigit) { g.beginPath(); g.moveTo(21, 4); g.lineTo(38, 8 + open * 6); g.lineTo(20, 9); g.closePath(); ink(g, C.beak, 4); }
   // mata
   const eye = st.eye || 'open';
   if (eye === 'happy') { g.beginPath(); g.arc(8, -3, 6, Math.PI + 0.4, -0.4); g.strokeStyle = INK; g.lineWidth = 3.5; g.stroke(); }
