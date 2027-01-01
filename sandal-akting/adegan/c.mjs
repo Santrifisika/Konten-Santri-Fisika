@@ -46,7 +46,7 @@ export function s9(g, t) {
 }
 
 // ---------- S10 ----------
-const fF = SC.s10.start, fK = fF + 2.25, K10 = [[0, 'lambai', 'girang'], [k_('s10', 'Santri'), 'dada', 'girang'], [k_('s10', 'belajar'), 'jelas2', 'girang'], [k_('s10', 'dekat'), 'satukan', 'senang'], [k_('s10', 'Sang'), 'tunjukAtas', 'teduh', { angguk: -.35, ly: -.8 }], [c('s10', 'Pencipta') + .75, 'tunjukBawah', 'girang', { angguk: .3 }], [c('s10', 'Pencipta') + 1.5, 'lambai', 'girang']], K10b = [[0, 'sorak', 'girang']], K10c = [[0, 'jempol', 'girang']];
+const fF = SC.s10.start, fK = fF + 2.25, K10 = [[0, 'lambai', 'girang'], [k_('s10', 'Santri'), 'dada', 'girang'], [k_('s10', 'belajar'), 'jelas2', 'girang'], [k_('s10', 'semakin'), 'mikir', 'senang', { ly: -.3 }], [k_('s10', 'mengenal'), 'dada', 'senang'], [k_('s10', 'Sang'), 'tunjukAtas', 'teduh', { angguk: -.35, ly: -.8 }], [c('s10', 'Pencipta') + .75, 'tunjukBawah', 'girang', { angguk: .3 }], [c('s10', 'Pencipta') + 1.5, 'lambai', 'girang']], K10b = [[0, 'sorak', 'girang']], K10c = [[0, 'jempol', 'girang']];
 export function s10(g, t) {
   sunburst(g, t, '#2CC7B0', '#5FE0CB', { cy: 760, n: 18, speed: .12 }); const J = ['biru', 'pink', 'hijau', 'jingga', 'ungu', 'kuning']; for (let i = 0; i < 12; i++) { const q = ((t - fF) * .32 + i * .19) % 1; spr(g, J[i % 6] + '_atas', (i * 211 + 80) % 1080, q * 2300 - 200, 330, { rot: t * (i % 2 ? 1.2 : -1) + i, alpha: .85 }); }
   const d = t - fF, im = U.logo?.(); g.save(); g.translate(540, 1175); ellipse(g, 0, 40, 560, 96); ink(g, '#FFE27A', 10); ellipse(g, 0, 14, 560, 96); ink(g, '#FFF6CF', 10); g.restore();

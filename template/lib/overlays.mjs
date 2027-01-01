@@ -6,7 +6,7 @@ import { INK, W, ASSETS, rrect, ellipse, ink, clamp, lerp, ramp, easeOutBack, ea
 // ---------- subtitle ----------
 const clean = (w) => w.replace(/\.\.\.$/, '').replace(/[,.:;]+$/, '');
 /** Kelompokkan kata jadi potongan pendek ala TikTok. */
-export function buildChunks(words, { maxWords = 3, maxWidth = 900, size = 76 } = {}) {
+export function buildChunks(words, { maxWords = 3, maxWidth = 900, size = 76, putus = () => false } = {}) { // putus(kata): paksa ganti baris sesudah kata itu
   const chunks = []; let cur = [];
   const flush = () => { if (cur.length) chunks.push(cur); cur = []; };
   for (let i = 0; i < words.length; i++) {
@@ -16,7 +16,7 @@ export function buildChunks(words, { maxWords = 3, maxWidth = 900, size = 76 } =
     cur.push(w);
     const endPunct = /[.!?:,…]$|\.\.\.$/.test(w.w);
     const width = cur.reduce((a, x) => a + clean(x.w).length * size * 0.62 + 30, 0);
-    if (cur.length >= maxWords || endPunct || width > maxWidth) flush();
+    if (cur.length >= maxWords || endPunct || putus(w) || width > maxWidth) flush();
   }
   flush();
   return chunks.map((c, i) => ({ words: c, s: c[0].s - 0.05, e: Math.min((chunks[i + 1]?.[0].s ?? c[c.length - 1].e + 0.6) - 0.02, c[c.length - 1].e + 0.3) }));

@@ -1,6 +1,6 @@
 # Sandal Ini Cuma Pura-Pura Putus!
 
-Video 9:16 (1080×1920, 30 fps), 1 menit 59,7 detik, brand @santrifisika.
+Video 9:16 (1080×1920, 30 fps), 1 menit 59,9 detik, brand @santrifisika.
 Berkas: `hasil/sandal-akting-santrifisika.mp4`, sampul `hasil/sampul.png`.
 
 **Idenya:** tali jepit sandal dikunci oleh satu batang yang masuk dari hidung sandal. Batang itu menempel pada potongan hidung sandal, jadi kuncinya menyamar. Kunci dicabut, tali lepas, dan sandal tampak putus. Kunci dipasang, sandal nyambung lagi. Tanpa listrik dan tanpa aplikasi.
@@ -33,9 +33,9 @@ Berkas: `hasil/sandal-akting-santrifisika.mp4`, sampul `hasil/sampul.png`.
 | 0:45 | Cara merakit | Potong pentol di bawah sandal, ganti dengan baut mata. Bor hidung sandalnya, lapisi sedotan stainless. Masukkan talinya, tusukkan kuncinya lewat mata baut... nyambung! Jari kakimu menarik empat puluh newton, batang kunci menahan sama besar. Sedotan menyebarkan gayanya, jadi solnya nggak sobek. Cabut kuncinya... copot! |
 | 1:02 | Kunci lepas sendiri | Tapi baru sepuluh langkah, kakimu berhenti, kuncinya jalan terus! Itu inersia. Plung, masuk selokan. Makanya, pasang magnet di kepala kunci dan di hidung sandal. Utara ketemu selatan, tarik-menarik, KLIK! Sentakan kaki cuma nol koma enam newton, magnetnya menahan delapan newton. Aman! |
 | 1:19 | Kunci tiruan | Eh, temanmu nggak kehabisan akal. Dia bikin kunci tiruan, pakai magnet kulkas! Magnetmu ada empat, dan susunannya rahasia: utara, selatan, selatan, utara. Ada enam belas pola! Kalau salah, kutub sejenis tolak-menolak... mental ke jidat! |
-| 1:33 | Senjata makan tuan | Sekarang, tiap salat, kunci masuk saku, sandalmu langsung akting. Sandalmu aman dari semua orang. Termasuk kamu... kalau kuncinya ketinggalan di kamar. |
+| 1:33 | Senjata makan tuan | Sekarang, tiap salat, kunci masuk saku, sandalmu langsung akting. Sandalmu aman dari semua orang! Termasuk kamu, kalau kuncinya ketinggalan di kamar! |
 | 1:42 | Hadis | Tapi kunci terkuat itu bukan magnet, melainkan iman. Rasulullah shallallahu alaihi wasallam bersabda: Janganlah salah seorang dari kalian mengambil barang saudaranya, baik bercanda maupun sungguh-sungguh. |
-| 1:54 | Penutup | Follow Santri Fisika, belajar fisika, makin dekat dengan Sang Pencipta! |
+| 1:55 | Penutup | Follow Santri Fisika, belajar fisika, semakin mengenal Sang Pencipta! |
 
 ## Bentuk alat
 

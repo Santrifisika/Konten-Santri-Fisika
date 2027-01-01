@@ -39,7 +39,8 @@ mus = load(f"{A}/musik.mp3"); mus = np.pad(mus, ((0, max(0, N - len(mus))), (0, 
 duck = np.zeros(N, np.float32); d = 0.
 for i in range(0, N, 48): tg = float(act[i]); d += (tg - d) * min(1, (1/.08 if tg > d else 1/.55) * 48/SR); duck[i:i+48] = d
 t = np.arange(N) / SR; a0, a1 = c("s9", "Rasulullah") - .6, SC["s9"]["stop"]; ay = np.clip((t - a0) / 1.0, 0, 1) * np.clip((a1 + .5 - t) / .8, 0, 1)
-g = db(-6 - 9*duck - 13*ay) * np.clip(t/.12, 0, 1) * np.clip((DUR - t)/1.8, 0, 1); out += mus * g[:, None]
+jl = np.clip((t - c("s8", "Termasuk") + .25) / .25, 0, 1) * np.clip((SC["s8"]["end"] + .1 - t) / .3, 0, 1)   # kalimat "Termasuk kamu…" harus paling jelas
+g = db(-6 - 9*duck - 13*ay - 6*jl) * np.clip(t/.12, 0, 1) * np.clip((DUR - t)/1.8, 0, 1); out += mus * g[:, None]
 dasar = out.copy()
 
 # transisi: dua langkah sandal + sapuan
@@ -79,11 +80,11 @@ place(ding(.14), c("s7", "pola")); place(WH[0], c("s7", "salah") - .1); place(be
 for k in range(8): place(beep(95 + 6*(k % 2), .09, .1), c("s7", "tolak-menolak") + k*.13)
 place(WH[2], c("s7", "mental") - .15, 4); place(S["bonk"], c("s7", "jidat") + .02, 3); place(chirp(1500, 1900, .5, .05), c("s7", "jidat") + .15)
 # S8
-place(ding(.13), c("s8", "kunci")); place(pop(.28, 600), c("s8", "saku")); place(boing(150, .6, .2), c("s8", "langsung")); place(thud(.5), c("s8", "langsung") + .5); place(pot("langkah", 1.0), c("s8", "Sandalmu", 1) - .1, -13); place(terompet(), c("s8", "orang") + .05, -5); place(WH[2], c("s8", "Termasuk") - .3); place(thud(.4), c("s8", "kamu")); place(pop(), c("s8", "kalau")); place(S["petok"], c("s8", "ketinggalan") + .15, -1)
-for k in range(7): place(thud(.16), c("s8", "Termasuk") + .1 + k*.349)
+place(ding(.13), c("s8", "kunci")); place(pop(.28, 600), c("s8", "saku")); place(boing(150, .6, .2), c("s8", "langsung"), -4); place(thud(.5), c("s8", "langsung") + .5, -3); place(pot("langkah", 1.0), c("s8", "Sandalmu", 1) - .1, -13); place(terompet(), c("s8", "orang") - .15, -9); place(WH[2], c("s8", "Termasuk") - .42, -4); place(pop(), c("s8", "kalau") - .1, -8); place(S["petok"], SC["s8"]["end"] - .06, -3)
+for k in range(7): place(thud(.05), c("s8", "Termasuk") + .1 + k*.349)
 # S9: tenang
 place(ding(.1), c("s9", "iman") - .05); place(ding(.07), c("s9", "Janganlah") - .1)
 # S10
-fF = SC["s10"]["start"]; place(S["sorak"], fF + .05, -14); place(pop(.3), fF + .4); place(S["petok"], fF + 1.75, -4); place(klik(.8), fF + 2.25); place(ding(.2), fF + 2.28); place(boing(200, .4, .12), fF + 2.6)
+fF = SC["s10"]["start"]; place(S["sorak"], fF + .05, -14); place(pop(.3), fF + .4); place(S["petok"], fF + 1.75, -9); place(klik(.6), fF + 2.25, -3); place(ding(.12), fF + 2.28, -3)
 efek = (out - dasar) * db(-5.0 * duck)[:, None]; out = dasar + .6 * np.tanh(efek / .6)
 out.astype(np.float32).tofile(f"{B}/mix.f32"); print("mix", DUR, "puncak", round(float(np.abs(out).max()), 3))
